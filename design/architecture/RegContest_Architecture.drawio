@@ -1,0 +1,330 @@
+<mxfile host="app.diagrams.net" modified="2026-05-10T00:00:00.000Z" agent="RegContest" version="22.1.0" type="device">
+  <diagram name="RegContest Architecture" id="regcontest-arch">
+    <mxGraphModel dx="2400" dy="1500" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2400" pageHeight="1700" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- ============== TITLE ============== -->
+        <mxCell id="title" value="RegContest — Production Architecture (Configurable Multi-Use-Case Platform)" style="text;html=1;align=center;verticalAlign=middle;fontSize=22;fontStyle=1;fontColor=#0F2447;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="2320" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="Layered architecture · Hot-path decisioning · Drift-aware · Audit-grade · Vertical slice in M.Tech, full platform in v2" style="text;html=1;align=center;verticalAlign=middle;fontSize=12;fontColor=#64748B;fontStyle=2;" vertex="1" parent="1">
+          <mxGeometry x="40" y="60" width="2320" height="24" as="geometry" />
+        </mxCell>
+
+        <!-- ============== LEGEND ============== -->
+        <mxCell id="legend-bg" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#CBD5E1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="100" width="2320" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-title" value="Legend:" style="text;html=1;align=left;verticalAlign=middle;fontSize=11;fontStyle=1;fontColor=#0F2447;" vertex="1" parent="1">
+          <mxGeometry x="60" y="105" width="60" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="leg1" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#2F9E70;strokeColor=#2F9E70;" vertex="1" parent="1">
+          <mxGeometry x="120" y="115" width="14" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="leg1t" value="v1 (M.Tech)" style="text;html=1;fontSize=11;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="140" y="112" width="100" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="leg2" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F2A341;strokeColor=#F2A341;" vertex="1" parent="1">
+          <mxGeometry x="240" y="115" width="14" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="leg2t" value="v2 (Platform)" style="text;html=1;fontSize=11;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="260" y="112" width="100" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="leg3" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#7E5BC2;strokeColor=#7E5BC2;" vertex="1" parent="1">
+          <mxGeometry x="360" y="115" width="14" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="leg3t" value="External" style="text;html=1;fontSize=11;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="380" y="112" width="80" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="leg4" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0D9488;strokeColor=#0D9488;" vertex="1" parent="1">
+          <mxGeometry x="450" y="115" width="14" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="leg4t" value="Configuration plane" style="text;html=1;fontSize=11;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="470" y="112" width="120" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="leg5" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F2447;strokeColor=#0F2447;" vertex="1" parent="1">
+          <mxGeometry x="600" y="115" width="14" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="leg5t" value="Decision plane (hot path)" style="text;html=1;fontSize=11;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="620" y="112" width="160" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="leg6" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#C84B4B;strokeColor=#C84B4B;" vertex="1" parent="1">
+          <mxGeometry x="790" y="115" width="14" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="leg6t" value="Drift / observability" style="text;html=1;fontSize=11;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="810" y="112" width="120" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- ============== LAYER 1: ACTORS ============== -->
+        <mxCell id="L1" value="LAYER 1 — Actors &amp; Channels" style="swimlane;html=1;startSize=30;fillColor=#F8FAFC;strokeColor=#7E5BC2;swimlaneFillColor=#FFFFFF;fontStyle=1;fontSize=14;fontColor=#0F2447;" vertex="1" parent="1">
+          <mxGeometry x="40" y="160" width="2320" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="A-cust" value="Customer&#xa;(mobile / web)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E2D8F2;strokeColor=#7E5BC2;fontSize=12;fontStyle=1;" vertex="1" parent="L1">
+          <mxGeometry x="30" y="50" width="160" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="A-lob" value="Use-Case Owner&#xa;(LOB: Loans, Cards, Risk)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E2D8F2;strokeColor=#7E5BC2;fontSize=12;fontStyle=1;" vertex="1" parent="L1">
+          <mxGeometry x="220" y="50" width="180" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="A-mrm" value="MRM &amp; Compliance" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E2D8F2;strokeColor=#7E5BC2;fontSize=12;fontStyle=1;" vertex="1" parent="L1">
+          <mxGeometry x="430" y="50" width="160" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="A-reg" value="Regulator / Auditor&#xa;(read-only)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E2D8F2;strokeColor=#7E5BC2;fontSize=12;fontStyle=1;" vertex="1" parent="L1">
+          <mxGeometry x="620" y="50" width="160" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="A-ops" value="Bank Operations&#xa;(escalations)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E2D8F2;strokeColor=#7E5BC2;fontSize=12;fontStyle=1;" vertex="1" parent="L1">
+          <mxGeometry x="810" y="50" width="160" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="A-uc" value="Use cases (config-driven):&#xa;Personal Loan · Cards · Mortgage · BNPL · Fraud · AML · KYC · Pricing · Sanctions · Account Opening" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#F2A341;strokeWidth=2;fontSize=11;fontColor=#0F2447;align=left;verticalAlign=middle;spacingLeft=10;" vertex="1" parent="L1">
+          <mxGeometry x="1010" y="50" width="1280" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- ============== LAYER 2: CONFIGURATION PLANE ============== -->
+        <mxCell id="L2" value="LAYER 2 — Configuration Plane (the &quot;just configure&quot; layer)" style="swimlane;html=1;startSize=30;fillColor=#F8FAFC;strokeColor=#0D9488;swimlaneFillColor=#FFFFFF;fontStyle=1;fontSize=14;fontColor=#0F2447;" vertex="1" parent="1">
+          <mxGeometry x="40" y="300" width="2320" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="C-manifest" value="Use-Case Manifest Registry&#xa;(YAML/JSON per use case)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#CCEEEB;strokeColor=#0D9488;fontSize=11;" vertex="1" parent="L2">
+          <mxGeometry x="30" y="50" width="220" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="C-dsl" value="Policy DSL Editor&#xa;(web UI for LOB owners)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#CCEEEB;strokeColor=#0D9488;fontSize=11;" vertex="1" parent="L2">
+          <mxGeometry x="280" y="50" width="220" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="C-reg-lib" value="Regulation Library&#xa;(RBI §6, EU AI Act 86,&#xa;SR 26-2, FCRA, ECOA)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#CCEEEB;strokeColor=#0D9488;fontSize=11;" vertex="1" parent="L2">
+          <mxGeometry x="530" y="50" width="220" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="C-model-reg" value="Model Registry Adapter&#xa;(MLflow / SageMaker / on-prem)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#CCEEEB;strokeColor=#0D9488;fontSize=11;" vertex="1" parent="L2">
+          <mxGeometry x="780" y="50" width="220" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="C-schema" value="Artifact Schema Manager&#xa;(versioned + extensible)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#CCEEEB;strokeColor=#0D9488;fontSize=11;" vertex="1" parent="L2">
+          <mxGeometry x="1030" y="50" width="220" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="C-cf-strat" value="CF Strategy Selector&#xa;(DiCE / Alibi / custom per UC)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#CCEEEB;strokeColor=#0D9488;fontSize=11;" vertex="1" parent="L2">
+          <mxGeometry x="1280" y="50" width="220" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="C-meta" value="META INPUT&#xa;User defines:&#xa;• Inputs/outputs schema&#xa;• Bound regulation refs&#xa;• Policy bundle&#xa;• Model binding&#xa;• CF strategy" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FCE7CC;strokeColor=#F2A341;strokeWidth=2;fontSize=11;fontStyle=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;" vertex="1" parent="L2">
+          <mxGeometry x="1540" y="50" width="220" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="C-eng" value="ENGINE TAKES OVER&#xa;Engine resolves manifest,&#xa;auto-instantiates pipeline,&#xa;auto-generates artifacts." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FCE7CC;strokeColor=#F2A341;strokeWidth=2;fontSize=11;fontStyle=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;" vertex="1" parent="L2">
+          <mxGeometry x="1790" y="50" width="220" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="C-arrow" value="→" style="text;html=1;align=center;verticalAlign=middle;fontSize=32;fontColor=#F2A341;fontStyle=1;" vertex="1" parent="L2">
+          <mxGeometry x="2030" y="80" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="C-out" value="ARTIFACTS &amp;&#xa;DECISIONS" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F2447;strokeColor=#0F2447;fontSize=11;fontStyle=1;fontColor=#FFFFFF;align=center;" vertex="1" parent="L2">
+          <mxGeometry x="2080" y="60" width="200" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- ============== LAYER 3: INGRESS / API ============== -->
+        <mxCell id="L3" value="LAYER 3 — Ingress &amp; API Gateway (hot path entry)" style="swimlane;html=1;startSize=30;fillColor=#F8FAFC;strokeColor=#F2A341;swimlaneFillColor=#FFFFFF;fontStyle=1;fontSize=14;fontColor=#0F2447;" vertex="1" parent="1">
+          <mxGeometry x="40" y="480" width="2320" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="I-dec" value="Decision API&#xa;(gRPC + REST)&#xa;POST /decisions/{uc}" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FCE7CC;strokeColor=#F2A341;fontSize=11;" vertex="1" parent="L3">
+          <mxGeometry x="30" y="50" width="200" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="I-cont" value="Contestation API&#xa;POST /contestations/{id}" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FCE7CC;strokeColor=#F2A341;fontSize=11;" vertex="1" parent="L3">
+          <mxGeometry x="260" y="50" width="200" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="I-art" value="Artifact Retrieval API&#xa;GET /artifacts/{id}" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FCE7CC;strokeColor=#F2A341;fontSize=11;" vertex="1" parent="L3">
+          <mxGeometry x="490" y="50" width="200" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="I-auth" value="AuthN / AuthZ&#xa;(mTLS, OAuth2)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FCE7CC;strokeColor=#F2A341;fontSize=11;" vertex="1" parent="L3">
+          <mxGeometry x="720" y="50" width="200" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="I-rate" value="Rate Limit&#xa;(per use-case quotas)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FCE7CC;strokeColor=#F2A341;fontSize=11;" vertex="1" parent="L3">
+          <mxGeometry x="950" y="50" width="200" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="I-idem" value="Idempotency &amp; Replay&#xa;(audit consistency)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FCE7CC;strokeColor=#F2A341;fontSize=11;" vertex="1" parent="L3">
+          <mxGeometry x="1180" y="50" width="200" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="I-trace" value="Distributed Tracing&#xa;(OpenTelemetry)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FCE7CC;strokeColor=#F2A341;fontSize=11;" vertex="1" parent="L3">
+          <mxGeometry x="1410" y="50" width="200" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- ============== LAYER 4: DECISIONING CORE (THE CONTRIBUTION) ============== -->
+        <mxCell id="L4" value="LAYER 4 — Decisioning Core (the novel contribution · &lt;100ms p95 overhead)" style="swimlane;html=1;startSize=30;fillColor=#0F2447;strokeColor=#0F2447;swimlaneFillColor=#0F2447;fontStyle=1;fontSize=14;fontColor=#F2A341;" vertex="1" parent="1">
+          <mxGeometry x="40" y="620" width="2320" height="280" as="geometry" />
+        </mxCell>
+        <mxCell id="D-resolver" value="Use-Case Resolver&#xa;(loads manifest, binds policies/&#xa;model/schema/CF strategy)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1E3A6B;strokeColor=#F2A341;fontSize=11;fontColor=#FFFFFF;" vertex="1" parent="L4">
+          <mxGeometry x="30" y="50" width="240" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="D-orch" value="Agentic Decision Orchestrator&#xa;(LangGraph; single agent v1,&#xa;multi-agent v2; records path)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1E3A6B;strokeColor=#F2A341;fontSize=11;fontColor=#FFFFFF;" vertex="1" parent="L4">
+          <mxGeometry x="290" y="50" width="240" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="D-policy" value="Policy Enforcement Engine&#xa;(OPA / Rego; records&#xa;which clauses constrained)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1E3A6B;strokeColor=#F2A341;fontSize=11;fontColor=#FFFFFF;" vertex="1" parent="L4">
+          <mxGeometry x="550" y="50" width="240" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="D-cf" value="Counterfactual Generator&#xa;(DiCE / Alibi adapter,&#xa;cached for similar inputs)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1E3A6B;strokeColor=#F2A341;fontSize=11;fontColor=#FFFFFF;" vertex="1" parent="L4">
+          <mxGeometry x="810" y="50" width="240" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="D-causal" value="Causal Derivation Builder&#xa;(typed tree:&#xa;inputs → policy → decision)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1E3A6B;strokeColor=#F2A341;fontSize=11;fontColor=#FFFFFF;" vertex="1" parent="L4">
+          <mxGeometry x="1070" y="50" width="240" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="D-appeal" value="Appeal Path Composer&#xa;(evidence options that&#xa;would flip the decision)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1E3A6B;strokeColor=#F2A341;fontSize=11;fontColor=#FFFFFF;" vertex="1" parent="L4">
+          <mxGeometry x="1330" y="50" width="240" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="D-assembler" value="Artifact Assembler&#xa;(atomic + signed +&#xa;schema-validated JSON)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F2A341;strokeColor=#F2A341;fontSize=11;fontStyle=1;fontColor=#0F2447;" vertex="1" parent="L4">
+          <mxGeometry x="1590" y="50" width="240" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="D-redec" value="Re-Decisioning Runtime&#xa;(deterministic, no model re-query;&#xa;soundness theorem applies)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F2A341;strokeColor=#F2A341;fontSize=11;fontStyle=1;fontColor=#0F2447;" vertex="1" parent="L4">
+          <mxGeometry x="1850" y="50" width="240" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- Soundness invariant box -->
+        <mxCell id="D-invariant" value="SOUNDNESS INVARIANT (the formal contribution):&#xa;For any contestation C valid against artifact A (with bound policy P and model M), the re-decision D′ produced by the Re-Decisioning Runtime is consistent with what M would have returned given the contested inputs — without re-invoking M.&#xa;This is what makes contestability BY-CONSTRUCTION rather than post-hoc." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F2A341;strokeColor=#FFFFFF;strokeWidth=2;fontSize=11;fontStyle=2;fontColor=#0F2447;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=12;" vertex="1" parent="L4">
+          <mxGeometry x="30" y="160" width="2060" height="100" as="geometry" />
+        </mxCell>
+
+        <!-- ============== LAYER 5: DRIFT & OBSERVABILITY ============== -->
+        <mxCell id="L5" value="LAYER 5 — Drift &amp; Observability Plane (continuous safety; this is how contestability survives drift)" style="swimlane;html=1;startSize=30;fillColor=#F8FAFC;strokeColor=#C84B4B;swimlaneFillColor=#FFFFFF;fontStyle=1;fontSize=14;fontColor=#0F2447;" vertex="1" parent="1">
+          <mxGeometry x="40" y="920" width="2320" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="DR-model" value="Model Drift Detector&#xa;(PSI, KL divergence on&#xa;inputs &amp; outputs)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F4D7D7;strokeColor=#C84B4B;fontSize=11;" vertex="1" parent="L5">
+          <mxGeometry x="30" y="50" width="220" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="DR-policy" value="Policy-Relevance Drift&#xa;(drift in features the bound&#xa;policies care about)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F4D7D7;strokeColor=#C84B4B;fontSize=11;" vertex="1" parent="L5">
+          <mxGeometry x="280" y="50" width="220" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="DR-cf" value="CF Validity Monitor&#xa;(stale CFs invalidate&#xa;past appeals)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F4D7D7;strokeColor=#C84B4B;fontSize=11;" vertex="1" parent="L5">
+          <mxGeometry x="530" y="50" width="220" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="DR-reval" value="Artifact Re-validation&#xa;(for long-lived decisions:&#xa;mortgages, multi-stage)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F4D7D7;strokeColor=#C84B4B;fontSize=11;" vertex="1" parent="L5">
+          <mxGeometry x="780" y="50" width="220" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="DR-quality" value="Decision Quality Scorecard&#xa;(contestation success rate,&#xa;agreement rate, TTR)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F4D7D7;strokeColor=#C84B4B;fontSize=11;" vertex="1" parent="L5">
+          <mxGeometry x="1030" y="50" width="220" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="DR-resp" value="Drift Response Orchestrator&#xa;(routes affected decisions to&#xa;human review; triggers retraining)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F4D7D7;strokeColor=#C84B4B;fontSize=11;" vertex="1" parent="L5">
+          <mxGeometry x="1280" y="50" width="220" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="DR-note" value="Drift handling is what stops the platform from silently producing wrong artifacts as the world shifts.&#xa;Per the premortem, this is the second-order contribution — making contestability survive drift.&#xa;Most components here are v2 (the architectural slot exists in v1; full implementation is v2)." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#CBD5E1;fontSize=11;fontStyle=2;fontColor=#64748B;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;" vertex="1" parent="L5">
+          <mxGeometry x="1530" y="50" width="760" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- ============== LAYER 6: STORAGE ============== -->
+        <mxCell id="L6" value="LAYER 6 — Storage &amp; State (audit-grade, 7-10 year retention)" style="swimlane;html=1;startSize=30;fillColor=#F8FAFC;strokeColor=#2F9E70;swimlaneFillColor=#FFFFFF;fontStyle=1;fontSize=14;fontColor=#0F2447;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1100" width="2320" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="S-art" value="Artifact Store (immutable)&#xa;Append-only object store&#xa;(S3 + Object Lock, WORM)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D6EFE3;strokeColor=#2F9E70;fontSize=11;" vertex="1" parent="L6">
+          <mxGeometry x="30" y="50" width="240" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="S-idx" value="Decision Index DB&#xa;(PostgreSQL; hot lookups)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D6EFE3;strokeColor=#2F9E70;fontSize=11;" vertex="1" parent="L6">
+          <mxGeometry x="290" y="50" width="240" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="S-policy" value="Manifest &amp; Policy Versions&#xa;(Git-backed, diffable)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D6EFE3;strokeColor=#2F9E70;fontSize=11;" vertex="1" parent="L6">
+          <mxGeometry x="550" y="50" width="240" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="S-tele" value="Drift Telemetry&#xa;(TimescaleDB / ClickHouse)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D6EFE3;strokeColor=#2F9E70;fontSize=11;" vertex="1" parent="L6">
+          <mxGeometry x="810" y="50" width="240" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="S-event" value="Audit Event Log&#xa;(Kafka + cold storage)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D6EFE3;strokeColor=#2F9E70;fontSize=11;" vertex="1" parent="L6">
+          <mxGeometry x="1070" y="50" width="240" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- ============== LAYER 7: CROSS-CUTTING ============== -->
+        <mxCell id="L7" value="LAYER 7 — Cross-Cutting (production readiness for regulated banks)" style="swimlane;html=1;startSize=30;fillColor=#F8FAFC;strokeColor=#64748B;swimlaneFillColor=#FFFFFF;fontStyle=1;fontSize=14;fontColor=#0F2447;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1260" width="2320" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="X-key" value="Secrets &amp; Key Mgmt&#xa;(HSM-backed signing)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F1F4F9;strokeColor=#64748B;fontSize=11;" vertex="1" parent="L7">
+          <mxGeometry x="30" y="50" width="200" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="X-obs" value="Observability Stack&#xa;(OTel · Prom · Grafana)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F1F4F9;strokeColor=#64748B;fontSize=11;" vertex="1" parent="L7">
+          <mxGeometry x="250" y="50" width="200" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="X-pii" value="PII / Data Residency&#xa;(DPDP-compliant; tokenized)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F1F4F9;strokeColor=#64748B;fontSize=11;" vertex="1" parent="L7">
+          <mxGeometry x="470" y="50" width="200" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="X-dr" value="Disaster Recovery&#xa;(multi-region; RPO &lt;1m)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F1F4F9;strokeColor=#64748B;fontSize=11;" vertex="1" parent="L7">
+          <mxGeometry x="690" y="50" width="200" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="X-zkp" value="Future: Cryptographic Verifiability&#xa;(ZKP per Kao 2026; schema is ZKP-amenable)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FCE7CC;strokeColor=#F2A341;strokeWidth=2;fontSize=11;fontStyle=2;" vertex="1" parent="L7">
+          <mxGeometry x="910" y="50" width="320" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- ============== HOT-PATH FLOW ARROWS (top to bottom of decision plane) ============== -->
+        <mxCell id="flow-customer-api" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#7E5BC2;strokeWidth=2;endArrow=classic;" edge="1" source="A-cust" target="I-dec" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="flow-api-resolver" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#F2A341;strokeWidth=2;endArrow=classic;" edge="1" source="I-dec" target="D-resolver" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="flow-resolver-orch" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#F2A341;strokeWidth=2;endArrow=classic;" edge="1" source="D-resolver" target="D-orch" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="flow-orch-policy" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#F2A341;strokeWidth=2;endArrow=classic;" edge="1" source="D-orch" target="D-policy" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="flow-policy-cf" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#F2A341;strokeWidth=2;endArrow=classic;" edge="1" source="D-policy" target="D-cf" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="flow-cf-causal" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#F2A341;strokeWidth=2;endArrow=classic;" edge="1" source="D-cf" target="D-causal" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="flow-causal-appeal" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#F2A341;strokeWidth=2;endArrow=classic;" edge="1" source="D-causal" target="D-appeal" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="flow-appeal-asm" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#F2A341;strokeWidth=2;endArrow=classic;" edge="1" source="D-appeal" target="D-assembler" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="flow-asm-store" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#2F9E70;strokeWidth=2;endArrow=classic;" edge="1" source="D-assembler" target="S-art" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Manifest config flow -->
+        <mxCell id="flow-lob-manifest" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#0D9488;strokeWidth=2;endArrow=classic;dashed=1;" edge="1" source="A-lob" target="C-manifest" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="flow-manifest-resolver" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#0D9488;strokeWidth=2;endArrow=classic;dashed=1;" edge="1" source="C-manifest" target="D-resolver" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Contestation feedback -->
+        <mxCell id="flow-cust-cont" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#7E5BC2;strokeWidth=2;endArrow=classic;dashed=1;" edge="1" source="A-cust" target="I-cont" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="flow-cont-redec" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#F2A341;strokeWidth=2;endArrow=classic;" edge="1" source="I-cont" target="D-redec" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="flow-redec-store" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#2F9E70;strokeWidth=2;endArrow=classic;" edge="1" source="D-redec" target="S-art" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Drift feedback -->
+        <mxCell id="flow-store-drift" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#C84B4B;strokeWidth=2;endArrow=classic;dashed=1;" edge="1" source="S-tele" target="DR-model" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="flow-drift-policy" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#C84B4B;strokeWidth=2;endArrow=classic;dashed=1;" edge="1" source="DR-resp" target="C-manifest" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Regulator read-only -->
+        <mxCell id="flow-reg-store" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#7E5BC2;strokeWidth=2;endArrow=classic;dashed=1;" edge="1" source="A-reg" target="I-art" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ============== M.TECH SCOPE BANNER ============== -->
+        <mxCell id="scope-bg" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#7E5BC2;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1410" width="2320" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="scope-title" value="M.Tech Vertical Slice — what actually ships in 6 months" style="text;html=1;align=left;verticalAlign=middle;fontSize=16;fontStyle=1;fontColor=#0F2447;" vertex="1" parent="1">
+          <mxGeometry x="60" y="1420" width="2280" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="scope-in" value="✓  IN SCOPE (M.Tech)&#xa;• 1 use case: Personal Loan, end-to-end through every layer&#xa;• 1 regulation mapped: RBI Digital Lending §6&#xa;• Single agent (not multi-agent)&#xa;• v1 of every Layer 4 component&#xa;• Layer 5: only Decision Quality Scorecard&#xa;• Layer 6: Artifact Store + Decision Index" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D6EFE3;strokeColor=#2F9E70;fontSize=11;align=left;verticalAlign=top;spacingLeft=12;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="60" y="1455" width="740" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="scope-demo" value="◐  DEMONSTRATED, NOT BUILT&#xa;• 2nd mock manifest (Card Limit Change) loaded into Manifest Registry — proves the platform abstraction works&#xa;• Not actually wired through model — just shows manifest-driven onboarding works for more than one use case" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FCE7CC;strokeColor=#F2A341;fontSize=11;align=left;verticalAlign=top;spacingLeft=12;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="820" y="1455" width="740" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="scope-out" value="✗  OUT OF SCOPE (v2)&#xa;• Drift detection beyond stub metrics&#xa;• Multi-agent flows (KYC + credit + fraud chain)&#xa;• Cryptographic verifiability (designed-for, not built)&#xa;• Policy DSL editor UI (manifests authored as YAML files in v1)&#xa;• Multi-region DR; real bank integration" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F4D7D7;strokeColor=#C84B4B;fontSize=11;align=left;verticalAlign=top;spacingLeft=12;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="1580" y="1455" width="760" height="120" as="geometry" />
+        </mxCell>
+
+        <!-- Footer -->
+        <mxCell id="footer" value="RegContest Production Architecture · Reference Design v1.0 · 2026 · Open in draw.io / diagrams.net to edit" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=#64748B;fontStyle=2;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1610" width="2320" height="30" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

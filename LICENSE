@@ -1,0 +1,22 @@
+# License
+
+This project is currently under exclusive copyright. **All rights reserved**.
+
+A permissive open-source license (Apache 2.0 or MIT) will be applied before the public OSS launch in Phase 3 (target: Week 19 of the build plan).
+
+## What this means in the meantime
+
+- The repository can be cloned by collaborators with explicit permission.
+- Code, documents, and figures cannot be redistributed without permission.
+- After OSS release, the license file will be updated and this notice removed.
+
+## Why not OSS yet
+
+Two reasons:
+
+1. **The work is unfinished.** Releasing a half-built reference implementation invites confused users and bad first impressions.
+2. **The paper has priority claim implications.** Public release timing should align with the arXiv preprint (Phase 3, ~Month 4 of the build), not before.
+
+## When OSS happens
+
+The repository will be relicensed under **Apache 2.0** (default choice — works for academic citation and permissive commercial use).

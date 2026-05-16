@@ -1,0 +1,94 @@
+# RegContest — .gitignore
+#
+# Conservative coverage. Add more as we add tooling.
+
+# === OS cruft ===
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
+
+# === Editor / IDE ===
+.idea/
+.vscode/
+*.code-workspace
+.project
+.classpath
+.settings/
+
+# === Python ===
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+
+# Virtual envs — common names
+.venv/
+venv/
+env/
+ENV/
+.env
+
+# === Jupyter ===
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# === Node / UI ===
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+.next/
+out/
+
+# === Datasets ===
+# We will store dataset *generation scripts* in code/datasets/ but not the
+# generated data files themselves. Add specific dataset directories here
+# as they are created.
+code/datasets/raw/
+code/datasets/generated/
+*.parquet
+*.feather
+*.h5
+
+# === Model artifacts ===
+# Trained models can be large. Track in a model registry, not git.
+code/models/
+*.pkl
+*.joblib
+*.onnx
+*.pt
+*.pth
+
+# === Logs and run output ===
+logs/
+runs/
+mlruns/
+*.log
+
+# === Local config / secrets ===
+.env.local
+.env.*.local
+secrets/
+config.local.yaml
+config.local.json
+
+# === Build artifacts for the UI ===
+ui/dist/
+ui/build/
+ui/*.tgz

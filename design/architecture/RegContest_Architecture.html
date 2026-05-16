@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>RegContest — Production Architecture</title>
+<style>
+  :root {
+    --navy: #0F2447;
+    --navy-deep: #081834;
+    --navy-light: #1E3A6B;
+    --ice: #CADCFC;
+    --amber: #F2A341;
+    --amber-soft: #FCE7CC;
+    --green: #2F9E70;
+    --green-soft: #D6EFE3;
+    --red: #C84B4B;
+    --red-soft: #F4D7D7;
+    --purple: #7E5BC2;
+    --purple-soft: #E2D8F2;
+    --teal: #0D9488;
+    --teal-soft: #CCEEEB;
+    --gray-50: #F8FAFC;
+    --gray-100: #F1F4F9;
+    --gray-200: #E5EAF2;
+    --gray-300: #CBD5E1;
+    --gray-500: #64748B;
+    --gray-700: #334155;
+    --gray-900: #1A2540;
+    --white: #FFFFFF;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--gray-50);
+    color: var(--gray-900);
+    line-height: 1.5;
+    padding: 32px 16px 64px;
+  }
+
+  .wrap {
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  header {
+    margin-bottom: 32px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid var(--gray-200);
+  }
+
+  h1 {
+    font-family: Georgia, serif;
+    font-size: 32px;
+    color: var(--navy);
+    letter-spacing: -0.5px;
+  }
+
+  .subtitle {
+    color: var(--gray-500);
+    font-size: 14px;
+    margin-top: 6px;
+    font-style: italic;
+  }
+
+  .meta-bar {
+    display: flex;
+    gap: 24px;
+    margin-top: 14px;
+    font-size: 12px;
+    color: var(--gray-700);
+    flex-wrap: wrap;
+  }
+
+  .meta-bar span strong {
+    color: var(--navy);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-right: 6px;
+    font-size: 11px;
+  }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin: 16px 0 28px;
+    padding: 14px 18px;
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: 8px;
+    font-size: 12px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .legend-swatch {
+    width: 14px; height: 14px; border-radius: 3px;
+  }
+
+  /* Layer container */
+  .layer {
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: 12px;
+    margin-bottom: 18px;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  }
+
+  .layer-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 20px;
+    background: var(--navy);
+    color: var(--white);
+  }
+  .layer-num {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: var(--amber);
+    color: var(--navy);
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-family: Georgia, serif;
+    font-size: 14px;
+  }
+  .layer-title {
+    font-family: Georgia, serif;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .layer-tag {
+    margin-left: auto;
+    padding: 4px 10px;
+    background: rgba(242,163,65,0.15);
+    color: var(--amber);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+
+  .layer-body {
+    padding: 22px;
+  }
+
+  .layer-desc {
+    font-size: 13px;
+    color: var(--gray-700);
+    margin-bottom: 18px;
+    font-style: italic;
+  }
+
+  /* Components grid */
+  .components {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+  }
+
+  .component {
+    border: 1.5px solid var(--gray-200);
+    border-radius: 8px;
+    padding: 14px;
+    background: var(--gray-50);
+    position: relative;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .component:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(15,36,71,0.08);
+  }
+
+  .component .accent {
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+    border-radius: 8px 0 0 8px;
+  }
+
+  .c-name {
+    font-weight: 700;
+    color: var(--navy);
+    font-size: 13px;
+    margin-bottom: 6px;
+    padding-left: 6px;
+  }
+  .c-desc {
+    font-size: 11.5px;
+    color: var(--gray-700);
+    padding-left: 6px;
+    line-height: 1.4;
+  }
+  .c-tag {
+    display: inline-block;
+    margin-top: 8px;
+    margin-left: 6px;
+    padding: 2px 8px;
+    font-size: 10px;
+    border-radius: 3px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+  .tag-v1 { background: var(--green-soft); color: var(--green); }
+  .tag-v2 { background: var(--amber-soft); color: var(--amber); }
+  .tag-mtech { background: var(--purple-soft); color: var(--purple); }
+
+  /* Color variants per layer */
+  .layer-1 .component .accent { background: var(--purple); }
+  .layer-2 .component .accent { background: var(--teal); }
+  .layer-3 .component .accent { background: var(--amber); }
+  .layer-4 .component .accent { background: var(--navy); }
+  .layer-5 .component .accent { background: var(--green); }
+  .layer-6 .component .accent { background: var(--red); }
+  .layer-7 .component .accent { background: var(--gray-500); }
+
+  /* Flow arrows section */
+  .flow-section {
+    margin: 36px 0;
+    padding: 24px;
+    background: var(--navy-deep);
+    color: var(--white);
+    border-radius: 12px;
+  }
+  .flow-section h2 {
+    font-family: Georgia, serif;
+    font-size: 22px;
+    color: var(--amber);
+    margin-bottom: 6px;
+  }
+  .flow-section .sub {
+    color: var(--ice);
+    font-size: 13px;
+    font-style: italic;
+    margin-bottom: 22px;
+  }
+  .flow {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+  }
+  .flow-step {
+    background: var(--navy);
+    border: 1px solid var(--navy-light);
+    border-radius: 8px;
+    padding: 14px;
+    position: relative;
+  }
+  .flow-step .num {
+    color: var(--amber);
+    font-family: Georgia, serif;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .flow-step .title {
+    font-weight: 700;
+    margin: 6px 0 4px;
+    font-size: 13px;
+  }
+  .flow-step .desc {
+    font-size: 11px;
+    color: var(--ice);
+    line-height: 1.4;
+  }
+
+  /* Use case strip */
+  .usecase-strip {
+    background: var(--gray-100);
+    padding: 18px 22px;
+    border-radius: 10px;
+    margin-bottom: 18px;
+  }
+  .usecase-strip h3 {
+    font-family: Georgia, serif;
+    font-size: 16px;
+    color: var(--navy);
+    margin-bottom: 10px;
+  }
+  .usecase-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .pill {
+    padding: 6px 12px;
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: 16px;
+    font-size: 12px;
+    color: var(--navy);
+    font-weight: 500;
+  }
+  .pill.primary {
+    background: var(--amber);
+    color: var(--navy);
+    border-color: var(--amber);
+    font-weight: 700;
+  }
+
+  /* Cross-cutting concerns box */
+  .crosscut {
+    margin-top: 18px;
+    padding: 18px 22px;
+    background: linear-gradient(180deg, var(--gray-100) 0%, var(--white) 100%);
+    border-left: 4px solid var(--amber);
+    border-radius: 8px;
+  }
+  .crosscut h3 {
+    font-family: Georgia, serif;
+    font-size: 15px;
+    color: var(--navy);
+    margin-bottom: 8px;
+  }
+  .crosscut p {
+    font-size: 12px;
+    color: var(--gray-700);
+    line-height: 1.5;
+  }
+
+  /* Section divider */
+  .section-title {
+    font-family: Georgia, serif;
+    font-size: 24px;
+    color: var(--navy);
+    margin: 42px 0 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--gray-200);
+  }
+
+  /* Print */
+  @media print {
+    body { background: white; padding: 8mm; }
+    .layer, .component { box-shadow: none; }
+    .flow-section { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>RegContest — Production Architecture</h1>
+    <div class="subtitle">Configurable contestability platform for agentic banking decisions · multi-use-case · drift-aware</div>
+    <div class="meta-bar">
+      <span><strong>Version</strong>1.0 architecture sketch</span>
+      <span><strong>Status</strong>Reference design</span>
+      <span><strong>M.Tech scope</strong>Vertical slice (one use case, end-to-end)</span>
+      <span><strong>Platform vision</strong>All decisions below configurable</span>
+    </div>
+  </header>
+
+  <!-- Legend -->
+  <div class="legend">
+    <div class="legend-item"><div class="legend-swatch" style="background:#2F9E70"></div><span><strong>v1 / M.Tech</strong> — ships in 6 months</span></div>
+    <div class="legend-item"><div class="legend-swatch" style="background:#F2A341"></div><span><strong>v2 / Platform</strong> — post-M.Tech extension</span></div>
+    <div class="legend-item"><div class="legend-swatch" style="background:#7E5BC2"></div><span><strong>External / consumer</strong></span></div>
+    <div class="legend-item"><div class="legend-swatch" style="background:#0D9488"></div><span><strong>Configuration plane</strong></span></div>
+    <div class="legend-item"><div class="legend-swatch" style="background:#0F2447"></div><span><strong>Decision plane (hot path)</strong></span></div>
+    <div class="legend-item"><div class="legend-swatch" style="background:#C84B4B"></div><span><strong>Drift / observability plane</strong></span></div>
+  </div>
+
+  <!-- Use case strip: what the platform serves -->
+  <div class="usecase-strip">
+    <h3>Use cases the platform handles (config-driven)</h3>
+    <div class="usecase-pills">
+      <span class="pill primary">Personal Loan (M.Tech vertical)</span>
+      <span class="pill">Credit Card Issuance</span>
+      <span class="pill">Card Limit Change</span>
+      <span class="pill">Mortgage / Home Loan</span>
+      <span class="pill">BNPL Decisioning</span>
+      <span class="pill">Fraud Block</span>
+      <span class="pill">AML Alert</span>
+      <span class="pill">KYC Exception</span>
+      <span class="pill">Transaction Hold</span>
+      <span class="pill">Pricing / Rate Decision</span>
+      <span class="pill">Account Opening</span>
+      <span class="pill">Sanctions Screening</span>
+    </div>
+    <div style="margin-top:12px; font-size:12px; color:var(--gray-500); font-style:italic;">
+      Each use case onboards via a <strong>Use-Case Manifest</strong> (YAML) — no platform code changes required.
+    </div>
+  </div>
+
+  <!-- ============== LAYER 1: External actors ============== -->
+  <div class="layer layer-1">
+    <div class="layer-header">
+      <div class="layer-num">1</div>
+      <div class="layer-title">Actors &amp; Channels</div>
+      <div class="layer-tag">External</div>
+    </div>
+    <div class="layer-body">
+      <div class="layer-desc">Who interacts with the platform. RegContest is invisible to most of them — it sits behind the bank's existing channels and APIs.</div>
+      <div class="components">
+        <div class="component">
+          <div class="accent"></div>
+          <div class="c-name">Customer</div>
+          <div class="c-desc">Mobile app / web / branch. Submits applications, receives decisions + artifacts, contests via UI.</div>
+        </div>
+        <div class="component">
+          <div class="accent"></div>
+          <div class="c-name">Use-Case Owner (Bank LOB)</div>
+          <div class="c-desc">Loans, Cards, Risk, Fraud teams. Authors Use-Case Manifests. Configures policies via console.</div>
+        </div>
+        <div class="component">
+          <div class="accent"></div>
+          <div class="c-name">MRM &amp; Compliance</div>
+          <div class="c-desc">Reviews artifacts, signs off on policy versions, owns regulatory mapping (SR 26-2, RBI).</div>
+        </div>
+        <div class="component">
+          <div class="accent"></div>
+          <div class="c-name">Regulator / Auditor</div>
+          <div class="c-desc">Read-only access to artifact stream, regulatory dashboard, audit query API.</div>
+        </div>
+        <div class="component">
+          <div class="accent"></div>
+          <div class="c-name">Bank Operations</div>
+          <div class="c-desc">Reviews escalated contestations, handles edge cases the deterministic re-decisioning routes to humans.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============== LAYER 2: Configuration Plane ============== -->
+  <div class="layer layer-2">
+    <div class="layer-header">
+      <div class="layer-num">2</div>
+      <div class="layer-title">Configuration Plane</div>
+      <div class="layer-tag">Control</div>
+    </div>
+    <div class="layer-body">
+      <div class="layer-desc">Where the platform is set up per use case. This is the user-facing &quot;just configure the requirement&quot; layer. Everything below is driven by what's defined here.</div>
+      <div class="components">
+        <div class="component">
+          <div class="accent"></div>
+          <div class="c-name">Use-Case Manifest Registry</div>
+          <div class="c-desc">YAML/JSON definitions per use case: inputs, outputs, model binding, policies, regulation refs, artifact schema overrides.</div>
+          <span class="c-tag tag-mtech">M.Tech: 1 manifest</span>
+        </div>
+        <div class="component">
+          <div class="accent"></div>
+          <div class="c-name">Policy DSL Editor</div>
+          <div class="c-desc">Web UI for use-case owners to author / version / approve policies. Compiles to executable policy bundles.</div>
+          <span class="c-tag tag-v2">v2</span>
+        </div>
+        <div class="component">
+          <div class="accent"></div>
+          <div class="c-name">Regulation Library</div>
+          <div class="c-desc">Catalog of regulatory clauses (RBI Digital Lending §6, EU AI Act Art. 86, SR 26-2, FCRA, ECOA). Linked to policy bundles.</div>
+          <span class="c-tag tag-v1">v1: §6 only</span>
+        </div>
+        <div class="component">
+          <div class="accent"></div>
+          <div class="c-name">Model Registry Adapter</div>
+          <div class="c-desc">Connects to bank's existing model registry (MLflow / SageMaker / on-prem). Tracks which model versions back which use cases.</div>
+        </div>
+        <div class="component">
+          <div class="accent"></div>
+          <div class="c-name">Artifact Schema Manager</div>
+          <div class="c-desc">Versioned schemas. Use cases can extend the base schema with use-case-specific fields. Backward compatibility enforced.</div>
+        </div>
+        <div class="component">
+          <div class="accent"></div>
+          <div class="c-name">Counterfactual Strategy Selector</div>
+          <div class="c-desc">Per-use-case choice of CF method (DiCE, Alibi, custom). Different decisions need different counterfactual semantics.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============== LAYER 3: Ingress / API ============== -->
+  <div class="layer layer-3">
+    <div class="layer-header">
+      <div class="layer-num">3</div>
+      <div class="layer-title">Ingress &amp; API Gateway</div>
+      <div class="layer-tag">Hot path entry</div>
+    </div>
+    <div class="layer-body">
+      <div class="layer-desc">All decision requests enter here. Authenticated, rate-limited, traced. The bank's existing systems call RegContest as if it were any other decisioning service.</div>
+      <div class="components">
+        <div class="component">
+          <div class="accent"></div>
+          <div class="c-name">Decision API (gRPC + REST)</div>
+          <div class="c-desc">POST /decisions/{use_case_id}. Returns {decision, artifact, audit_ref} synchronously.</div>
+          <span class="c-tag tag-v1">v1</span>
+        </div>
+        <div class="component">
+          <div class="accent"></div>
+          <div class="c-name">Contestation API</div>
+          <div class="c-desc">POST /contestations/{decision_id}. Submits evidence, returns re-decision + new artifact, sub-second target.</div>
+          <span class="c-tag tag-v1">v1</span>
+        </div>
+        <div class="component">
+          <div class="accent"></div>
+          <div class="c-name">Artifact Retrieval API</div>
+          <div class="c-desc">GET /artifacts/{decision_id}. Customer-readable + machine-readable views. Permission-scoped.</div>
+        </div>
+        <div class="component">
+          <div class="accent"></div>
+          <div class="c-name">AuthN/AuthZ + Rate Limiting</div>
+          <div class="c-desc">mTLS for service-to-service. OAuth2 for end-user contexts. Per-use-case quotas.</div>
+        </div>
+        <div class="component">
+          <div class="accent"></div>
+          <div class="c-name">Idempotency &amp; Replay Layer</div>
+          <div class="c-desc">Idempotency keys ensure duplicate requests return identical artifacts — critical for audit consistency.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============== LAYER 4: Decisioning Core (the heart) ============== -->
+  <div class="layer layer-4">
+    <div class="layer-header">
+      <div class="layer-num">4</div>
+      <div class="layer-title">Decisioning Core</div>
+      <div class="layer-tag">The contribution</div>
+    </div>
+    <div class="layer-body">
+      <div class="layer-desc">The novel part. Where the agentic decision is made and the contestability artifact is generated by-construction. Latency target: &lt;100ms p95 overhead on top of model inference.</div>
+      <div class="components">
+        <div class="component">
+          <div class="accent"></div>
+          <div class="c-name">Use-Case Resolver</div>
+          <div class="c-desc">Looks up the manifest. Binds the request to the right policies, model, schema, CF strategy. Cached per use case.</div>
+          <span class="c-tag tag-v1">v1</span>
+        </div>
+        <div class="component">
+          <div class="accent"></div>
+          <div class="c-name">Agentic Decision Orchestrator</div>
+          <div class="c-desc">LangGraph-based. Single agent in v1; multi-agent (KYC + credit + fraud chain) in v2. Records execution path.</div>
+          <span class="c-tag tag-v1">v1: single agent</span>
+        </div>
+        <div class="component">
+          <div class="accent"></div>
+          <div class="c-name">Policy Enforcement Engine</div>
+          <div class="c-desc">Open Policy Agent (Rego)-based. Evaluates bound policy clauses. Records which clauses fired and how.</div>
+          <span class="c-tag tag-v1">v1</span>
+        </div>
+        <div class="component">
+          <div class="accent"></div>
+          <div class="c-name">Counterfactual Generator</div>
+          <div class="c-desc">DiCE/Alibi adapter. Computes minimal flip conditions per the use case's CF strategy. Cached for similar inputs.</div>
+          <span class="c-tag tag-v1">v1</span>
+        </div>
+        <div class="component">
+          <div class="accent"></div>
+          <div class="c-name">Causal Derivation Builder</div>
+          <div class="c-desc">Constructs the typed derivation tree: inputs → policy → model contribution → decision. Reconstructible from artifact alone.</div>
+          <span class="c-tag tag-v1">v1</span>
+        </div>
+        <div class="component">
+          <div class="accent"></div>
+          <div class="c-name">Appeal Path Composer</div>
+          <div class="c-desc">Pre-computes evidence options that would flip the decision. Considers regulatory acceptability per use case.</div>
+          <span class="c-tag tag-v1">v1</span>
+        </div>
+        <div class="component">
+          <div class="accent"></div>
+          <div class="c-name">Artifact Assembler</div>
+          <div class="c-desc">Atomically assembles the four components into a versioned, signed JSON artifact. Schema-validated before emission.</div>
+          <span class="c-tag tag-v1">v1</span>
+        </div>
+        <div class="component">
+          <div class="accent"></div>
+          <div class="c-name">Re-Decisioning Runtime</div>
+          <div class="c-desc">Processes contestations against the artifact deterministically. No re-query of original model. Soundness theorem applies here.</div>
+          <span class="c-tag tag-v1">v1</span>
+        </div>
+      </div>
+
+      <div class="crosscut">
+        <h3>Soundness invariant (the formal contribution)</h3>
+        <p>For any contestation C valid against artifact A (with bound policy P and model M), the re-decision D′ produced by the Re-Decisioning Runtime is consistent with what M would have returned given the contested inputs — without requiring M to be re-invoked. This invariant is what makes contestability <em>by construction</em> rather than post-hoc.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============== LAYER 5: Drift & Observability Plane ============== -->
+  <div class="layer layer-6">
+    <div class="layer-header">
+      <div class="layer-num">5</div>
+      <div class="layer-title">Drift &amp; Observability Plane</div>
+      <div class="layer-tag">Continuous safety</div>
+    </div>
+    <div class="layer-body">
+      <div class="layer-desc">How the platform stays correct as the world shifts. Critical because the artifact's counterfactuals and policies become stale as model and data drift. This is the second-order contribution — making contestability <em>survive</em> drift.</div>
+      <div class="components">
+        <div class="component">
+          <div class="accent"></div>
+          <div class="c-name">Model Drift Detector</div>
+          <div class="c-desc">Statistical drift on inputs (PSI, KL divergence) and outputs (decision rate shifts). Per-use-case thresholds.</div>
+          <span class="c-tag tag-v2">v2</span>
+        </div>
+        <div class="component">
+          <div class="accent"></div>
+          <div class="c-name">Policy-Relevance Drift Detector</div>
+          <div class="c-desc">Detects drift specifically in features the bound policies care about — the actual research-grade drift problem.</div>
+          <span class="c-tag tag-v2">v2 (research extension)</span>
+        </div>
+        <div class="component">
+          <div class="accent"></div>
+          <div class="c-name">Counterfactual Validity Monitor</div>
+          <div class="c-desc">Tracks whether yesterday's counterfactuals would still flip today's decisions. Stale CFs invalidate appeals.</div>
+          <span class="c-tag tag-v2">v2</span>
+        </div>
+        <div class="component">
+          <div class="accent"></div>
+          <div class="c-name">Artifact Re-validation Worker</div>
+          <div class="c-desc">For long-lived decisions (mortgages, multi-stage applications), re-validates artifacts on policy/model updates.</div>
+          <span class="c-tag tag-v2">v2</span>
+        </div>
+        <div class="component">
+          <div class="accent"></div>
+          <div class="c-name">Decision Quality Scorecard</div>
+          <div class="c-desc">Tracks contestation success rate, re-decision agreement rate, time-to-resolution. Per-use-case dashboard.</div>
+        </div>
+        <div class="component">
+          <div class="accent"></div>
+          <div class="c-name">Drift Response Orchestrator</div>
+          <div class="c-desc">When drift exceeds threshold: route affected decisions to human review, trigger model retraining, notify use-case owner.</div>
+          <span class="c-tag tag-v2">v2</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============== LAYER 6: Storage & State ============== -->
+  <div class="layer layer-5">
+    <div class="layer-header">
+      <div class="layer-num">6</div>
+      <div class="layer-title">Storage &amp; State</div>
+      <div class="layer-tag">Persistence</div>
+    </div>
+    <div class="layer-body">
+      <div class="layer-desc">What gets persisted and how. Audit-grade write paths. Designed for long retention (regulatory holds typically 7–10 years).</div>
+      <div class="components">
+        <div class="component">
+          <div class="accent"></div>
+          <div class="c-name">Artifact Store (immutable)</div>
+          <div class="c-desc">Append-only object store (S3 + Object Lock). Every artifact ever generated, content-addressed. WORM-compliant.</div>
+          <span class="c-tag tag-v1">v1</span>
+        </div>
+        <div class="component">
+          <div class="accent"></div>
+          <div class="c-name">Decision Index DB</div>
+          <div class="c-desc">PostgreSQL. Maps decision_id → artifact location, customer ref, policy version, timestamp. Hot lookups.</div>
+          <span class="c-tag tag-v1">v1</span>
+        </div>
+        <div class="component">
+          <div class="accent"></div>
+          <div class="c-name">Manifest &amp; Policy Versions</div>
+          <div class="c-desc">Git-backed for diff/audit. Every policy change reviewable; every deployed version retained.</div>
+        </div>
+        <div class="component">
+          <div class="accent"></div>
+          <div class="c-name">Feature &amp; Drift Telemetry</div>
+          <div class="c-desc">Time-series store (TimescaleDB / ClickHouse) for drift detection inputs.</div>
+          <span class="c-tag tag-v2">v2</span>
+        </div>
+        <div class="component">
+          <div class="accent"></div>
+          <div class="c-name">Audit Event Log</div>
+          <div class="c-desc">Append-only event stream (Kafka + cold storage). Every artifact emission, contestation, policy change.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============== LAYER 7: Cross-cutting ============== -->
+  <div class="layer layer-7">
+    <div class="layer-header">
+      <div class="layer-num">7</div>
+      <div class="layer-title">Cross-Cutting Concerns</div>
+      <div class="layer-tag">Production readiness</div>
+    </div>
+    <div class="layer-body">
+      <div class="layer-desc">The unsexy but mandatory concerns for anything that runs in a regulated bank.</div>
+      <div class="components">
+        <div class="component">
+          <div class="accent"></div>
+          <div class="c-name">Secrets &amp; Key Management</div>
+          <div class="c-desc">HSM-backed signing keys for artifact signatures. Rotated. Logged.</div>
+        </div>
+        <div class="component">
+          <div class="accent"></div>
+          <div class="c-name">Observability Stack</div>
+          <div class="c-desc">OpenTelemetry traces end-to-end. Latency SLOs per layer. Prometheus + Grafana.</div>
+        </div>
+        <div class="component">
+          <div class="accent"></div>
+          <div class="c-name">PII Handling &amp; Data Residency</div>
+          <div class="c-desc">DPDP-compliant for India. Tokenization at ingress. Artifact PII fields encrypted at rest.</div>
+        </div>
+        <div class="component">
+          <div class="accent"></div>
+          <div class="c-name">Disaster Recovery</div>
+          <div class="c-desc">Multi-region artifact replication. RPO &lt; 1 min for artifact store, RTO &lt; 15 min for decisioning.</div>
+        </div>
+        <div class="component">
+          <div class="accent"></div>
+          <div class="c-name">Future: Cryptographic Verifiability</div>
+          <div class="c-desc">ZKP-based artifact verification (per Kao 2026). Designed-for, not built in v1. Schema is ZKP-amenable.</div>
+          <span class="c-tag tag-v2">v2 / future</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============== Decision Flow ============== -->
+  <h2 class="section-title">Hot Path: A single decision request</h2>
+  <div class="flow-section">
+    <h2>Decision &amp; Contestation Flow</h2>
+    <div class="sub">From customer tap to artifact emission to contestation re-decision</div>
+    <div class="flow">
+      <div class="flow-step">
+        <div class="num">1</div>
+        <div class="title">Request arrives</div>
+        <div class="desc">Bank channel POSTs to /decisions/{use_case_id} with customer payload.</div>
+      </div>
+      <div class="flow-step">
+        <div class="num">2</div>
+        <div class="title">Manifest resolved</div>
+        <div class="desc">Use-Case Resolver loads manifest, binds policies, model, CF strategy.</div>
+      </div>
+      <div class="flow-step">
+        <div class="num">3</div>
+        <div class="title">Agent reasons</div>
+        <div class="desc">Agentic Orchestrator runs the decision flow. Execution path captured.</div>
+      </div>
+      <div class="flow-step">
+        <div class="num">4</div>
+        <div class="title">Policies evaluated</div>
+        <div class="desc">Policy Engine fires bound clauses. Records which constrained the decision.</div>
+      </div>
+      <div class="flow-step">
+        <div class="num">5</div>
+        <div class="title">CF + appeal computed</div>
+        <div class="desc">Counterfactuals generated; appeal path composed in parallel.</div>
+      </div>
+      <div class="flow-step">
+        <div class="num">6</div>
+        <div class="title">Artifact assembled</div>
+        <div class="desc">Atomically packaged + signed + schema-validated + persisted.</div>
+      </div>
+      <div class="flow-step">
+        <div class="num">7</div>
+        <div class="title">Decision returned</div>
+        <div class="desc">{decision, artifact, audit_ref} returned to caller. Total p95 &lt; ~250ms.</div>
+      </div>
+      <div class="flow-step">
+        <div class="num">8</div>
+        <div class="title">Customer contests</div>
+        <div class="desc">POST /contestations with evidence. Re-Decisioning Runtime processes against artifact.</div>
+      </div>
+      <div class="flow-step">
+        <div class="num">9</div>
+        <div class="title">Re-decision (no model re-query)</div>
+        <div class="desc">Sub-second deterministic re-decision. New artifact emitted. Audit logged.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============== M.Tech vertical slice ============== -->
+  <h2 class="section-title">M.Tech Vertical Slice — what actually ships in 6 months</h2>
+  <div class="layer">
+    <div class="layer-body">
+      <div class="layer-desc">The architecture above is the platform vision. The M.Tech project builds <strong>one vertical slice</strong> — Personal Loan use case, end-to-end through every layer — with the rest of the platform demonstrated as &quot;configurable&quot; via one second mock manifest. This is honest about scope and still demonstrates the platform claim.</div>
+      <div class="components">
+        <div class="component">
+          <div class="accent" style="background:var(--green)"></div>
+          <div class="c-name">In scope (M.Tech)</div>
+          <div class="c-desc">Single use case (Personal Loan). One regulation (RBI §6). Single agent. v1 of every Layer 4 component. Layer 5 has only Decision Quality Scorecard. Layer 6 has Artifact Store + Decision Index. Layer 2 has Manifest Registry but only one manifest.</div>
+        </div>
+        <div class="component">
+          <div class="accent" style="background:var(--amber)"></div>
+          <div class="c-name">Demonstrated, not built</div>
+          <div class="c-desc">Second mock manifest (Card Limit Change) loaded into Manifest Registry to prove the platform abstraction. No second use case actually wired through the model.</div>
+        </div>
+        <div class="component">
+          <div class="accent" style="background:var(--red)"></div>
+          <div class="c-name">Out of scope (v2)</div>
+          <div class="c-desc">Drift detection beyond stub metrics. Multi-agent flows. Cryptographic verifiability. Policy DSL editor UI. Multi-region DR. Real bank integration.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="crosscut" style="margin-top: 24px;">
+    <h3>Why this scoping is defensible</h3>
+    <p>The platform claim — &quot;configurable for many use cases via manifest&quot; — is proven by demonstrating manifest-driven onboarding works for a second use case (even if not fully exercised). The contribution claim — &quot;contestability artifact by-construction&quot; — is proven by one use case end-to-end with measured latency, soundness, and demonstrable contestation flow. The drift claim is honestly framed as architectural (the slot exists; v2 fills it). This is the most defensible scope for a single-person 6-month research project that must finish.</p>
+  </div>
+
+  <!-- Footer -->
+  <div style="margin-top:48px; padding-top:20px; border-top:1px solid var(--gray-200); font-size:11px; color:var(--gray-500); text-align:center;">
+    RegContest production architecture · Reference design v1.0 · 2026
+  </div>
+
+</div>
+</body>
+</html>
