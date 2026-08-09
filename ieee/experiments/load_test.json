@@ -1,0 +1,29 @@
+{
+  "setup": "uvicorn single host; thread-pool clients; 70/30 decide/contest mix",
+  "levels": [
+    {
+      "concurrency": 25,
+      "duration_s": 40.1,
+      "requests": 7060,
+      "errors": 0,
+      "throughput_rps": 175.9,
+      "decide_p50_ms": 228.0,
+      "decide_p95_ms": 400.6,
+      "decide_p99_ms": 502.0,
+      "contest_p50_ms": 9.3,
+      "contest_p95_ms": 18.7
+    },
+    {
+      "concurrency": 500,
+      "duration_s": 59.8,
+      "requests": 7321,
+      "errors": 120,
+      "throughput_rps": 122.5,
+      "decide_p50_ms": 2129.0,
+      "decide_p95_ms": 3786.8,
+      "decide_p99_ms": 4232.8,
+      "contest_p50_ms": 1079.2,
+      "contest_p95_ms": 1889.4
+    }
+  ]
+}

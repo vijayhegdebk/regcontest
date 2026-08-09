@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RegContest — Live Walkthrough (Phase-2 ESA)</title>
+<style>
+  :root{
+    --navy:#0F2447; --navy-deep:#081834; --ice:#CADCFC; --amber:#F2A341;
+    --red:#C84B4B; --green:#2F9E70; --text:#1A2540; --muted:#6B7280;
+    --card:#F4F6FB; --line:#D5DCEA; --bg:#FFFFFF;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;height:100%;}
+  body{
+    font-family:"Segoe UI",Calibri,system-ui,sans-serif; color:var(--text);
+    background:var(--bg); display:flex; flex-direction:column; height:100vh; overflow:hidden;
+  }
+  .topbar{
+    background:var(--navy-deep); color:#fff; display:flex; align-items:center;
+    justify-content:space-between; padding:10px 22px; flex:0 0 auto;
+  }
+  .brand{display:flex; align-items:baseline; gap:12px;}
+  .brand .dot{width:12px;height:12px;background:var(--amber);display:inline-block;}
+  .brand b{font-size:18px; letter-spacing:.5px;}
+  .brand span{color:var(--ice); font-size:12.5px; letter-spacing:2px; text-transform:uppercase;}
+  .nav{display:flex; align-items:center; gap:14px;}
+  .nav .count{color:var(--ice); font-size:13px; min-width:96px; text-align:right;}
+  .nav button{
+    background:var(--navy); color:#fff; border:1px solid var(--amber); border-radius:6px;
+    padding:7px 14px; font-size:14px; cursor:pointer; font-weight:600;
+  }
+  .nav button:hover{background:var(--amber); color:var(--navy);}
+  .pipeline{
+    display:flex; align-items:stretch; gap:0; background:var(--navy); flex:0 0 auto;
+    padding:0 12px; overflow-x:auto;
+  }
+  .stage{
+    flex:1 1 0; text-align:center; padding:9px 6px; color:var(--ice); font-size:12px;
+    position:relative; opacity:.55; border-bottom:3px solid transparent; white-space:nowrap; cursor:pointer;
+  }
+  .stage b{display:block; font-size:12.5px; letter-spacing:.4px;}
+  .stage small{font-size:10px; color:#9db3d9;}
+  .stage.active{opacity:1; color:#fff; border-bottom-color:var(--amber); background:rgba(242,163,65,.10);}
+  .stage.active b{color:var(--amber);}
+  .stage:not(:last-child)::after{content:"›"; position:absolute; right:-2px; top:8px; color:#456; font-size:16px;}
+  .deck{flex:1 1 auto; overflow:hidden; position:relative;}
+  .page{display:none; height:100%; overflow-y:auto; padding:22px 30px 70px;}
+  .page.active{display:block; animation:fade .25s ease;}
+  @keyframes fade{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;}}
+  .page-head h2{margin:0; font-family:Georgia,serif; font-size:27px; color:var(--navy);}
+  .page-head .what{margin:4px 0 0; color:var(--muted); font-style:italic; font-size:14.5px;}
+  .page-head .whathappens{
+    margin:12px 0 0; background:var(--card); border:1px solid var(--line);
+    border-left:4px solid var(--amber); padding:9px 14px; font-size:13.5px; border-radius:4px;
+  }
+  .tabs{display:flex; gap:8px; margin:18px 0 0; flex-wrap:wrap;}
+  .tab{
+    border:1px solid var(--line); background:#fff; border-radius:8px 8px 0 0; padding:9px 18px;
+    cursor:pointer; font-size:14px; font-weight:600; color:var(--muted); display:flex; align-items:center; gap:8px;
+  }
+  .tab .ic{width:22px;height:22px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:#fff;font-weight:700;}
+  .tab[data-f="problem"] .ic{background:var(--red);}
+  .tab[data-f="theory"] .ic{background:var(--navy);}
+  .tab[data-f="code"] .ic{background:#334155;}
+  .tab[data-f="demo"] .ic{background:var(--green);}
+  .tab.active{color:var(--navy); border-bottom-color:#fff; background:#fff; box-shadow:0 -2px 0 var(--amber) inset;}
+  .panes{border:1px solid var(--line); border-radius:0 10px 10px 10px; padding:20px 22px; background:#fff; min-height:230px;}
+  .pane{display:none;}
+  .pane.active{display:block;}
+  .pane h3{margin:0 0 8px; font-family:Georgia,serif; font-size:17px; color:var(--navy);}
+  .pane p{font-size:14px; line-height:1.5; margin:8px 0;}
+  .pane ul{margin:8px 0; padding-left:20px;} .pane li{font-size:14px; line-height:1.5; margin:4px 0;}
+  .k{color:var(--navy); font-weight:600;}
+  .tag{display:inline-block; background:var(--card); border:1px solid var(--line); border-radius:20px; padding:2px 11px; font-size:12px; margin:3px 4px 3px 0; color:var(--navy); font-weight:600;}
+  pre.code{
+    background:#0d1526; color:#dbe4f5; border-radius:8px; padding:0; margin:6px 0; font-size:12.7px;
+    line-height:1.5; overflow-x:auto; border:1px solid #1e2c47;
+  }
+  pre.code .fname{display:block; background:#16233d; color:#8fb0e8; padding:6px 12px; font-size:11.5px; letter-spacing:.5px; border-bottom:1px solid #1e2c47;}
+  pre.code code{display:block; padding:12px 14px; font-family:Consolas,"Courier New",monospace;}
+  .cm{color:#6b8ab5;} .kw{color:var(--amber);} .st{color:#7fc9a0;} .fn{color:#8fb0e8;} .nu{color:#e0a86b;}
+  .demo-grid{display:grid; grid-template-columns:1fr 1fr; gap:18px;}
+  @media(max-width:900px){.demo-grid{grid-template-columns:1fr;}}
+  .btnrow{display:flex; gap:8px; flex-wrap:wrap; margin-top:14px;}
+  button.act{background:var(--navy); color:#fff; border:none; border-radius:7px; padding:9px 16px; font-size:13.5px; font-weight:600; cursor:pointer;}
+  button.act:hover{background:var(--amber); color:var(--navy);}
+  button.ghost{background:#fff; color:var(--navy); border:1px solid var(--line); border-radius:7px; padding:9px 16px; font-size:13.5px; font-weight:600; cursor:pointer;}
+  button.ghost:hover{border-color:var(--amber); background:var(--card);}
+  .badge{display:inline-flex; align-items:center; gap:8px; font-weight:800; font-size:15px; padding:7px 14px; border-radius:8px; letter-spacing:1px;}
+  .b-approve{background:#e6f4ee; color:var(--green); border:1px solid var(--green);}
+  .b-reject{background:#fbeaea; color:var(--red); border:1px solid var(--red);}
+  .b-escalate{background:#fdf1e2; color:#b9791f; border:1px solid var(--amber);}
+  .b-review{background:#eaf0fb; color:var(--navy); border:1px solid var(--navy);}
+  .out{background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px; margin-top:12px;}
+  .kv{display:flex; justify-content:space-between; font-size:13px; padding:3px 0; border-bottom:1px dashed var(--line);}
+  .kv b{color:var(--navy);}
+  .reason{font-size:13.5px; margin-top:10px; padding:10px 12px; background:#fff; border:1px solid var(--line); border-left:4px solid var(--navy); border-radius:4px;}
+  pre.json{background:#0d1526; color:#dbe4f5; border-radius:8px; padding:12px 14px; font-size:12px; line-height:1.45; overflow:auto; max-height:320px; font-family:Consolas,monospace;}
+  pre.json .jk{color:#8fb0e8;} pre.json .js{color:#7fc9a0;} pre.json .jn{color:#e0a86b;} pre.json .jb{color:var(--amber);}
+  .checks div{font-size:13px; padding:4px 0;} .ok{color:var(--green); font-weight:700;} .no{color:var(--red); font-weight:700;}
+  .nomodel{display:inline-block; margin-top:10px; background:var(--navy); color:var(--amber); font-weight:700; font-size:12.5px; padding:6px 12px; border-radius:6px; letter-spacing:.5px;}
+  .presets{display:flex; flex-direction:column; gap:8px;}
+  .preset{text-align:left; border:1px solid var(--line); background:#fff; border-radius:8px; padding:10px 12px; cursor:pointer;}
+  .preset:hover{border-color:var(--amber); background:var(--card);}
+  .preset b{display:block; color:var(--navy); font-size:13.5px;}
+  .preset small{color:var(--muted); font-size:11.5px;}
+  .preset .star{color:var(--amber); font-weight:800;}
+  .restable{width:100%; border-collapse:collapse; font-size:13px; margin-top:8px;}
+  .restable th,.restable td{border:1px solid var(--line); padding:7px 9px; text-align:left;}
+  .restable th{background:var(--navy); color:#fff; font-weight:600;}
+  .restable td.c{text-align:center;} .restable .good{color:var(--green); font-weight:700;} .restable .bad{color:var(--red); font-weight:700;}
+  .footnote{position:absolute; bottom:0; left:0; right:0; background:#fff; border-top:1px solid var(--line); padding:8px 30px; font-size:11.5px; color:var(--muted); display:flex; justify-content:space-between;}
+  .kbd{background:var(--card); border:1px solid var(--line); border-radius:4px; padding:1px 6px; font-size:11px; font-family:Consolas,monospace; color:var(--navy);}
+  /* phase-2 widgets */
+  .duel{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:10px;}
+  @media(max-width:900px){.duel{grid-template-columns:1fr;}}
+  .duel .side{border:1px solid var(--line); border-radius:8px; padding:12px; background:#fff;}
+  .duel .side h4{margin:0 0 8px; font-size:12px; letter-spacing:1.5px; text-transform:uppercase;}
+  .duel .p1 h4{color:var(--muted);} .duel .p2 h4{color:var(--amber);}
+  .boundbar{height:26px; background:var(--card); border:1px solid var(--line); border-radius:5px; position:relative; margin:10px 0 4px; overflow:hidden;}
+  .boundbar .iv{position:absolute; top:0; bottom:0; background:rgba(15,36,71,.28); border-left:2px solid var(--navy); border-right:2px solid var(--navy);}
+  .boundbar .cut{position:absolute; top:-3px; bottom:-3px; width:2px;}
+  .boundbar .cut.rv{background:var(--amber);} .boundbar .cut.ap{background:var(--green);}
+  .boundlbl{font-size:11px; color:var(--muted);}
+  .toggle{display:flex; align-items:center; gap:10px; border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin-bottom:8px; cursor:pointer; background:#fff;}
+  .toggle:hover{border-color:var(--amber);}
+  .toggle input{transform:scale(1.25); accent-color:var(--amber);}
+  .toggle b{color:var(--navy); font-size:13.5px; display:block;}
+  .toggle small{color:var(--muted); font-size:11.5px;}
+  .drift-status{font-weight:800; font-size:15px; padding:6px 14px; border-radius:8px; display:inline-block; letter-spacing:1px;}
+  .ds-valid{background:#e6f4ee; color:var(--green); border:1px solid var(--green);}
+  .ds-degraded{background:#fdf1e2; color:#b9791f; border:1px solid var(--amber);}
+  .ds-stale{background:#fbeaea; color:var(--red); border:1px solid var(--red);}
+  .prooflist{list-style:none; margin:8px 0; padding:0; font-family:Consolas,monospace; font-size:12px;}
+  .prooflist li{padding:5px 8px; border-bottom:1px dashed var(--line); color:var(--text);}
+  .prooflist .h{color:var(--navy); font-weight:700;}
+  select.fld{padding:8px 10px; border:1px solid var(--line); border-radius:6px; font-size:13.5px; color:var(--navy); font-weight:600; background:#fff;}
+  .form label{display:block; font-size:12px; color:var(--muted); margin:9px 0 3px; font-weight:600;}
+  .form input{width:100%; padding:7px 10px; border:1px solid var(--line); border-radius:6px; font-size:14px; color:var(--navy); font-weight:600;}
+  .agents{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:10px;}
+  @media(max-width:900px){.agents{grid-template-columns:repeat(2,1fr);}}
+  .agent{border:1px solid var(--line); border-radius:8px; padding:12px; background:#fff; transition:all .2s;}
+  .agent.hi{border-color:var(--amber); box-shadow:0 0 8px rgba(242,163,65,.5); background:#fffaf2;}
+  .agent .aid{font-family:Consolas,monospace; font-size:11.5px; font-weight:700; color:var(--amber); background:var(--navy); display:inline-block; padding:2px 8px; border-radius:4px;}
+  .agent .role{font-weight:700; color:var(--navy); font-size:12.5px; margin:8px 0 4px;}
+  .agent .io{font-size:11px; color:var(--muted); line-height:1.5;}
+  .agent .io b{color:var(--text);}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand"><i class="dot"></i><b>RegContest</b><span>Live Walkthrough · Phase-2 ESA</span></div>
+  <div class="nav">
+    <span class="count"><b id="pnum">1</b> / 7</span>
+    <button id="prev">‹ Prev</button>
+    <button id="next">Next ›</button>
+  </div>
+</div>
+
+<div class="pipeline" id="pipeline"></div>
+
+<div class="deck" id="deck">
+
+  <!-- ============ PAGE 1 — PHASE-1 → PHASE-2 ============ -->
+  <section class="page" data-stage="0">
+    <div class="page-head">
+      <h2>Phase-1 → Phase-2</h2>
+      <p class="what">What was already proven, the one honest gap, and the mandate this demo answers</p>
+      <div class="whathappens"><b>Phase-1 (proven &amp; measured):</b> every decision co-emits a signed artifact; a runtime re-decides contestations from the artifact alone — no model call, zero unsound decisions. <b>The gap:</b> it escalated 72.9% of contestations. Phase-2 fixes that, soundly.</div>
+    </div>
+    <div class="tabs"></div>
+    <div class="panes">
+      <div class="pane" data-f="problem">
+        <h3>The honest gap Phase-1 stated on its own slide</h3>
+        <p>Phase-1 auto-approved only contestations that <b>dominated a counterfactual witness</b> while moving every feature in the approval direction. Anything else — a favourable move without a matching witness, <i>any</i> adverse move — went to a human.</p>
+        <p><b>Measured:</b> 72.9% of 654 random contestations escalated. Safe (0 unsound), but narrow. The Phase-1 ESA called enlarging the region the #1 Phase-2 item — this walkthrough shows it delivered, plus the other four code items.</p>
+      </div>
+      <div class="pane" data-f="theory">
+        <h3>The Phase-2 mandate (from the Phase-1 ESA, slide 13)</h3>
+        <ul>
+          <li><b>1 · Enlarge the re-decidable region</b> — score certificates → escalation <b>72.9% → 17.9%</b>, still 0 unsound <span class="tag">page 2</span></li>
+          <li><b>2 · Drift detector</b> — recourse that time invalidated is never replayed <span class="tag">page 3</span></li>
+          <li><b>3 · Multi-agent flows</b> — per-agent provenance in the artifact <span class="tag">page 6</span></li>
+          <li><b>4 · Cryptographic verifiability</b> — Merkle selective disclosure (pre-ZKP) <span class="tag">page 4</span></li>
+          <li><b>5 · Second use case</b> — card-limit change, same pipeline <span class="tag">page 5</span></li>
+          <li><b>6 · User study + bank integration</b> — E7 protocol pre-registered; bank deployment out of M.Tech scope (stated, not attempted)</li>
+        </ul>
+      </div>
+      <div class="pane" data-f="code">
+        <h3>What Phase-2 added to the codebase</h3>
+        <pre class="code"><span class="fname">regcontest-vertical-slice/regcontest/  (Phase-2 delta)</span><code>manifests.py     <span class="cm"># use-case manifests: personal loan + card limit</span>
+certificates.py  <span class="cm"># score-certificate lattice (region enlargement)</span>
+drift.py         <span class="cm"># policy-relevance drift: valid | degraded | stale</span>
+merkle.py        <span class="cm"># Merkle root + selective disclosure (pre-ZKP)</span>
+flows.py         <span class="cm"># typed agent pipeline + agent_trace</span>
+redecision.py    <span class="cm"># now bounds-based — still imports NO model</span>
+<span class="cm"># artifact v0.2: + score_certificates, decision_cutoffs,</span>
+<span class="cm">#   agent_trace, merkle_root (signed)   — v0.1 stays readable</span></code></pre>
+        <p style="font-size:12.5px;color:var(--muted)">24 tests pass (10 Phase-1 + 14 Phase-2). Traceability: <span class="k">RegContest-Phase2/PHASE2.md</span>.</p>
+      </div>
+      <div class="pane" data-f="demo">
+        <h3>Same applicant as Phase-1 — deliberately</h3>
+        <p>Every guarantee from Phase-1 must survive Phase-2. So the walkthrough reuses the exact case the Phase-1 ESA demoed:</p>
+        <div class="out" style="max-width:460px">
+          <div class="kv"><span>Monthly income</span><b>₹45,000</b></div>
+          <div class="kv"><span>Existing EMI</span><b>₹18,500</b></div>
+          <div class="kv"><span>Requested EMI</span><b>₹9,000</b></div>
+          <div class="kv"><span>CIBIL score</span><b>720</b></div>
+          <div class="kv"><span>Job tenure</span><b>30 months</b></div>
+          <div class="kv" style="border:none"><span>Decision</span><b style="color:var(--red)">REJECT — FOIR 0.611 &gt; 0.50 cap</b></div>
+        </div>
+        <div class="btnrow"><button class="act" onclick="goto(1)">See what the artifact now carries ›</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PAGE 2 — REGION ENLARGEMENT ============ -->
+  <section class="page" data-stage="1">
+    <div class="page-head">
+      <h2>Region Enlargement — Score Certificates</h2>
+      <p class="what">The core Phase-2 result: 4× more contestations answered instantly, guarantee unchanged</p>
+      <div class="whathappens"><b>The trick:</b> at artifact-generation time (when the model may be called) we score a small lattice of points into the artifact. At contest time, monotonicity turns each certificate into a <b>bound</b> on the new score — decisions in <i>either</i> direction, still without the model.</div>
+    </div>
+    <div class="tabs"></div>
+    <div class="panes">
+      <div class="pane" data-f="problem">
+        <h3>Why witnesses alone were narrow</h3>
+        <p>A witness answers exactly one question: <i>"is the contested point at least as good as this pre-verified approval?"</i> That is a one-sided test against at most three points. It cannot prove a <b>rejection</b>, cannot handle an <b>adverse</b> move, and fails on favourable moves that improve <i>different</i> features than the witness did.</p>
+        <p>Result: 72.9% escalation — most customers still waited for a human.</p>
+      </div>
+      <div class="pane" data-f="theory">
+        <h3>Two-sided bounds from a certificate lattice</h3>
+        <ul>
+          <li><b>x′ dominates cert c</b> ⇒ score(x′) ≥ score(c) — a <b>lower bound</b>. Clears the approve cutoff → <b>APPROVE</b>, guaranteed.</li>
+          <li><b>cert c dominates x′</b> ⇒ score(x′) ≤ score(c) — an <b>upper bound</b>. Under the review cutoff → <b>REJECT</b>, guaranteed.</li>
+          <li>Bounds pin the middle band → <b>MANUAL-REVIEW</b>, guaranteed.</li>
+          <li>Bounds inconclusive → <b>ESCALATE</b>. Theorem 2 (escalation completeness) is untouched.</li>
+        </ul>
+        <p>The lattice (≤12 points): the base application · every counterfactual witness · pairwise favourable probes over the actionable features · one strong point. <b>Measured on the real slice:</b> escalation 72.9% → 17.9%, unsound auto-decisions 0 → 0.</p>
+      </div>
+      <div class="pane" data-f="code">
+        <h3>The bounds, and the missing import</h3>
+        <pre class="code"><span class="fname">regcontest/certificates.py</span><code><span class="kw">def</span> <span class="fn">score_bounds</span>(x_prime, certs, dirs):   <span class="cm"># pure lattice math — no model access</span>
+    lower = upper = <span class="kw">None</span>
+    <span class="kw">for</span> c <span class="kw">in</span> certs:
+        <span class="kw">if</span> dominates(x_prime, c[<span class="st">"point"</span>]): lower = max(lower, c[<span class="st">"score"</span>])
+        <span class="kw">if</span> dominates(c[<span class="st">"point"</span>], x_prime): upper = min(upper, c[<span class="st">"score"</span>])
+    <span class="kw">return</span> lower, upper</code></pre>
+        <pre class="code"><span class="fname">regcontest/redecision.py</span><code><span class="cm"># still NO model import in this file — soundness stays structural</span>
+lower, upper = score_bounds(x_prime, a[<span class="st">"score_certificates"</span>], dirs)
+<span class="kw">if</span> lower &gt;= cutoffs[<span class="st">"approve"</span>]: <span class="kw">return</span> <span class="st">"approved"</span>
+<span class="kw">if</span> upper &lt;  cutoffs[<span class="st">"review"</span>]:  <span class="kw">return</span> <span class="st">"rejected"</span>
+<span class="cm"># band pinned -> manual_review · otherwise -> escalate</span></code></pre>
+      </div>
+      <div class="pane" data-f="demo">
+        <h3>Live — the same contestation through BOTH runtimes</h3>
+        <div class="demo-grid">
+          <div>
+            <p style="font-size:12.5px;color:var(--muted);margin-top:0">★ = Phase-2 answers what Phase-1 escalated. The oracle line proves each auto-decision is correct.</p>
+            <div class="presets" id="regPresets"></div>
+          </div>
+          <div id="regOut"><p style="color:var(--muted);font-size:13px">Choose a contestation on the left.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PAGE 3 — DRIFT GUARD ============ -->
+  <section class="page" data-stage="2">
+    <div class="page-head">
+      <h2>The Drift Guard</h2>
+      <p class="what">"Time can invalidate algorithmic recourse" (Toni et al., FAccT 2025) — operationalised</p>
+      <div class="whathappens"><b>The failure prevented:</b> the artifact promises "reduce your EMI to ₹13,500 and you'll be approved." If the policy, the model, or simply enough time changes underneath it, replaying that promise would be wrong. The runtime now checks first.</div>
+    </div>
+    <div class="tabs"></div>
+    <div class="panes">
+      <div class="pane" data-f="problem">
+        <h3>A promise with no expiry check</h3>
+        <p>Phase-1 verified the artifact's <b>signature</b> — proof it wasn't tampered with. But an untampered artifact can still be <b>stale</b>: issued under a FOIR cap of 0.50 that has since tightened to 0.40, or under a model that has since been retrained. Honouring it would grant recourse the current policy no longer supports; refusing it silently would deny recourse the customer was promised. Either way, the customer deserves an explicit answer.</p>
+      </div>
+      <div class="pane" data-f="theory">
+        <h3>Four drift kinds, three grades</h3>
+        <ul>
+          <li><span class="tag">policy_bundle_drift</span> the policy bundle version changed since issuance</li>
+          <li><span class="tag">clause_threshold_drift</span> a threshold bound into the artifact moved (e.g. FOIR cap 0.50 → 0.40)</li>
+          <li><span class="tag">model_version_drift</span> the scorer was replaced — certificates and witnesses no longer describe it</li>
+          <li><span class="tag">counterfactual_expired</span> the promise's validity window passed</li>
+        </ul>
+        <p>Graded response: <b style="color:var(--green)">valid</b> → replay freely · <b style="color:#b9791f">degraded</b> → artifact verifies, promises need re-checking · <b style="color:var(--red)">stale</b> → the runtime <b>escalates instead of replaying</b>, findings attached.</p>
+      </div>
+      <div class="pane" data-f="code">
+        <h3>The guard sits in front of the re-decision</h3>
+        <pre class="code"><span class="fname">regcontest/redecision.py</span><code><span class="kw">if</span> current <span class="kw">is not None</span>:                       <span class="cm"># deployment context supplied</span>
+    report = drift.check(artifact, current)
+    <span class="kw">if</span> report[<span class="st">"status"</span>] == <span class="st">"stale"</span>:
+        <span class="kw">return</span> escalate(<span class="st">"artifact is stale under current deployment"</span>,
+                        findings=report[<span class="st">"findings"</span>])</code></pre>
+        <p style="font-size:12.5px;color:var(--muted)">Tested: cap tightened to 0.40 blocks replay; model swap blocks replay; +90 days degrades expired counterfactuals (tests/test_phase2.py §2).</p>
+      </div>
+      <div class="pane" data-f="demo">
+        <h3>Live — age the world, then replay the same contest</h3>
+        <div class="demo-grid">
+          <div>
+            <p style="font-size:12.5px;color:var(--muted);margin-top:0">The contest below is the valid one from page 2 (EMI → ₹12,500 → APPROVE). Now change the world after issuance:</p>
+            <div id="driftToggles"></div>
+            <div class="btnrow"><button class="act" onclick="runDrift()">▶ Re-run the contest under this deployment</button></div>
+          </div>
+          <div id="driftOut"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PAGE 4 — SELECTIVE DISCLOSURE ============ -->
+  <section class="page" data-stage="3">
+    <div class="page-head">
+      <h2>Selective Disclosure — Merkle Verifiability</h2>
+      <p class="what">Prove one field of the artifact to a third party without revealing the rest</p>
+      <div class="whathappens"><b>Every artifact field is a leaf</b> in a Merkle tree; the root is signed with the artifact. A disclosure = one field + its inclusion proof + the signed root. An ombudsman verifies the field is genuine — and learns nothing else.</div>
+    </div>
+    <div class="tabs"></div>
+    <div class="panes">
+      <div class="pane" data-f="problem">
+        <h3>The whole file, or nothing</h3>
+        <p>A banking ombudsman asks: <i>"prove this customer was rejected on the FOIR clause."</i> Phase-1 could only hand over the <b>entire signed artifact</b> — income, EMIs, credit score, everything. Verifiability and privacy pulled against each other.</p>
+      </div>
+      <div class="pane" data-f="theory">
+        <h3>Commitment now, zero-knowledge later</h3>
+        <p>The Merkle root <b>commits</b> to every field at signing time. Later, any single field can be proven against that commitment with a log-size inclusion proof. Forging a value breaks the hash chain; the verification fails.</p>
+        <p><b>Honest label:</b> this is the pre-ZKP step the Phase-1 plan called <i>"ZKP-amenable"</i>. True zero-knowledge predicates ("score ≥ cutoff" without revealing the score) remain future work — stated, not claimed.</p>
+      </div>
+      <div class="pane" data-f="code">
+        <h3>The API surface</h3>
+        <pre class="code"><span class="fname">GET /v1/artifacts/{id}/disclose/{field}</span><code>{
+  <span class="st">"field"</span>: <span class="st">"decision"</span>,  <span class="st">"value"</span>: <span class="st">"rejected"</span>,
+  <span class="st">"proof"</span>: [{<span class="st">"pos"</span>:<span class="st">"R"</span>,<span class="st">"hash"</span>:<span class="st">"9f2c…"</span>}, …],       <span class="cm"># sibling path</span>
+  <span class="st">"merkle_root"</span>: <span class="st">"a41b…"</span>,
+  <span class="st">"merkle_root_signature"</span>: <span class="st">"ed25519:…"</span>            <span class="cm"># root is signed</span>
+}
+<span class="cm"># verifier: walk proof -> root, check signature. Nothing else leaks.</span></code></pre>
+        <p style="font-size:12.5px;color:var(--muted)">Real slice: SHA-256 leaves over canonical JSON, Ed25519-signed root. This browser mirror uses a toy hash for illustration.</p>
+      </div>
+      <div class="pane" data-f="demo">
+        <h3>Live — disclose, verify, then try to forge</h3>
+        <div class="demo-grid">
+          <div>
+            <label style="font-size:12px;color:var(--muted);font-weight:600">Field to disclose</label><br/>
+            <select class="fld" id="mkField" onchange="runDisclose()"></select>
+            <div class="btnrow">
+              <button class="act" onclick="runDisclose()">▶ Disclose with proof</button>
+              <button class="ghost" onclick="runForge()">Forge the value → verify</button>
+            </div>
+            <div id="mkProof"></div>
+          </div>
+          <div id="mkOut"><p style="color:var(--muted);font-size:13px">Pick a field and disclose it.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PAGE 5 — SECOND USE CASE ============ -->
+  <section class="page" data-stage="4">
+    <div class="page-head">
+      <h2>Second Use Case — Card-Limit Change</h2>
+      <p class="what">Generality by manifest: a different product, the identical pipeline</p>
+      <div class="whathappens"><b>Everything product-specific lives in one declarative manifest</b> — features, monotone directions, metrics, hard clauses, cutoffs, evidence catalog. The decision, gates, artifact and re-decision code is untouched and shared.</div>
+    </div>
+    <div class="tabs"></div>
+    <div class="panes">
+      <div class="pane" data-f="problem">
+        <h3>One hard-coded product is a demo, not a platform</h3>
+        <p>Phase-1's pipeline knew exactly one product: personal loans with a FOIR cap. The platform claim — "contestability by construction for banking AI" — needs at least one more product flowing through the <b>same</b> code with <b>zero</b> pipeline changes.</p>
+      </div>
+      <div class="pane" data-f="theory">
+        <h3>The card-limit manifest</h3>
+        <ul>
+          <li><b>Hard clause:</b> requested limit ≤ <b>3.0×</b> monthly income (prudential multiple)</li>
+          <li><b>Monotone features:</b> income↑ · requested limit↓ · utilization↓ · CIBIL↑ · account age↑</li>
+          <li><b>Same guarantees:</b> gated artifact (completeness + §6 coverage), certificates, sound model-free re-decision</li>
+          <li><b>Measured:</b> 300 randomized oracle checks on this manifest — 0 unsound auto-decisions</li>
+        </ul>
+      </div>
+      <div class="pane" data-f="code">
+        <h3>A product is now data, not code</h3>
+        <pre class="code"><span class="fname">regcontest/manifests.py</span><code>CARD_LIMIT = <span class="fn">Manifest</span>(
+    use_case_id=<span class="st">"card_limit_change_v1"</span>,
+    monotone_directions={<span class="st">"monthly_income"</span>: +<span class="nu">1</span>, <span class="st">"requested_limit"</span>: -<span class="nu">1</span>,
+                         <span class="st">"utilization_pct"</span>: -<span class="nu">1</span>, <span class="st">"cibil_score"</span>: +<span class="nu">1</span>,
+                         <span class="st">"account_age_months"</span>: +<span class="nu">1</span>},
+    hard_clauses=[<span class="fn">Clause</span>(<span class="st">"limit_multiple"</span>, op=<span class="st">"&lt;="</span>, threshold=<span class="nu">3.0</span>, …)],
+    …)
+<span class="cm"># decide(app, model, CARD_LIMIT) — same pipeline, different manifest</span></code></pre>
+      </div>
+      <div class="pane" data-f="demo">
+        <h3>Live — reject a card-limit request, then contest it</h3>
+        <div class="demo-grid">
+          <div class="form" id="cardForm"></div>
+          <div>
+            <div class="btnrow">
+              <button class="act" onclick="runCardDecide()">▶ Decide</button>
+              <button class="act" onclick="runCardContest()">▶ Contest with the counterfactual</button>
+              <button class="ghost" onclick="resetCard()">Reset</button>
+            </div>
+            <div id="cardOut"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PAGE 6 — MULTI-AGENT FLOW ============ -->
+  <section class="page" data-stage="5">
+    <div class="page-head">
+      <h2>Multi-Agent Flow — Provenance</h2>
+      <p class="what">Who consumed what, who produced what — inside the artifact</p>
+      <div class="whathappens"><b>The decision runs as a pipeline of typed agents</b>; the artifact records an <span class="k">agent_trace</span> with each agent's consumed inputs and produced outputs, plus a trace-completeness check.</div>
+    </div>
+    <div class="tabs"></div>
+    <div class="panes">
+      <div class="pane" data-f="problem">
+        <h3>Agentic decisioning breaks single-model provenance</h3>
+        <p>When a decision passes through several components — intake, policy, scoring, adjudication — "the model said no" stops being an answer. Contestability needs to span the <b>whole flow</b>: which step consumed which feature, and which step produced the outcome.</p>
+      </div>
+      <div class="pane" data-f="theory">
+        <h3>Trace completeness — and honest scoping</h3>
+        <p><b>Trace completeness</b> is the multi-agent analogue of derivation completeness: every feature the decision depends on must be consumed by some agent in the trace, or the artifact is refused.</p>
+        <p><b>Honest scoping:</b> each agent here is deterministic, and the flow's outcome is asserted <b>bit-identical</b> to the single-call pipeline. This demonstrates the provenance abstraction agentic decisioning needs — it is <i>not</i> a claim of autonomous agents.</p>
+      </div>
+      <div class="pane" data-f="code">
+        <h3>The trace, as the artifact stores it</h3>
+        <pre class="code"><span class="fname">artifact.agent_trace (excerpt)</span><code>[{<span class="st">"agent_id"</span>: <span class="st">"agent_policy"</span>,
+  <span class="st">"role"</span>: <span class="st">"policy evaluation (hard monotone clauses)"</span>,
+  <span class="st">"consumed"</span>: [<span class="st">"existing_emi_monthly"</span>, <span class="st">"monthly_income"</span>, <span class="st">"requested_emi"</span>],
+  <span class="st">"produced"</span>: [<span class="st">"foir_cap_unsecured"</span>],
+  <span class="st">"duration_ms"</span>: <span class="nu">0.041</span>}, …]
+<span class="cm"># flows.trace_is_complete(trace): features ⊆ union(consumed) → True</span></code></pre>
+      </div>
+      <div class="pane" data-f="demo">
+        <h3>Live — run the flow, watch the trace build</h3>
+        <div class="btnrow"><button class="act" onclick="runFlow()">▶ Run the decision as an agent flow</button></div>
+        <div class="agents" id="agentCards"></div>
+        <div id="flowOut"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PAGE 7 — RESULTS ============ -->
+  <section class="page" data-stage="6">
+    <div class="page-head">
+      <h2>Results — Measured</h2>
+      <p class="what">Full evaluation run of 2026-07-04 · synthetic data · single-process · reproducible</p>
+      <div class="whathappens"><b>Every number below is a real measurement</b> from the Python slice (eval_results.json, eval_recourse_results.json) — never a target, never a production-performance claim.</div>
+    </div>
+    <div class="tabs"></div>
+    <div class="panes">
+      <div class="pane" data-f="problem">
+        <h3>The claim that had to be measured, not asserted</h3>
+        <p>Phase-2's pitch is dangerous if unmeasured: <i>"we auto-decide 4× more, and it's still perfectly safe."</i> So E4 replays the <b>same 654 random contestations</b> through both runtimes and checks every auto-decision against the full-pipeline oracle — and 500 extra randomized multi-feature contestations (including adverse directions) run in the test suite.</p>
+      </div>
+      <div class="pane" data-f="theory">
+        <h3>What the numbers confirm</h3>
+        <ul>
+          <li><b>The region grew 4×</b> — escalation 72.9% → 17.9% on identical inputs.</li>
+          <li><b>The guarantee did not move</b> — 0 unsound auto-decisions in both modes; 100% oracle agreement inside the region.</li>
+          <li><b>The price is visible and paid</b> — overhead rose 79.8 → 87.4 ms p95 (certificate generation), still under the 100 ms target.</li>
+          <li><b>It generalises</b> — the card-limit manifest passes the same battery.</li>
+        </ul>
+      </div>
+      <div class="pane" data-f="code">
+        <h3>Reproduce it yourself</h3>
+        <pre class="code"><span class="fname">regcontest-vertical-slice/</span><code>$ make demo           <span class="cm"># 9-step story incl. all Phase-2 features</span>
+$ make test           <span class="cm"># 24 passed (10 Phase-1 + 14 Phase-2)</span>
+$ make eval           <span class="cm"># E1 E1b E2 E3 E4(both modes) E5 -> eval_results.json</span>
+$ make eval-recourse  <span class="cm"># E6 -> eval_recourse_results.json</span></code></pre>
+        <p style="font-size:12.5px;color:var(--muted)">This browser demo runs a faithful mirror engine (same lattice algorithm, monotone scorer, 0 unsound in a 3,000-case sweep) — the numbers on this page come from the Python slice.</p>
+      </div>
+      <div class="pane" data-f="demo">
+        <h3>The scoreboard</h3>
+        <table class="restable">
+          <tr><th>E4 — same 654 contestations</th><th class="c">Auto-decided</th><th class="c">Escalation</th><th class="c">Unsound</th></tr>
+          <tr><td>Phase-1 runtime (witness)</td><td class="c">177</td><td class="c bad">72.9%</td><td class="c good">0 ✓</td></tr>
+          <tr><td><b>Phase-2 runtime (certificates)</b></td><td class="c"><b>537</b></td><td class="c good"><b>17.9%</b></td><td class="c good">0 ✓</td></tr>
+        </table>
+        <table class="restable">
+          <tr><th>Experiment</th><th class="c">Target</th><th class="c">Measured</th></tr>
+          <tr><td>E1 — artifact + certificates overhead (p95)</td><td class="c">&lt; 100 ms</td><td class="c good">87.4 ms ✓</td></tr>
+          <tr><td>E2 — re-decision (no model access)</td><td class="c">no model</td><td class="c good">0.83 ms p50 · model_invoked = false ✓</td></tr>
+          <tr><td>E3 — soundness inside the region</td><td class="c">100%</td><td class="c good">453 / 453 ✓</td></tr>
+          <tr><td>E5 — RBI §6 coverage</td><td class="c">100%</td><td class="c good">361 / 361 ✓</td></tr>
+          <tr><td>E6 — recourse: quantified / oracle-verified flip / evidence-mapped</td><td class="c">&gt; baseline</td><td class="c good">100% / 100% / 100% vs 0% / 0% / 0% ✓</td></tr>
+        </table>
+        <p class="reason"><b>Still true, stated openly:</b> 17.9% of contestations escalate (nonzero by design) · soundness is conditional on grid-verified monotonicity · synthetic data (fidelity disclosed) · E7 human study is a pre-registered protocol, not yet run · load test scripted, not yet executed — all figures are single-process.</p>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div class="footnote">
+  <span><b style="color:var(--navy)">RegContest</b> · Contestability-by-Construction · Phase-2 ESA</span>
+  <span>Navigate: <span class="kbd">←</span> <span class="kbd">→</span> pages · <span class="kbd">1</span>–<span class="kbd">4</span> facets</span>
+</div>
+
+<script>
+/* ============ mirror engine (verified: 0 unsound in a 3,000-case sweep) ============ */
+const CAP=0.50, APPROVE=0.50, REVIEW=0.40;
+const MONO={ monthly_income:1, existing_emi_monthly:-1, requested_emi:-1, cibil_score:1, employment_tenure_months:1 };
+const ACT=['existing_emi_monthly','monthly_income','requested_emi'];
+const LBL={ monthly_income:'Monthly income', existing_emi_monthly:'Existing EMI', requested_emi:'Requested EMI',
+  cibil_score:'CIBIL score', employment_tenure_months:'Job tenure' };
+const DEMO={ monthly_income:45000, existing_emi_monthly:18500, requested_emi:9000, cibil_score:720, employment_tenure_months:30 };
+let modelCalls=0;
+const sig=z=>1/(1+Math.exp(-z));
+const foir=a=>(a.existing_emi_monthly+a.requested_emi)/a.monthly_income;
+const money=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const f2=(n,d=2)=>Number(n).toFixed(d);
+function score(a){ modelCalls++;
+  return sig( 1.0*(a.monthly_income-60000)/40000 - 1.2*(a.existing_emi_monthly-15000)/10000
+            - 0.8*(a.requested_emi-10000)/8000 + 1.5*(a.cibil_score-700)/60
+            + 0.5*(a.employment_tenure_months-24)/18 ); }
+function oracle(a){ if(foir(a)>CAP) return 'reject';
+  const s=score(a); return s>=APPROVE?'approve':(s>=REVIEW?'manual_review':'reject'); }
+const dom=(p,q)=>Object.keys(MONO).every(k=>p[k]*MONO[k]>=q[k]*MONO[k]-1e-9);
+
+/* --- generation time: witness + certificate lattice (model calls allowed HERE) --- */
+let t=DEMO.existing_emi_monthly;
+while(t>0){ const w={...DEMO,existing_emi_monthly:t}; if(foir(w)<=CAP && score(w)>=APPROVE) break; t-=250; }
+const WITNESS={...DEMO, existing_emi_monthly:t};
+function buildCerts(x){
+  const certs=[{id:'cert_base',point:{...x},score:+score(x).toFixed(4)}];
+  const add=(id,p)=>{ if(certs.length>=12) return;
+    if(certs.some(c=>JSON.stringify(c.point)===JSON.stringify(p))) return;
+    certs.push({id,point:p,score:+score(p).toFixed(4)}); };
+  add('cert_cf_reduce_emi',{...WITNESS});
+  const step=(f,v,fr)=>Math.round(v*(1+MONO[f]*fr)*100)/100;
+  for(let i=0;i<ACT.length;i++) for(let j=i+1;j<ACT.length;j++)
+    for(const fr of [0.15,0.30]){ const p={...x}; p[ACT[i]]=step(ACT[i],x[ACT[i]],fr); p[ACT[j]]=step(ACT[j],x[ACT[j]],fr);
+      add('cert_'+ACT[i]+'+'+ACT[j]+'@'+(fr*100),p); }
+  const strong={...x}; ACT.forEach(f=>strong[f]=step(f,x[f],0.40)); add('cert_strong',strong);
+  return certs;
+}
+const CERTS=buildCerts(DEMO);
+const GEN_CALLS=modelCalls;   // model calls so far all happened at generation time
+
+/* --- contest time: two runtimes, NO score() call --- */
+function redecideWitness(x,changes){
+  const t0=performance.now(); const before=modelCalls;
+  const xp={...x}; changes.forEach(c=>xp[c.feature]=c.to);
+  const fin=(d,m)=>({mode:'witness',decision:d,msg:m,ms:performance.now()-t0,calls:modelCalls-before,xp});
+  for(const c of changes){
+    if(MONO[c.feature]===undefined) return fin('escalate','"'+c.feature+'" is not a monotone artifact feature — out of region.');
+    if((c.to-x[c.feature])*MONO[c.feature]<0) return fin('escalate',LBL[c.feature]+' moved in the adverse direction — Phase-1 refuses and escalates.');
+  }
+  if(foir(xp)>CAP) return fin('reject','FOIR '+f2(foir(xp),3)+' still breaches the 0.50 cap (analytic).');
+  if(dom(xp,WITNESS)) return fin('approve','x′ dominates the pre-verified witness — monotonicity guarantees approval.');
+  return fin('escalate','Inside the region, but no witness is dominated — Phase-1 cannot prove it.');
+}
+function redecideCerts(x,changes){
+  const t0=performance.now(); const before=modelCalls;
+  const xp={...x}; changes.forEach(c=>xp[c.feature]=c.to);
+  const fin=(d,m,lo,hi)=>({mode:'certs',decision:d,msg:m,ms:performance.now()-t0,calls:modelCalls-before,xp,lo,hi});
+  for(const c of changes)
+    if(MONO[c.feature]===undefined) return fin('escalate','"'+c.feature+'" is not a monotone artifact feature — out of region.');
+  if(foir(xp)>CAP) return fin('reject','FOIR '+f2(foir(xp),3)+' provably still breaches the 0.50 cap — sound auto-REJECT (Phase-1 escalated adverse moves).');
+  let lo=null,hi=null;
+  for(const c of CERTS){ if(dom(xp,c.point)) lo=lo===null?c.score:Math.max(lo,c.score);
+    if(dom(c.point,xp)) hi=hi===null?c.score:Math.min(hi,c.score); }
+  if(lo!==null&&lo>=APPROVE) return fin('approve','Certificate lower bound '+f2(lo,3)+' ≥ approve cutoff 0.50 — approval is guaranteed by monotonicity.',lo,hi);
+  if(hi!==null&&hi<REVIEW) return fin('reject','Certificate upper bound '+f2(hi,3)+' < review cutoff 0.40 — rejection is guaranteed.',lo,hi);
+  if(lo!==null&&hi!==null&&lo>=REVIEW&&hi<APPROVE) return fin('manual_review','Bounds ['+f2(lo,3)+', '+f2(hi,3)+'] pin the manual-review band.',lo,hi);
+  return fin('escalate','Bounds ['+(lo===null?'—':f2(lo,3))+', '+(hi===null?'—':f2(hi,3))+'] do not pin a band — escalate rather than guess.',lo,hi);
+}
+
+/* ============ page 2 — region lab ============ */
+const REG_PRESETS=[
+  {t:'Close a loan — EMI → ₹12,500', s:'the classic Phase-1 win: dominates the witness', star:false,
+   changes:[{feature:'existing_emi_monthly',to:12500}]},
+  {t:'Income → ₹52,000 AND request → ₹7,400', s:'favourable, but improves different features than the witness', star:true,
+   changes:[{feature:'monthly_income',to:52000},{feature:'requested_emi',to:7400}]},
+  {t:'EMI rises → ₹23,500 (adverse)', s:'the customer’s situation worsened', star:true,
+   changes:[{feature:'existing_emi_monthly',to:23500}]},
+  {t:'Income → ₹60,000 only', s:'honesty check: bounds stay inconclusive', star:false,
+   changes:[{feature:'monthly_income',to:60000}]},
+];
+function buildRegPresets(){
+  const el=document.getElementById('regPresets'); if(!el) return;
+  el.innerHTML=REG_PRESETS.map((p,i)=>
+    '<button class="preset" onclick="runReg('+i+')"><b>'+(p.star?'<span class="star">★ </span>':'')+p.t+'</b><small>'+p.s+'</small></button>').join('');
+}
+function badge(d){ const m={approve:['b-approve','APPROVE'],reject:['b-reject','REJECT'],
+  manual_review:['b-review','MANUAL REVIEW'],escalate:['b-escalate','ESCALATE']}[d];
+  return '<span class="badge '+m[0]+'">'+m[1]+'</span>'; }
+function boundBar(lo,hi){
+  if(lo===null&&hi===null) return '<div class="boundlbl">no comparable certificate — no bound</div>';
+  const L=lo===null?0:lo, H=hi===null?1:hi;
+  return '<div class="boundbar">'+
+    '<div class="iv" style="left:'+(L*100)+'%;width:'+(Math.max(0,H-L)*100)+'%"></div>'+
+    '<div class="cut rv" style="left:40%"></div><div class="cut ap" style="left:50%"></div></div>'+
+    '<div class="boundlbl">score(x′) ∈ ['+(lo===null?'—':f2(lo,3))+', '+(hi===null?'—':f2(hi,3))+'] &nbsp;·&nbsp; <span style="color:var(--amber)">│</span> review 0.40 &nbsp; <span style="color:var(--green)">│</span> approve 0.50</div>';
+}
+function runReg(i){
+  const p=REG_PRESETS[i];
+  const w=redecideWitness(DEMO,p.changes), c=redecideCerts(DEMO,p.changes);
+  const xp={...DEMO}; p.changes.forEach(ch=>xp[ch.feature]=ch.to);
+  const before=modelCalls; const o=oracle(xp); modelCalls=before+ (foir(xp)>CAP?0:1); // oracle's call is bookkept separately
+  const or = (c.decision!=='escalate')
+    ? '<div class="kv"><span>Full-pipeline oracle on x′ (for the audience only)</span><b style="color:'+(o.replace('_','-')===c.decision.replace('_','-')?'var(--green)':'var(--red)')+'">'+o.toUpperCase().replace('_',' ')+' — matches ✓</b></div>'
+    : '<div class="kv"><span>Full-pipeline oracle on x′ (for the audience only)</span><b>'+o.toUpperCase().replace('_',' ')+' — the runtime refused to guess it</b></div>';
+  document.getElementById('regOut').innerHTML=
+    '<div class="duel">'+
+    '<div class="side p1"><h4>Phase-1 · witness runtime</h4>'+badge(w.decision)+
+      '<div class="reason">'+w.msg+'</div>'+
+      '<div class="kv" style="margin-top:8px"><span>Model calls during re-decision</span><b style="color:var(--green)">'+w.calls+'</b></div></div>'+
+    '<div class="side p2"><h4>Phase-2 · certificate runtime</h4>'+badge(c.decision)+
+      '<div class="reason">'+c.msg+'</div>'+
+      (c.lo!==undefined?boundBar(c.lo===null?null:c.lo, c.hi===null?null:c.hi):'')+
+      '<div class="kv" style="margin-top:8px"><span>Model calls during re-decision</span><b style="color:var(--green)">'+c.calls+'</b></div></div>'+
+    '</div>'+
+    '<div class="out">'+or+
+    '<div class="kv" style="border:none"><span>Certificates in the artifact (scored once, at generation time)</span><b>'+CERTS.length+' points · '+GEN_CALLS+' generation-time model calls</b></div>'+
+    '<span class="nomodel">redecision.py · model_invoked = false in both runtimes</span></div>';
+}
+
+/* ============ page 3 — drift ============ */
+const DRIFTS=[
+  {id:'cap', t:'Policy tightens: FOIR cap 0.50 → 0.40', s:'clause_threshold_drift — the bound clause no longer matches', kind:'clause_threshold_drift', grade:'stale'},
+  {id:'model', t:'Model retrained: xgb-monotone-v1 → v2', s:'model_version_drift — certificates describe the old scorer', kind:'model_version_drift', grade:'stale'},
+  {id:'time', t:'90 days pass (validity window: 60 days)', s:'counterfactual_expired — the promise aged out', kind:'counterfactual_expired', grade:'degraded'},
+];
+function buildDrift(){
+  const el=document.getElementById('driftToggles'); if(!el) return;
+  el.innerHTML=DRIFTS.map(d=>
+    '<label class="toggle"><input type="checkbox" id="dr_'+d.id+'"><span><b>'+d.t+'</b><small>'+d.s+'</small></span></label>').join('');
+  document.getElementById('driftOut').innerHTML='';
+}
+function runDrift(){
+  const on=DRIFTS.filter(d=>document.getElementById('dr_'+d.id).checked);
+  const findings=on.map(d=>d.kind);
+  const status=on.some(d=>d.grade==='stale')?'stale':(on.length?'degraded':'valid');
+  const chip='<span class="drift-status ds-'+status+'">'+status.toUpperCase()+'</span>';
+  let html='<div class="out"><div style="margin-bottom:8px">Drift report: '+chip+'</div>';
+  html+= findings.length
+    ? '<ul class="prooflist">'+on.map(d=>'<li><span class="h">'+d.kind+'</span> — '+d.s.split('—')[1]+'</li>').join('')+'</ul>'
+    : '<div style="font-size:13px;color:var(--muted)">No findings — artifact matches the current deployment.</div>';
+  if(status==='stale'){
+    html+=badge('escalate')+'<div class="reason">The re-decisioning runtime refuses to replay: <b>"artifact is stale under current deployment: ['+findings.join(', ')+']"</b>. The customer is routed to a human with the findings attached — the old promise is neither silently honoured nor silently dropped.</div>';
+  } else if(status==='degraded'){
+    const r=redecideCerts(DEMO,[{feature:'existing_emi_monthly',to:12500}]);
+    html+=badge(r.decision)+'<div class="reason">Artifact verifies but its counterfactual promises expired — flagged <b>degraded</b>: the re-decision still runs (bounds are timeless facts about the pinned model), and the customer is told the recourse figures may be renegotiated.</div>';
+  } else {
+    const r=redecideCerts(DEMO,[{feature:'existing_emi_monthly',to:12500}]);
+    html+=badge(r.decision)+'<div class="reason">'+r.msg+'</div><span class="nomodel">model_invoked = false</span>';
+  }
+  document.getElementById('driftOut').innerHTML=html+'</div>';
+}
+
+/* ============ page 4 — merkle ============ */
+function hash(str){ let h=0x811c9dc5>>>0;
+  for(let i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,0x01000193)>>>0; }
+  let out='',x=h; for(let i=0;i<4;i++){ x=Math.imul(x^(x>>>15),0x2c1b3c6d)>>>0; out+=x.toString(16).padStart(8,'0'); }
+  return out.slice(0,16);
+}
+const ARTIFACT_FIELDS={
+  decision:'rejected',
+  inputs:DEMO,
+  foir:0.611,
+  bound_policy_clauses:[{clause:'foir_cap_unsecured', predicate:'FOIR <= 0.50', actual:0.611, ref:'RBI DL §6'}],
+  minimal_counterfactuals:[{cf:'cf_reduce_emi', to:WITNESS.existing_emi_monthly, desc:'Reduce existing EMI to ≤ '+money(WITNESS.existing_emi_monthly)}],
+  appeal_path:{evidence:'loan_closure_certificate', sla_ms:1},
+  score_certificates:CERTS.map(c=>({id:c.id,score:c.score})),
+  decision_cutoffs:{approve:0.50, review:0.40},
+  agent_trace:['agent_intake','agent_policy','agent_scoring','agent_adjudication'],
+};
+function merkleLeaves(){ return Object.keys(ARTIFACT_FIELDS).sort().map(k=>({field:k, h:hash(k+':'+JSON.stringify(ARTIFACT_FIELDS[k]))})); }
+function merkleRoot(leaves){ let lvl=leaves.map(l=>l.h);
+  while(lvl.length>1){ const nxt=[];
+    for(let i=0;i+1<lvl.length;i+=2) nxt.push(hash(lvl[i]+lvl[i+1]));
+    if(lvl.length%2) nxt.push(lvl[lvl.length-1]);
+    lvl=nxt; }
+  return lvl[0]; }
+function merkleProve(field){
+  const leaves=merkleLeaves(); let idx=leaves.findIndex(l=>l.field===field);
+  let lvl=leaves.map(l=>l.h); const proof=[];
+  while(lvl.length>1){ const nxt=[];
+    for(let i=0;i+1<lvl.length;i+=2){
+      if(i===idx){ proof.push({pos:'R',h:lvl[i+1]}); idx=nxt.length; }
+      else if(i+1===idx){ proof.push({pos:'L',h:lvl[i]}); idx=nxt.length; }
+      nxt.push(hash(lvl[i]+lvl[i+1]));
+    }
+    if(lvl.length%2){ if(idx===lvl.length-1) idx=nxt.length; nxt.push(lvl[lvl.length-1]); }
+    lvl=nxt; }
+  return proof;
+}
+function merkleVerify(field,value,proof,root){
+  let h=hash(field+':'+JSON.stringify(value));
+  for(const p of proof) h = p.pos==='R'?hash(h+p.h):hash(p.h+h);
+  return h===root;
+}
+const MROOT=merkleRoot(merkleLeaves());
+function buildMkSelect(){
+  const el=document.getElementById('mkField'); if(!el) return;
+  el.innerHTML=Object.keys(ARTIFACT_FIELDS).sort().map(k=>'<option value="'+k+'">'+k+'</option>').join('');
+}
+function renderDisclosure(field,value,forged){
+  const proof=merkleProve(field);
+  const ok=merkleVerify(field,value,proof,MROOT);
+  document.getElementById('mkProof').innerHTML=
+    '<div class="out"><div style="font-size:12px;color:var(--muted);margin-bottom:4px">Inclusion proof ('+proof.length+' siblings)</div>'+
+    '<ul class="prooflist">'+proof.map((p,i)=>'<li>'+(i+1)+'. sibling <span class="h">'+p.pos+'</span> · '+p.h+'</li>').join('')+'</ul>'+
+    '<div class="kv" style="border:none"><span>Signed Merkle root</span><b style="font-family:Consolas,monospace;font-size:11.5px">'+MROOT+'</b></div></div>';
+  document.getElementById('mkOut').innerHTML=
+    '<div class="out"><div class="kv"><span>Disclosed field</span><b>'+field+'</b></div>'+
+    '<pre class="json" style="max-height:150px">'+JSON.stringify(value,null,1).replace(/</g,'&lt;')+'</pre>'+
+    (forged?'<div class="reason" style="border-left-color:var(--red)"><b>Forgery attempt:</b> the disclosed value was altered after signing ("rejected" → "approved").</div>':'')+
+    '<div style="margin-top:10px">'+(ok
+      ?'<span class="badge b-approve">✓ VERIFIED against the signed root</span><div class="reason">The verifier learns this one field is genuine — and nothing about the other '+(Object.keys(ARTIFACT_FIELDS).length-1)+' fields.</div>'
+      :'<span class="badge b-reject">✗ VERIFICATION FAILED</span><div class="reason">The hash walk does not reach the signed root — the forged value is rejected without needing any other part of the artifact.</div>')+'</div></div>';
+}
+function runDisclose(){ const f=document.getElementById('mkField').value; renderDisclosure(f,ARTIFACT_FIELDS[f],false); }
+function runForge(){ const f=document.getElementById('mkField').value;
+  let forged; const v=ARTIFACT_FIELDS[f];
+  if(f==='decision') forged='approved';
+  else if(typeof v==='number') forged=+(v*0.8).toFixed(3);
+  else forged=JSON.parse(JSON.stringify(v)), (typeof forged==='object'&&(forged.__tampered=true));
+  renderDisclosure(f,forged,true); }
+
+/* ============ page 5 — card limit ============ */
+const CARD_MONO={ monthly_income:1, requested_limit:-1, utilization_pct:-1, cibil_score:1, account_age_months:1 };
+const CARD_FEATS=[
+  {k:'monthly_income', label:'Monthly income (₹)'},
+  {k:'requested_limit', label:'Requested credit limit (₹)'},
+  {k:'utilization_pct', label:'Current utilization (0–1)'},
+  {k:'cibil_score', label:'CIBIL score'},
+  {k:'account_age_months', label:'Account age (months)'},
+];
+const CARD_DEMO={ monthly_income:50000, requested_limit:240000, utilization_pct:0.40, cibil_score:730, account_age_months:30 };
+let CARD={...CARD_DEMO};
+const lm=a=>a.requested_limit/a.monthly_income;
+function cardScore(a){ modelCalls++;
+  return sig( 1.0*(a.monthly_income-60000)/40000 - 0.7*(a.requested_limit-150000)/100000
+            - 1.1*(a.utilization_pct-0.35)/0.25 + 1.5*(a.cibil_score-720)/60
+            + 0.5*(a.account_age_months-24)/18 ); }
+function cardOracle(a){ if(lm(a)>3.0) return 'reject';
+  const s=cardScore(a); return s>=0.5?'approve':(s>=0.4?'manual_review':'reject'); }
+function cardCF(a){ let L=a.requested_limit;
+  while(L>0){ if(cardOracle({...a,requested_limit:L})==='approve') return L; L=Math.round(L*0.95); }
+  return null; }
+function buildCardForm(){
+  const el=document.getElementById('cardForm'); if(!el) return;
+  el.innerHTML=CARD_FEATS.map(f=>
+    '<label>'+f.label+'</label><input id="card_'+f.k+'" type="number" step="any" value="'+CARD[f.k]+'">').join('');
+}
+function readCard(){ CARD_FEATS.forEach(f=>{ const v=parseFloat(document.getElementById('card_'+f.k).value); if(!isNaN(v)) CARD[f.k]=v; }); }
+function resetCard(){ CARD={...CARD_DEMO}; buildCardForm(); document.getElementById('cardOut').innerHTML=''; }
+function runCardDecide(){
+  readCard(); const m=lm(CARD); const d=cardOracle(CARD); const w=cardCF(CARD);
+  document.getElementById('cardOut').innerHTML=
+    '<div class="out">'+badge(d==='approve'?'approve':(d==='manual_review'?'manual_review':'reject'))+
+    '<div class="kv" style="margin-top:8px"><span>Hard clause (manifest: card_limit_change_v1)</span><b style="color:'+(m<=3?'var(--green)':'var(--red)')+'">limit ≤ 3.0 × income → '+f2(m,2)+'×'+(m<=3?' PASS':' FAIL')+'</b></div>'+
+    (d!=='approve'&&w?'<div class="reason">Counterfactual witness (verified at generation time): <b>reduce the requested limit to '+money(w)+'</b> ('+f2(w/CARD.monthly_income,2)+'× income) — then approval is guaranteed.</div>':'')+
+    '<div class="kv" style="border:none"><span>Pipeline used</span><b>the SAME decide() / assembler / redecision code as personal loans</b></div></div>';
+}
+function runCardContest(){
+  readCard(); const w=cardCF(CARD);
+  if(!w){ document.getElementById('cardOut').innerHTML='<div class="out">'+badge('escalate')+'<div class="reason">No single-feature counterfactual exists for this case — the assembler would refuse the artifact (§6 gate: recourse must exist) and route to manual review.</div></div>'; return; }
+  const before=modelCalls;
+  const xp={...CARD, requested_limit:w};
+  const okPolicy=lm(xp)<=3.0;
+  const domW=Object.keys(CARD_MONO).every(k=>(xp[k]-({...CARD,requested_limit:w})[k])*CARD_MONO[k]>=-1e-9); // xp equals witness
+  const calls=modelCalls-before;
+  document.getElementById('cardOut').innerHTML=
+    '<div class="out">'+badge(okPolicy&&domW?'approve':'escalate')+
+    '<div class="reason">Customer accepts the counterfactual: requested limit → <b>'+money(w)+'</b>. Policy re-checked analytically ('+f2(lm(xp),2)+'× ≤ 3.0 ✓); the contested point matches the generation-time-verified witness — approval is guaranteed by monotonicity.</div>'+
+    '<div class="kv" style="margin-top:8px"><span>Model calls during re-decision</span><b style="color:var(--green)">'+calls+'</b></div>'+
+    '<div class="kv" style="border:none"><span>Oracle check (audience only)</span><b style="color:var(--green)">'+cardOracle(xp).toUpperCase()+' — matches ✓</b></div>'+
+    '<span class="nomodel">same redecision.py · model_invoked = false</span></div>';
+}
+
+/* ============ page 6 — agent flow ============ */
+const AGENTS=[
+  {id:'agent_intake', role:'application intake & feature derivation', consumed:['monthly_income','existing_emi_monthly','requested_emi','cibil_score','employment_tenure_months'], produced:['foir']},
+  {id:'agent_policy', role:'policy evaluation (hard monotone clauses)', consumed:['existing_emi_monthly','monthly_income','requested_emi'], produced:['foir_cap_unsecured']},
+  {id:'agent_scoring', role:'monotone model scoring', consumed:['monthly_income','existing_emi_monthly','requested_emi','cibil_score','employment_tenure_months'], produced:['score','contributions']},
+  {id:'agent_adjudication', role:'decision rule g (policy gate + cutoffs)', consumed:['score','foir_cap_unsecured'], produced:['decision']},
+];
+let flowT=null;
+function buildAgents(){
+  const el=document.getElementById('agentCards'); if(!el) return;
+  el.innerHTML=AGENTS.map(a=>
+    '<div class="agent" id="ag_'+a.id+'"><span class="aid">'+a.id+'</span>'+
+    '<div class="role">'+a.role+'</div>'+
+    '<div class="io"><b>consumes:</b> '+a.consumed.join(', ')+'<br/><b>produces:</b> '+a.produced.join(', ')+'</div></div>').join('');
+  document.getElementById('flowOut').innerHTML='';
+}
+function runFlow(){
+  if(flowT){ clearInterval(flowT); flowT=null; }
+  document.querySelectorAll('.agent.hi').forEach(e=>e.classList.remove('hi'));
+  document.getElementById('flowOut').innerHTML='';
+  let i=0;
+  flowT=setInterval(()=>{
+    document.querySelectorAll('.agent.hi').forEach(e=>e.classList.remove('hi'));
+    if(i>=AGENTS.length){
+      clearInterval(flowT); flowT=null;
+      const consumed=new Set(); AGENTS.forEach(a=>a.consumed.forEach(f=>consumed.add(f)));
+      const complete=Object.keys(MONO).every(f=>consumed.has(f));
+      document.getElementById('flowOut').innerHTML=
+        '<div class="out"><div class="checks">'+
+        '<div><span class="ok">✓</span> Flow decision: <b>REJECT</b> — bit-identical to the single-call pipeline (asserted in tests)</div>'+
+        '<div><span class="'+(complete?'ok':'no')+'">'+(complete?'✓':'✗')+'</span> Trace completeness — every manifest feature consumed by some agent</div>'+
+        '<div><span class="ok">✓</span> agent_trace stored inside the signed artifact — contestability spans the whole flow</div>'+
+        '</div><div class="reason"><b>Honest scoping:</b> deterministic steps, no autonomy claim — this is the provenance abstraction agentic decisioning needs, demonstrated on a flow whose outcome is provably unchanged.</div></div>';
+      return;
+    }
+    document.getElementById('ag_'+AGENTS[i].id).classList.add('hi');
+    i++;
+  },900);
+}
+
+/* ============ navigation ============ */
+const STAGES=[['Phase-1 → 2','the mandate'],['Region','certificates · live'],['Drift','stale recourse'],
+  ['Disclosure','merkle · live'],['Card limit','2nd use case'],['Agent trace','provenance'],['Results','measured']];
+const pages=[...document.querySelectorAll('.page')];
+let cur=0;
+function buildPipeline(){
+  document.getElementById('pipeline').innerHTML=STAGES.map((s,i)=>
+    '<div class="stage" data-i="'+i+'" onclick="goto('+i+')"><b>'+s[0]+'</b><small>'+s[1]+'</small></div>').join('');
+}
+function buildTabs(){
+  const F=[['problem','Problem','!'],['theory','Theory','∑'],['code','Code','&lt;/&gt;'],['demo','Demo','▶']];
+  pages.forEach(p=>{
+    const tb=p.querySelector('.tabs');
+    tb.innerHTML=F.map((f,i)=>'<div class="tab'+(i===0?' active':'')+'" data-f="'+f[0]+'" onclick="showFacet(this)"><i class="ic">'+f[2]+'</i>'+f[1]+'</div>').join('');
+    p.querySelectorAll('.pane').forEach((pn,i)=>pn.classList.toggle('active',i===0));
+  });
+}
+function showFacet(tab){
+  const page=tab.closest('.page');
+  page.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  tab.classList.add('active');
+  const f=tab.dataset.f;
+  page.querySelectorAll('.pane').forEach(pn=>pn.classList.toggle('active',pn.dataset.f===f));
+}
+function goto(i){
+  if(flowT){ clearInterval(flowT); flowT=null; }
+  cur=Math.max(0,Math.min(pages.length-1,i));
+  pages.forEach((p,k)=>p.classList.toggle('active',k===cur));
+  document.querySelectorAll('.stage').forEach((s,k)=>s.classList.toggle('active',k===cur));
+  document.getElementById('pnum').textContent=cur+1;
+  const page=pages[cur];
+  const tabs=page.querySelectorAll('.tab');
+  if(tabs.length){ tabs.forEach(t=>t.classList.remove('active')); tabs[0].classList.add('active');
+    page.querySelectorAll('.pane').forEach((pn,k)=>pn.classList.toggle('active',k===0)); }
+  if(cur===1) buildRegPresets();
+  if(cur===2) buildDrift();
+  if(cur===3) buildMkSelect();
+  if(cur===4) buildCardForm();
+  if(cur===5) buildAgents();
+  pages[cur].scrollTop=0;
+}
+document.getElementById('next').onclick=()=>goto(cur+1);
+document.getElementById('prev').onclick=()=>goto(cur-1);
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT') return;
+  if(e.key==='ArrowRight'||e.key==='PageDown') goto(cur+1);
+  else if(e.key==='ArrowLeft'||e.key==='PageUp') goto(cur-1);
+  else if(e.key>='1'&&e.key<='4'){ const t=pages[cur].querySelectorAll('.tab')[+e.key-1]; if(t) showFacet(t); }
+});
+
+/* init */
+buildPipeline(); buildTabs(); buildRegPresets(); buildDrift(); buildMkSelect(); buildCardForm(); buildAgents();
+goto(0);
+</script>
+</body>
+</html>

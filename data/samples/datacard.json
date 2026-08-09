@@ -1,0 +1,35 @@
+{
+  "generator": "data/generate.py (v2)",
+  "is_synthetic": true,
+  "disclaimer": "Synthetic. Calibrated to Indian-retail-credit marginals. NEVER production performance.",
+  "n": 8000,
+  "seed": 7,
+  "label_noise": 0.06,
+  "model_features_monotone": {
+    "monthly_income": 1,
+    "existing_emi_monthly": -1,
+    "requested_emi": -1,
+    "cibil_score": 1,
+    "employment_tenure_months": 1
+  },
+  "context_features": [
+    "age_years",
+    "dependents",
+    "employment_type",
+    "num_open_loans",
+    "prior_default",
+    "residence_type",
+    "city_tier",
+    "loan_purpose",
+    "requested_tenure_months",
+    "joint_application"
+  ],
+  "marginals": {
+    "mean_monthly_income": 101420.15,
+    "mean_cibil_score": 719.05,
+    "mean_employment_tenure_months": 36.46,
+    "approval_rate": 0.287,
+    "foir_breach_rate": 0.3495,
+    "prior_default_rate": 0.1041
+  }
+}

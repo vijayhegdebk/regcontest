@@ -1,0 +1,21 @@
+{
+  "protocol": "E6 mechanical rubric; baseline = top-contribution adverse-action reason codes",
+  "rejected_artifacts": 216,
+  "regcontest": {
+    "recourse_items": 431,
+    "quantified_pct": 100.0,
+    "verified_flip_pct": 100.0,
+    "actionable_pct": 100.0,
+    "evidence_mapped_pct": 100.0,
+    "mean_sparsity": 1.0
+  },
+  "posthoc_baseline": {
+    "recourse_items": 432,
+    "quantified_pct": 0.0,
+    "verified_flip_pct": 0.0,
+    "actionable_pct": 71.5,
+    "evidence_mapped_pct": 0.0,
+    "mean_sparsity": 1.0
+  },
+  "note": "verified_flip uses the full-pipeline oracle; E7 human study is separate"
+}

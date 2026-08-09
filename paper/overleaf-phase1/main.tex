@@ -1,0 +1,145 @@
+% RegContest — journal paper DRAFT (Phase-1 ESA deliverable). Overleaf-ready, IEEEtran.
+% Compile on Overleaf: pdfLaTeX; main document: main.tex.
+\documentclass[journal]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{amsmath,amssymb,amsthm}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+
+\begin{document}
+
+\title{RegContest: Contestability-by-Construction for Regulated Banking AI\\
+{\large A Decision-Time Artifact with Provably Sound, Model-Free Re-Decisioning\\[2pt]
+\normalsize DRAFT --- Phase-1 journal version}}
+
+\author{Vijay~Hegde,~\IEEEmembership{M.Tech (Data Science), PES University}%
+\thanks{V. Hegde (SRN PES2PGE24DS217) is with the Department of Computer Science and Engineering, PES University, Bengaluru, India, in the M.Tech (Data Science) programme run with Great Learning (e-mail: vijayhegdebk@gmail.com).}%
+\thanks{This work was carried out as M.Tech Project Phase-1 under the guidance of Dr.\ Pulkit Dwedi.}}
+
+\maketitle
+
+\begin{abstract}
+Automated credit decisions are contestable under regulation---the Reserve Bank of India's Guidelines on Digital Lending (Section~6), Article~86 of the EU AI Act, and the US Fair Credit Reporting Act all assert a right to challenge them---but no published technical pattern enacts contestability efficiently at the moment of decision. We present \textbf{RegContest}, a runtime framework in which each decision co-emits a self-contained, signed \emph{contestability artifact} containing minimal counterfactual flip-conditions, the regulation-traced policy clauses that bound the decision, a pre-computed appeal path with service-level commitments, and a typed causal derivation tree. Our central contribution is a \emph{re-decisioning runtime} that serves a customer's re-decision from the artifact alone, without re-invoking the original model, together with a formal characterisation of the \emph{re-decidable region} over which the re-decision is provably consistent with the full decision pipeline, and a guarantee that the runtime escalates rather than emits an unsound decision outside that region. Soundness is achieved by exploiting the monotone structure of hard credit-policy predicates and a monotonicity-constrained scoring model. We bind the artifact to Section~6 of the RBI Digital Lending Guidelines and enforce the mapping in code at assembly time. On a disclosed, distribution-calibrated synthetic Indian retail-credit dataset, artifact-generation overhead is 79.8\,ms at the 95th percentile (100\,ms budget), in-region re-decisions agree with a full-pipeline oracle in 453/453 cases, zero unsound automatic decisions occur across 654 random contestations, and RBI \S6 coverage is 100\%. RegContest occupies an empty cell in the current literature---by-construction, customer-side, regulation-bound, soundly re-decidable contestability---distinct from bank-side runtime governance and from post-hoc contestability measurement. All figures are measurements on synthetic data; production performance is not claimed.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Contestability, algorithmic recourse, counterfactual explanations, regulated AI, monotone models, credit decisioning, model risk management.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{A}{utomated} adverse credit decisions are among the highest-stakes interactions an individual has with an algorithmic system, yet the affected person is rarely given a precise, actionable account of why the decision was reached or what would change it. In the prevailing operational pattern, a rejected applicant receives a generic notification, contacts a call centre whose agents cannot see the model's reasoning, files a grievance, and waits for a manual review on the order of weeks. Regulators have asserted a right to contest automated decisions---RBI Digital Lending Guidelines \S6 \cite{rbi2022}, EU AI Act Article~86 \cite{euaiact2024}, the US FCRA adverse-action regime \cite{fcra}---but none specifies a mechanism by which contestability is realised at the point of decision.
+
+We ask: can a decision-time system emit, with every decision, a self-contained structure from which a later contestation can be answered \emph{correctly} and \emph{without re-running the original model}? We answer constructively. Our contributions are:
+\begin{enumerate}
+  \item \textbf{The contestability artifact}: a signed, schema-locked structure co-emitted with every decision---counterfactual flip-conditions, regulation-bound policy clauses, an appeal path with SLAs, and a typed causal derivation tree---whose emission is \emph{gated}: an artifact that fails regulatory coverage or derivation completeness is refused.
+  \item \textbf{A sound, model-free re-decisioning runtime}: a formal characterisation of the re-decidable region $R(A)$ with a soundness theorem and an escalation-completeness theorem, resting on monotone hard predicates and a monotonicity-constrained scorer.
+  \item \textbf{A regulation binding enforced in code}: a clause-level mapping of the artifact to RBI Digital Lending Guidelines \S6, checked at assembly time as a hard gate.
+  \item \textbf{A measured evaluation} on disclosed synthetic data, with every claim backed by a test or a measurement.
+\end{enumerate}
+
+\section{Related Work}
+\textbf{Bank-side runtime governance.} Sudjianto et al.~\cite{sudjianto2026} present the most developed framework for runtime governance of agentic AI in financial services---telemetry, authorisation, conformance, drift, containment---but it is institution-facing and produces no customer artifact. The MI9 framework \cite{wang2025mi9} proposes a six-component runtime safety architecture for the model-risk officer, with no contestability component; governance-as-a-service \cite{gaurav2025gaas} generalises to multi-agent settings but remains operator-side.
+
+\textbf{Policy specification and adverse-action explanation.} Policy Cards \cite{mavracic2025policy} declare institutional policies in machine-readable form with regulatory crosswalks, but are static and unbound to specific decisions. Work on explaining adverse credit actions \cite{sudjianto2022adverse} addresses \emph{why} a decision occurred without a processable, re-decidable contest.
+
+\textbf{Contestability theory and measurement.} The Contestability Assessment Score \cite{cas2025} rates deployed systems post hoc across eight properties rather than enacting contestability within a decision. Toni et al.~\cite{toni2024argumentation} argue contestability requires explicit computational argumentation; our derivation tree is a constrained, typed argumentation structure amenable to a soundness proof. Toni et al.~\cite{toni2025time} show time can invalidate recourse, motivating the temporal-validity field carried on each counterfactual. Empirically, users value actionable counterfactuals over feature attributions \cite{schmude2025}.
+
+\textbf{Recourse and counterfactuals.} Counterfactual explanation originates with Wachter et al.~\cite{wachter2017}; Ustun et al.~\cite{ustun2019} formalise actionable recourse; DiCE \cite{mothilal2020dice} generates diverse counterfactuals. We reuse these techniques and claim no new counterfactual method; the contribution is their binding into a regulation-bound artifact with a sound re-decisioning runtime. The scorer is a gradient-boosted tree ensemble \cite{chen2016xgboost} trained under monotone constraints.
+
+\textbf{Verifiability.} Cryptographic-evidence primitives \cite{kao2026crypto} and zero-knowledge ML verifiability frameworks \cite{zkmlops} point toward cryptographic verification of artifact claims; our schema is designed to be amenable to such a layer, deferred to future work. Adjacent agentic-governance work \cite{butt2026,ibm2025agentsafe,murugesan2025,kurshan2025} establishes the timeliness of the problem.
+
+RegContest occupies the empty cell between these strands: \emph{by-construction, customer-side, regulation-bound, soundly re-decidable} contestability.
+
+\section{The RegContest Framework}
+A loan application is normalised into derived features---including $\mathrm{FOIR} = (\text{existing EMIs} + \text{proposed EMI})/\text{monthly income}$. The pipeline evaluates a hard FOIR policy clause and a monotonicity-constrained scoring model; a hard-constraint violation rejects outright, otherwise the score is compared against approval and review cutoffs. At emission time the assembler builds a typed causal derivation tree and checks input-completeness; for rejections it generates minimal monotone counterfactual witnesses and composes an appeal path mapping each witness to submittable evidence types with service-level commitments; it maps the result clause-by-clause to RBI \S6 and \emph{refuses to emit} unless every required clause maps to a populated field; finally it signs the artifact (Ed25519 over canonical JSON) and persists it to an append-only store.
+
+At contest time, a separate runtime answers from the artifact alone. The module imports no model: the absence of a model call is a structural, testable property of the codebase, not an operational claim. Every re-decision response carries \texttt{model\_invoked = false}.
+
+\section{Formal Results}
+Let $F_\mu$ be the set of policy-relevant features carrying a monotone approval direction $\mu(f) \in \{+1,-1\}$. The framework rests on four assumptions: \textbf{A1} (derivation completeness: the artifact pins every input the decision depended on), \textbf{A2} (hard policy predicates are monotone threshold predicates), \textbf{A3} (the scorer is monotone on $F_\mu$; enforced by constrained training and grid-verified), and \textbf{A4} (the decision rule is monotone in the score).
+
+The re-decidable region $R(A)$ of an artifact $A$ is the union of \emph{witness upper-sets}: a contested input $x'$ is in $R(A)$ iff it differs from $A$'s inputs only on $F_\mu$, each change in the approval direction, and $x'$ dominates some counterfactual witness verified at generation time.
+
+\begin{theorem}[Soundness on $R(A)$]
+Under A1--A4, for every contestation with $x' \in R(A)$ the runtime returns the decision of the full pipeline on $x'$, without invoking the model.
+\end{theorem}
+
+\begin{theorem}[Escalation completeness]
+For every contestation with $x' \notin R(A)$ the runtime escalates; it never emits an automatic decision unsupported by the artifact.
+\end{theorem}
+
+\begin{corollary}
+No unsound automatic decision is possible in either case.
+\end{corollary}
+
+The proof exploits that, over a monotone region, a contestation dominating a generation-time-verified witness is guaranteed by monotonicity to clear the cutoff---for the whole region, not a single point---which is what makes ``sound without re-invoking the model'' non-trivial rather than circular.
+
+\section{Evaluation}
+\textbf{Setup.} A seeded synthetic Indian retail-credit generator (CIBIL ${\sim}720$, FOIR around the 0.50 cap, income Rs.~25{,}000--2{,}25{,}000, bimodal tenure) produced 400 applications: 132 approved, 218 rejected, 11 manual-review, 39 refused (no actionable counterfactual found; routed to manual review rather than emitting a non-compliant artifact). The scorer is a monotonicity-constrained XGBoost classifier (test AUC 0.9956, monotonicity grid-verified), trained only to make the governance layer meaningful. Synthetic data is a disclosed methodology: figures are real measurements on it, never production claims.
+
+\textbf{E1: Overhead.} Artifact generation (beyond model inference) costs 19.4\,ms median / 79.8\,ms p95 over $n{=}361$ decisions---within the 100\,ms budget, dominated by counterfactual search.
+
+\textbf{E3: In-region soundness.} All 453 in-region contestations agree with a full-pipeline oracle that does re-invoke the model: 453/453 (100\%).
+
+\textbf{E4: Escalation completeness.} Across 654 random contestations (multi-feature, both directions), 176 were auto-decided and 478 escalated, with \textbf{zero} unsound automatic decisions---every auto-decision was replayed against the oracle. Re-decision latency is 0.95\,ms p95, with no model call.
+
+\textbf{E5: Regulatory coverage.} 361/361 emitted artifacts (100\%) satisfy the clause-level RBI \S6 mapping; the gate makes under-coverage unemittable rather than unlikely.
+
+\begin{table}[t]
+\caption{Phase-1 evaluation summary (synthetic data, single-process).}
+\label{tab:results}
+\centering
+\begin{tabular}{lcc}
+\toprule
+Metric & Measured & Target \\
+\midrule
+E1 overhead p95 & 79.8\,ms & $<100$\,ms \\
+E3 oracle agreement in-region & 453/453 (100\%) & 100\% \\
+E4 unsound automatic decisions & 0 / 654 & 0 \\
+E5 RBI \S6 coverage & 361/361 (100\%) & 100\% \\
+Re-decision latency p95 (no model) & 0.95\,ms & sub-second \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Tests.} A property-style suite covering FOIR-breach rejection, artifact emission and validity, tamper detection, in-region re-decision without a model call, out-of-region and adverse-direction escalation, gate refusals, and the overhead budget passes in full.
+
+\section{Discussion}
+By-construction beats post-hoc because state pinning plus completeness enables a \emph{sound re-decision}, which post-hoc scoring cannot provide. Conservative escalation is a feature, not a failure: the region is a deliberately conservative subset, and a non-trivial escalation rate (478 of 654 random contestations) is the price of provable soundness---enlarging the region without surrendering the zero-unsound guarantee is the primary direction of Phase-2. Mechanical satisfiability of a named clause shifts compliance from documentation to enforcement, and the framework snaps onto bank-side governance such as \cite{sudjianto2026} rather than competing with it.
+
+\section{Limitations and Future Work}
+Soundness is conditional on A1--A4; monotonicity is enforced in training and grid-verified, not symbolically proven. All results are on disclosed synthetic data and are single-process; external validity on production portfolios is untested and unclaimed. The majority of random contestations escalate. Future work (scoped for Phase-2): enlarging the re-decidable region; a policy-relevance drift detector operationalising \cite{toni2025time}; multi-agent decision flows with per-agent provenance; cryptographic (zero-knowledge-amenable) verifiability; a second use case through the same pipeline; and a user study of recourse usefulness.
+
+\section{Conclusion}
+RegContest enacts contestability as a runtime artifact with a provably sound, model-free re-decisioning mechanism over a characterised region, bound to a concrete regulation and enforced in code---filling an empty cell between bank-side governance and post-hoc contestability measurement.
+
+\begin{thebibliography}{25}
+\bibitem{sudjianto2026} M.~Sudjianto \emph{et al.}, ``Scalable runtime governance for agentic AI in financial services,'' Wells Fargo \& Alan Turing Institute, SSRN 6567199, 2026.
+\bibitem{wang2025mi9} J.~Wang \emph{et al.}, ``MI9 --- agentic model risk management,'' arXiv:2508.03858, 2025.
+\bibitem{gaurav2025gaas} A.~Gaurav \emph{et al.}, ``Governance-as-a-service for multi-agent systems,'' 2025.
+\bibitem{mavracic2025policy} N.~Mavra\v{c}i\'c, ``Policy cards: Machine-readable policy specifications with regulatory crosswalks,'' arXiv:2510.24383, 2025.
+\bibitem{sudjianto2022adverse} M.~Sudjianto \emph{et al.}, ``Explaining adverse actions in credit decisions,'' arXiv:2204.12365, 2022.
+\bibitem{cas2025} ``Explainable AI systems must be contestable (Contestability Assessment Score),'' arXiv:2506.01662, 2025.
+\bibitem{toni2024argumentation} F.~Toni \emph{et al.}, ``Contestable AI needs computational argumentation,'' arXiv:2405.10729, 2024.
+\bibitem{toni2025time} F.~Toni \emph{et al.}, ``Time can invalidate algorithmic recourse,'' in \emph{Proc. ACM FAccT}, 2025.
+\bibitem{schmude2025} Schmude \emph{et al.}, ``How users engage with explanations of AI decisions,'' arXiv:2504.18236, 2025.
+\bibitem{butt2026} Butt \emph{et al.}, ``AgentGov-SC: Agentic governance for smart cities,'' arXiv:2605.01091, 2026.
+\bibitem{ibm2025agentsafe} IBM, ``AGENTSAFE: A safety framework for agentic AI,'' arXiv:2512.03180.
+\bibitem{murugesan2025} S.~Murugesan, ``Governing agentic AI,'' \emph{IEEE Intelligent Systems}, DOI 10.1109/MIS.2025.3544940, 2025.
+\bibitem{kurshan2025} E.~Kurshan, T.~Balch, and D.~Byrd, ``Financial-services AI governance,'' arXiv:2512.11933.
+\bibitem{wachter2017} S.~Wachter, B.~Mittelstadt, and C.~Russell, ``Counterfactual explanations without opening the black box,'' \emph{Harvard J. Law \& Technology}, vol.~31, no.~2, 2017.
+\bibitem{ustun2019} B.~Ustun, A.~Spangher, and Y.~Liu, ``Actionable recourse in linear classification,'' in \emph{Proc. ACM FAT*}, 2019.
+\bibitem{mothilal2020dice} R.~K. Mothilal, A.~Sharma, and C.~Tan, ``Explaining machine learning classifiers through diverse counterfactual explanations,'' in \emph{Proc. ACM FAT*}, 2020.
+\bibitem{chen2016xgboost} T.~Chen and C.~Guestrin, ``XGBoost: A scalable tree boosting system,'' in \emph{Proc. ACM SIGKDD}, 2016.
+\bibitem{kao2026crypto} Kao, ``Cryptographic evidence for verifiable AI decisions,'' arXiv:2511.17118, 2026.
+\bibitem{zkmlops} ``ZKMLOps: Operationalising zero-knowledge ML verifiability,'' arXiv:2510.26576.
+\bibitem{rbi2022} Reserve Bank of India, ``Guidelines on digital lending,'' Sep.\ 2022 (updated 2024--25), Section~6.
+\bibitem{euaiact2024} European Parliament and Council, ``Regulation (EU) 2024/1689 (Artificial Intelligence Act),'' 2024, Articles 14 and 86.
+\bibitem{fcra} ``Fair Credit Reporting Act,'' 15 U.S.C. \S1681 \emph{et seq.}, adverse-action notice requirements.
+\end{thebibliography}
+
+\end{document}

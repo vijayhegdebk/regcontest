@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RegContest, explained — start here</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f9f9f7; --surface: #fcfcfb;
+    --ink: #0b0b0b; --ink2: #52514e; --muted: #898781;
+    --grid: #e1e0d9; --border: rgba(11,11,11,0.10);
+    --blue: #2a78d6; --orange: #eb6834;
+    --good: #006300; --crit: #d03b3b;
+    --tint-blue: rgba(42,120,214,0.07); --tint-orange: rgba(235,104,52,0.08);
+    --tint-good: rgba(12,163,12,0.08);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --page: #0d0d0d; --surface: #1a1a19;
+      --ink: #ffffff; --ink2: #c3c2b7; --muted: #898781;
+      --grid: #2c2c2a; --border: rgba(255,255,255,0.10);
+      --blue: #3987e5; --orange: #d95926;
+      --good: #0ca30c; --crit: #d03b3b;
+      --tint-blue: rgba(57,135,229,0.12); --tint-orange: rgba(217,89,38,0.12);
+      --tint-good: rgba(12,163,12,0.12);
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--page); color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    line-height: 1.6; font-size: 17px;
+  }
+  main { max-width: 920px; margin: 0 auto; padding: 40px 20px 80px; }
+  h1 { font-size: 2.1rem; line-height: 1.2; margin: 0 0 6px; }
+  h2 { font-size: 1.45rem; margin: 0 0 14px; }
+  h3 { font-size: 1.1rem; margin: 22px 0 8px; }
+  p { margin: 0 0 14px; }
+  .kicker { color: var(--ink2); font-size: .95rem; letter-spacing: .04em; text-transform: uppercase; font-weight: 600; margin-bottom: 10px; }
+  .lede { font-size: 1.15rem; color: var(--ink2); max-width: 46em; }
+  .slide {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 30px 34px; margin: 26px 0;
+  }
+  .chip {
+    display: inline-block; background: var(--tint-blue); color: var(--blue);
+    border-radius: 999px; padding: 2px 12px; font-weight: 700; font-size: .85rem;
+    margin-bottom: 12px;
+  }
+  .story {
+    background: var(--tint-blue); border-left: 4px solid var(--blue);
+    border-radius: 0 10px 10px 0; padding: 16px 20px; margin: 18px 0;
+  }
+  .story .who { font-weight: 700; }
+  .analogy {
+    background: var(--tint-orange); border-left: 4px solid var(--orange);
+    border-radius: 0 10px 10px 0; padding: 14px 20px; margin: 18px 0;
+  }
+  .analogy::before { content: "Think of it like this — "; font-weight: 700; }
+  .honesty {
+    background: var(--tint-good); border-left: 4px solid var(--good);
+    border-radius: 0 10px 10px 0; padding: 14px 20px; margin: 18px 0;
+  }
+  .honesty::before { content: "Honesty rule — "; font-weight: 700; color: var(--good); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin: 20px 0; }
+  .card {
+    display: block; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 22px 24px; text-decoration: none; color: inherit;
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,.08); }
+  .card .phase { font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+  .card.p1 .phase { color: var(--blue); }
+  .card.p2 .phase { color: var(--orange); }
+  .card h3 { margin: 6px 0 8px; font-size: 1.2rem; }
+  .card p { color: var(--ink2); font-size: .95rem; margin: 0 0 10px; }
+  .card .go { font-weight: 700; color: var(--blue); }
+  .card.p2 .go { color: var(--orange); }
+  table { border-collapse: collapse; width: 100%; margin: 14px 0; font-size: .95rem; }
+  th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+  th { color: var(--ink2); font-weight: 600; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .versus { display: flex; gap: 14px; flex-wrap: wrap; margin: 18px 0; }
+  .vbox { flex: 1 1 240px; border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; }
+  .vbox .big { font-size: 2rem; font-weight: 800; line-height: 1.1; }
+  .vbox .cap { color: var(--ink2); font-size: .92rem; }
+  .vbox.fast .big { color: var(--blue); }
+  .vbox.slow .big { color: var(--crit); }
+  ul { padding-left: 22px; } li { margin-bottom: 6px; }
+  .footer { color: var(--muted); font-size: .9rem; margin-top: 40px; border-top: 1px solid var(--grid); padding-top: 16px; }
+  a { color: var(--blue); }
+  .overflow { overflow-x: auto; }
+</style>
+</head>
+<body>
+<main>
+
+  <p class="kicker">RegContest · a friendly guide</p>
+  <h1>When a computer says “no” to your loan,<br>who do you argue with?</h1>
+  <p class="lede">
+    This is the story of <strong>RegContest</strong> — a Master's (M.Tech) project that grew into a
+    research programme. These pages explain the whole thing the way you would explain it to a
+    10th-grade student: with a story, characters, pictures, examples, and honest numbers.
+  </p>
+
+  <div class="slide">
+    <span class="chip">The hook</span>
+    <h2>8 seconds versus 14 days</h2>
+    <div class="story">
+      <p><span class="who">Meera</span> runs a small tailoring business. She applies for a
+      ₹3,00,000 personal loan through a banking app. The bank's artificial intelligence (AI)
+      looks at her application and answers in <strong>8 seconds</strong>: <em>Rejected.</em></p>
+      <p>No real reason is given. Meera believes the bank has old information about her — she
+      recently finished paying off another loan. To push back, she must file a complaint, wait
+      for a case number, and hope a human eventually looks at it. In India today that grievance
+      process can take about <strong>14 days</strong>.</p>
+    </div>
+    <div class="versus">
+      <div class="vbox fast"><div class="big">8 s</div><div class="cap">for the bank's AI to decide about Meera</div></div>
+      <div class="vbox slow"><div class="big">≈ 14 days</div><div class="cap">for Meera to get a human to reconsider</div></div>
+    </div>
+    <p>That gap is unfair, and it is growing: banks are moving to <em>agentic AI</em> — not one
+    model but many cooperating programs — which makes “let me speak to whoever decided” even
+    harder. RegContest exists to shrink that gap, with mathematics rather than promises.</p>
+    <p><strong>The one-sentence idea:</strong> every AI decision leaves the bank stapled to a
+    small, tamper-proof file — a <em>contestability artifact</em> — that tells you exactly why
+    you were rejected, exactly what would change the answer, and lets your appeal be settled
+    <em>fairly, in about a millisecond, without asking the AI again</em>.</p>
+  </div>
+
+  <div class="slide">
+    <span class="chip">The cast</span>
+    <h2>Characters you'll meet in both parts</h2>
+    <div class="overflow">
+    <table>
+      <tr><th>Character</th><th>Role in the story</th></tr>
+      <tr><td><strong>Meera</strong> (fictional)</td><td>The customer. She deserves a real, checkable reason and a fast, fair appeal.</td></tr>
+      <tr><td><strong>The bank's AI</strong></td><td>Decides loans in seconds. Fast, useful — and a black box from the outside.</td></tr>
+      <tr><td><strong>The artifact</strong></td><td>The hero object: a signed file that travels with every decision.</td></tr>
+      <tr><td><strong>The re-decision engine</strong></td><td>A small, careful program that answers appeals using only the artifact and policy math — never the AI.</td></tr>
+      <tr><td><strong>The human reviewer</strong></td><td>Gets the cases the engine honestly cannot decide. “I don't know — ask a human” is a feature, not a failure.</td></tr>
+      <tr><td><strong>The regulator (RBI)</strong></td><td>Writes the rules (Digital Lending Guidelines, Section 6: banks must handle grievances). RegContest turns “must” into “provably does.”</td></tr>
+      <tr><td><strong>Reviewer #2</strong> (Part 2)</td><td>The famously tough anonymous scientist who tries to break your paper. Making the work survive them is Phase 2's whole game.</td></tr>
+    </table>
+    </div>
+  </div>
+
+  <div class="slide">
+    <span class="chip">Your learning path</span>
+    <h2>Two phases, two pages</h2>
+    <p>The project itself lived two lives, so this guide has two parts. Read them in order —
+    Part 2 assumes you know the story from Part 1.</p>
+    <div class="cards">
+      <a class="card p1" href="mtech.html">
+        <span class="phase">Phase 1 · The M.Tech project</span>
+        <h3>Build it</h3>
+        <p>The story and user journey. What's inside the artifact, the “re-decide without the
+        model” magic trick, how Phase-2 shrank the “ask a human” pile from 72.9% to 17.9% with
+        zero wrong answers, and every alternative that was considered and rejected.</p>
+        <span class="go">Start Part 1 →</span>
+      </a>
+      <a class="card p2" href="ieee.html">
+        <span class="phase">Phase 2 · The IEEE research track</span>
+        <h3>Prove it</h3>
+        <p>Turning a graded project into publishable science: real datasets, statistics with
+        error bars, two new theorems, an attacker's-eye threat model, a fabrication incident
+        that became the project's proudest rule, and the honest odds of acceptance.</p>
+        <span class="go">Start Part 2 →</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="slide">
+    <span class="chip">Going deeper</span>
+    <h2>After the two parts: the Decision Course</h2>
+    <p>The two decks above tell you <em>what</em> RegContest is, in about two hours. If you want
+    to understand <em>why every choice was made that way</em> — and what would have happened had
+    it gone differently — there is a long-form course built on top of them.</p>
+    <div class="cards">
+      <a class="card p1" href="course/index.html" style="grid-column:1/-1">
+        <span class="phase">Deep dive · 18–22 hours · nine units</span>
+        <h3>The Decision Course</h3>
+        <p>Forty-eight <strong>decision files</strong>, each with the alternatives that were
+        genuinely on the table, a consequence analysis for every one of them (“play it forward
+        and watch it end”), the reasons the winner won, the committed evidence, a reversal test,
+        and a lab you do yourself. Includes the two places where the experiments contradicted the
+        expected story, and what was done about it. Ends with a final exam and a capstone where
+        you design a contestable system of your own.</p>
+        <span class="go">Open the syllabus →</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="slide">
+    <span class="chip">Map of big ideas</span>
+    <h2>What you will actually learn</h2>
+    <div class="overflow">
+    <table>
+      <tr><th>Idea</th><th>Where</th><th>In one line</th></tr>
+      <tr><td>Contestability artifact</td><td>Part 1</td><td>A decision must carry its own reasons, appeal plan, and proof seal.</td></tr>
+      <tr><td>Monotonicity</td><td>Part 1</td><td>Some changes can only help you (more income, higher credit score) — and that one-way property lets us <em>prove</em> appeal outcomes.</td></tr>
+      <tr><td>Soundness &amp; escalation</td><td>Part 1</td><td>Never auto-issue a wrong answer; when unsure, say “human, please.”</td></tr>
+      <tr><td>Score certificates</td><td>Part 1</td><td>Pre-verified checkpoints that let the engine decide far more appeals — still with zero wrong answers.</td></tr>
+      <tr><td>Real-data evidence, seeds &amp; confidence intervals</td><td>Part 2</td><td>One lucky run proves nothing; ten seeded runs with error bars are evidence.</td></tr>
+      <tr><td>Leakage-minimal certificates (C1)</td><td>Part 2</td><td>Tell the customer enough to verify — without handing thieves the model.</td></tr>
+      <tr><td>Certificate placement (C2)</td><td>Part 2</td><td>Where to place checkpoints, with a mathematical guarantee (streetlights on a road).</td></tr>
+      <tr><td>Threat model</td><td>Part 2</td><td>Think like every attacker, measure each defence, publish what breaks without it.</td></tr>
+      <tr><td>The honesty guardrail</td><td>Both</td><td>No number leaves the project unless a committed, seeded run produced it. Not-run things are labeled “not run.”</td></tr>
+    </table>
+    </div>
+    <div class="honesty">every result quoted in these pages comes from a real, recorded
+    experiment in this repository. When something was <em>not</em> done (like the human user
+    study), the pages say so plainly. Learning to say “we didn't measure that” is part of the
+    curriculum.</div>
+  </div>
+
+  <div class="slide">
+    <span class="chip">How to use this</span>
+    <h2>Suggested way to read</h2>
+    <ul>
+      <li><strong>Time:</strong> about 40–60 minutes per part, faster if you skip the quizzes (don't skip the quizzes). Add 18–22 hours if you take <a href="course/index.html">the Decision Course</a>.</li>
+      <li><strong>Order:</strong> Part 1 → Part 2 → (optional) the Decision Course. Each part ends with a recap, a quiz with hidden answers, and a glossary.</li>
+      <li><strong>Style:</strong> new words are explained the first time they appear; analogies are marked in orange boxes; the story continues in blue boxes.</li>
+      <li><strong>Teaching someone else?</strong> Each part's “Explain it to a friend” prompts are designed to be read aloud.</li>
+    </ul>
+  </div>
+
+  <p class="footer">RegContest teaching pages · self-contained HTML, no internet needed ·
+  numbers trace to the Phase-1/2 reports and <code>ieee/experiments/results.json</code> ·
+  <a href="mtech.html">Part 1: Build it</a> · <a href="ieee.html">Part 2: Prove it</a></p>
+
+</main>
+</body>
+</html>

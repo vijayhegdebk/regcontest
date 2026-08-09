@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit 8 — Adversaries and integrity</title>
+<style>
+  :root { color-scheme: light;
+    --page:#f9f9f7; --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --muted:#898781;
+    --grid:#e1e0d9; --baseline:#c3c2b7; --border:rgba(11,11,11,.10);
+    --blue:#2a78d6; --orange:#eb6834; --good:#006300; --goodfill:#0ca30c; --crit:#d03b3b;
+    --tint-blue:rgba(42,120,214,.07); --tint-orange:rgba(235,104,52,.08);
+    --tint-good:rgba(12,163,12,.08); --tint-crit:rgba(208,59,59,.08); --code-bg:#f2f1ed; }
+  @media (prefers-color-scheme: dark) { :root { color-scheme: dark;
+    --page:#0d0d0d; --surface:#1a1a19; --ink:#fff; --ink2:#c3c2b7; --muted:#898781;
+    --grid:#2c2c2a; --baseline:#383835; --border:rgba(255,255,255,.10);
+    --blue:#3987e5; --orange:#d95926; --good:#0ca30c; --goodfill:#0ca30c; --crit:#e66767;
+    --tint-blue:rgba(57,135,229,.12); --tint-orange:rgba(217,89,38,.12);
+    --tint-good:rgba(12,163,12,.12); --tint-crit:rgba(230,103,103,.12); --code-bg:#232321; } }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--page); color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",sans-serif; line-height:1.65; font-size:17px }
+  main { max-width:960px; margin:0 auto; padding:40px 20px 80px }
+  h1 { font-size:1.95rem; line-height:1.2; margin:0 0 6px }
+  h2 { font-size:1.35rem; margin:0 }
+  h3 { font-size:1.08rem; margin:22px 0 8px }
+  h4 { font-size:.95rem; margin:20px 0 8px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink2) }
+  p { margin:0 0 14px }
+  .kicker { color:var(--ink2); font-size:.95rem; letter-spacing:.04em; text-transform:uppercase; font-weight:600; margin-bottom:10px }
+  .lede { font-size:1.12rem; color:var(--ink2); max-width:47em }
+  table { border-collapse:collapse; width:100%; margin:14px 0; font-size:.94rem }
+  th,td { text-align:left; padding:8px 12px; border-bottom:1px solid var(--grid); vertical-align:top }
+  th { color:var(--ink2); font-weight:600 }
+  .num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap }
+  .overflow { overflow-x:auto }
+  ul,ol { padding-left:22px } li { margin-bottom:6px }
+  a { color:var(--blue) }
+  code, pre { font-family:ui-monospace,Consolas,"Cascadia Mono",monospace; font-size:.88em }
+  pre { background:var(--code-bg); border:1px solid var(--border); border-radius:10px; padding:16px 18px; overflow-x:auto; line-height:1.5 }
+  .dfile { background:var(--surface); border:1px solid var(--border); border-radius:14px; margin:28px 0; overflow:hidden }
+  .dfile > header { padding:16px 26px; background:var(--tint-blue); display:flex; gap:12px; align-items:baseline; flex-wrap:wrap }
+  .dfile .did { font-weight:800; color:var(--blue); white-space:nowrap }
+  .dbody { padding:10px 26px 24px }
+  .tag { display:inline-block; border-radius:999px; padding:1px 10px; font-size:.78rem; font-weight:700; white-space:nowrap; vertical-align:1px }
+  .tag.meas { background:var(--tint-good); color:var(--good) }
+  .tag.reas { background:var(--tint-orange); color:var(--orange) }
+  .tag.plan { background:var(--code-bg); color:var(--ink2) }
+  .tag.fail { background:var(--tint-crit); color:var(--crit) }
+  .tag.viable { background:var(--tint-orange); color:var(--orange) }
+  .tag.chosen { background:var(--tint-blue); color:var(--blue) }
+  .whatif { border:1px solid var(--border); border-left:4px solid var(--orange); border-radius:0 8px 8px 0; padding:12px 18px; margin:12px 0 }
+  .whatif .alt { font-weight:700 }
+  .whatif p { margin:8px 0 0 }
+  .analogy { background:var(--tint-orange); border-left:4px solid var(--orange); border-radius:0 10px 10px 0; padding:14px 20px; margin:18px 0 }
+  .analogy::before { content:"Think of it like this — "; font-weight:700 }
+  .story { background:var(--tint-blue); border-left:4px solid var(--blue); border-radius:0 10px 10px 0; padding:14px 20px; margin:18px 0 }
+  .evidence { background:var(--tint-good); border-left:4px solid var(--goodfill); border-radius:0 10px 10px 0; padding:14px 20px; margin:18px 0 }
+  .evidence::before { content:"Evidence — "; font-weight:700; color:var(--good) }
+  .warn { background:var(--tint-crit); border-left:4px solid var(--crit); border-radius:0 10px 10px 0; padding:14px 20px; margin:18px 0 }
+  .warn::before { content:"Careful — "; font-weight:700; color:var(--crit) }
+  .reversal { border-top:1px dashed var(--grid); margin-top:16px; padding-top:12px; color:var(--ink2); font-size:.96rem }
+  .reversal::before { content:"Reversal test — "; font-weight:700; color:var(--ink) }
+  .lab { border:1px dashed var(--blue); background:var(--tint-blue); border-radius:10px; padding:14px 20px; margin:16px 0 }
+  .lab::before { content:"Lab — "; font-weight:700; color:var(--blue) }
+  details { border:1px solid var(--border); border-radius:10px; padding:12px 16px; margin-bottom:10px; background:var(--surface) }
+  summary { cursor:pointer; font-weight:600 }
+  details p { margin:10px 0 2px; color:var(--ink2) }
+  .navrow { display:flex; justify-content:space-between; gap:12px; margin-top:30px }
+  .navrow a { font-weight:700; text-decoration:none }
+  .footer { color:var(--muted); font-size:.9rem; margin-top:40px; border-top:1px solid var(--grid); padding-top:16px }
+  .intro { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:26px 30px; margin:26px 0 }
+  .crow { display:grid; grid-template-columns:210px 1fr 92px; gap:10px; align-items:center; margin-bottom:7px }
+  .crow .rlabel { font-size:.9rem; color:var(--ink2); text-align:right }
+  .crow .rvalue { font-size:.9rem; font-variant-numeric:tabular-nums }
+  .track { border-left:2px solid var(--baseline); padding:2px 0 }
+  .bar { position:relative; height:16px; border-radius:0 4px 4px 0; background:var(--blue); min-width:2px }
+  .bar.s2 { background:var(--orange) }
+  .bar:hover::after { content:attr(data-tip); position:absolute; left:8px; top:-32px; white-space:nowrap;
+    background:var(--ink); color:var(--page); font-size:.78rem; padding:3px 10px; border-radius:6px; z-index:2 }
+  .legend { display:flex; gap:18px; margin:6px 0 12px; font-size:.88rem; color:var(--ink2) }
+  .legend .sw { display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:6px; vertical-align:-1px; background:var(--blue) }
+  .legend .sw.s2 { background:var(--orange) }
+  @media (max-width:620px){ .crow { grid-template-columns:120px 1fr 80px } }
+  .timeline { list-style:none; padding:0; margin:18px 0; position:relative }
+  .timeline::before { content:""; position:absolute; left:15px; top:8px; bottom:8px; width:2px; background:var(--grid) }
+  .timeline li { position:relative; padding:0 0 16px 46px }
+  .timeline .dot { position:absolute; left:5px; top:2px; width:22px; height:22px; border-radius:50%;
+    background:var(--crit); color:#fff; font-weight:700; font-size:.75rem; display:flex; align-items:center; justify-content:center }
+  .timeline .t { font-weight:700 }
+</style>
+</head>
+<body>
+<main>
+
+  <p class="kicker"><a href="index.html">← Syllabus</a> · Unit 8 of 9 · ≈ 2.5 hours</p>
+  <h1>Adversaries and integrity</h1>
+  <p class="lede">Four decisions about being attacked — three by outsiders, one by a document
+  that arrived looking like a gift. This unit contains the project's most dramatic hour and its
+  most transferable rule.</p>
+
+  <div class="intro">
+    <p><strong>Framing.</strong> Every prior unit asked “does it work?” This one asks “does it
+    work <em>when someone wants it to fail</em>?” — and then extends the question inward:
+    what protects the <em>research</em> from failure by dishonesty, including your own. Notice
+    as you go that the same structural answer keeps appearing: don't describe defences,
+    <em>fire</em> them; don't intend honesty, <em>mechanize</em> it.</p>
+  </div>
+
+  <!-- D40 -->
+  <section class="dfile" id="d40">
+    <header><span class="did">Decision file D40</span><h2>Fire the threat model — ablate every defence and count the damage</h2></header>
+    <div class="dbody">
+      <h4>Context</h4>
+      <p>Security sections in systems papers are traditionally prose: here are our attackers,
+      here are our mitigations, trust us. The IEEE track had four actors to cover — malicious
+      customer, insider (store admin / key custodian), external attacker, and
+      regulator-as-adversarial-verifier — and had to decide how much of that section would be
+      argument versus experiment.</p>
+      <h4>The options on the table</h4>
+      <div class="whatif"><span class="alt">Describe-only threat model.</span> <span class="tag fail">FAILS THE “SO WHAT” TEST</span>
+        <p><em>Play it forward:</em> you write “Merkle commitments and signatures prevent
+        tampering.” A reviewer asks the two questions prose can't answer: <em>how do you know
+        the check fires on every tampering, and how much damage would occur without it?</em>
+        Without numbers, a defence's value is asserted. Worse, undescribed-but-untested
+        defences are where implementation bugs hide — the code path that “obviously” rejects
+        bad artifacts may never have been executed with a bad artifact.
+        <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Run the attacks, report catch rates only.</span> <span class="tag viable">VIABLE, HALF THE STORY</span>
+        <p><em>Play it forward:</em> “900/900 tampered artifacts caught” is good — but it's
+        consistent with the attack being harmless. If a tampered artifact would have been
+        rejected anyway by unrelated logic, the signature check earns no credit. Catch rate
+        alone can't show a defence is <em>load-bearing</em>. <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Run the attacks <em>and</em> ablate each defence, reporting both columns.</span> <span class="tag chosen">CHOSEN</span>
+        <p>For each defence: measure the attack against the defended system, then switch the
+        defence off and measure the damage. The pair is the claim.</p></div>
+      <h4>The choice, and why — with the numbers</h4>
+      <div style="margin:14px 0">
+        <div style="font-weight:700;margin-bottom:2px">Defence on vs defence ablated</div>
+        <div style="color:var(--ink2);font-size:.88rem;margin-bottom:10px">10 seeds × 3 datasets; totals across the full harness</div>
+        <div class="crow"><span class="rlabel">Stale replays caught (drift guard on)</span><div class="track"><div class="bar" style="width:100%" data-tip="3,600 of 3,600 escalated"></div></div><span class="rvalue">3600/3600</span></div>
+        <div class="crow"><span class="rlabel">Unsound answers served (guard off)</span><div class="track"><div class="bar s2" style="width:1.6%" data-tip="35 unsound replays: 13 synthetic + 22 German + 0 HELOC"></div></div><span class="rvalue">35</span></div>
+        <div class="crow"><span class="rlabel">Tampered artifacts caught (verify on)</span><div class="track"><div class="bar" style="width:100%" data-tip="900 of 900 escalated"></div></div><span class="rvalue">900/900</span></div>
+        <div class="crow"><span class="rlabel">Forgeries accepted (verify off)</span><div class="track"><div class="bar s2" style="width:31.7%" data-tip="285 of 900: 139 synthetic + 66 German + 80 HELOC"></div></div><span class="rvalue">285</span></div>
+        <div class="legend"><span><span class="sw"></span>defended</span><span><span class="sw s2"></span>ablated — measured damage</span></div>
+      </div>
+      <p><span class="tag meas">MEASURED</span> Both defences are proven load-bearing, with a
+      subtlety worth teaching: the drift-ablation damage is <em>unevenly distributed</em> — 13
+      unsound replays on synthetic, 22 on German, <strong>0 on HELOC</strong>. Zero on HELOC does
+      not mean HELOC is safe; it means that in this run's drift scenarios, HELOC's retrained
+      models happened not to flip any replayed contest. Report the zero, don't celebrate it —
+      an attack that fails today under one scenario is not an attack that cannot succeed.</p>
+      <div class="analogy">the difference between a fire-door <em>certificate</em> and a burn
+      test. The certificate says the door resists fire for 60 minutes. The burn test shows the
+      unprotected doorway fully involved in 4 minutes and the protected one intact at 60. Only
+      one of those convinces the insurer — and only one catches the door that was installed
+      backwards.</div>
+      <p class="reversal">Ablation studies are the strongest available evidence short of
+      real-world incidents. If a pilot ever produced genuine attack telemetry, that would
+      supersede simulation — and is exactly why deployment evidence is the roadmap's most
+      valuable missing item.</p>
+      <div class="lab">Pick a safety feature in something you use (helmet strap, seatbelt
+      pretensioner, two-factor login). Design its ablation experiment: what you'd measure with
+      it, without it, and what number would prove it load-bearing. Then say why you'd never run
+      that experiment on humans — and what the equivalent ethical limit is in software security
+      research.</div>
+    </div>
+  </section>
+
+  <!-- D41 -->
+  <section class="dfile" id="d41">
+    <header><span class="did">Decision file D41</span><h2>Adversarial contest distributions — evaluate against opponents, not tourists</h2></header>
+    <div class="dbody">
+      <h4>Context</h4>
+      <p>E4 fires contests at the engine. Where do those contests come from? Phase-1/2 used
+      random perturbations — a fair sample of “customers changing something.” But a real
+      contestant is not random: they're self-interested (they propose changes that help them),
+      and a sophisticated one is <em>strategic</em> (they use each answer to probe the decision
+      boundary, binary-search style, extracting information contest by contest).</p>
+      <h4>The options on the table</h4>
+      <div class="whatif"><span class="alt">Random contests only.</span> <span class="tag fail">FAILS — MEASURES THE WRONG POPULATION</span>
+        <p><em>Play it forward:</em> your escalation and soundness numbers describe a world of
+        indifferent contestants. The people who actually file appeals want something. If the
+        engine's guarantees degrade under motivated proposals, random testing would never show
+        it — and a reviewer or a regulator will ask on the first read.
+        <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Random + self-interested + mixed + a binary-search adversary.</span> <span class="tag chosen">CHOSEN</span></div>
+      <h4>The choice, and why — and what it cost</h4>
+      <p>Harder opponents cost coverage, exactly as expected, and the numbers are published
+      rather than buried. On random contests, certificate mode escalates 34.5 / 39.3 / 43.4%
+      (synthetic / German / HELOC). On <em>self-interested</em> contests the same engine
+      escalates 64.4 / 60.9 / 49.0%. Against the deliberate boundary-probing adversary it
+      escalates 67.7 / 86.6 / 87.7%. The invariant that must not move, doesn't:
+      <strong>0 unsound in every distribution, every dataset, every seed.</strong>
+      <span class="tag meas">MEASURED</span></p>
+      <div class="story">Read that as a story about the engine's character. Faced with clever,
+      motivated opponents it does not get <em>wrong</em> — it gets <em>quiet</em>. Escalation
+      rises to nearly 90% against a determined prober, which is the system saying: “this person
+      is pushing on exactly the cases I cannot prove; a human should look.” Soundness-first
+      (D15) means adversarial pressure converts into human workload rather than into errors.
+      That's a property you want to have discovered in a lab, not in production.</div>
+      <p>The adversary experiment also quantifies the <em>information</em> a strategic
+      contestant extracts: about <strong>10 bits localized</strong> per campaign
+      (10.1 / 10.0 / 10.4 across datasets) — meaning a persistent prober can narrow the
+      decision boundary's location to roughly one part in a thousand.
+      <span class="tag meas">MEASURED</span> The paper's principled answer has three parts:
+      query budgets (rate-limit contests), the C1 one-bit design (each answer reveals as little
+      as possible), and the honest legal observation that the monotone boundary is
+      <em>what the law compels lenders to disclose anyway</em> — being told “₹2,500 less EMI
+      would have approved you” <em>is</em> boundary information, and regulators consider that a
+      feature. Not every leak is a wound; some leaks are the point.</p>
+      <p class="reversal">If observed real contestation traffic (from a pilot or the planned
+      workflow simulation) turned out to be overwhelmingly random and low-effort, the adversarial
+      arm would remain as a worst-case bound rather than the headline condition. The reverse —
+      traffic more adversarial than modelled — would raise the priority of query budgeting.</p>
+      <div class="lab">You run a school appeals desk. Design three contestant models: honest,
+      self-interested, and strategic. For each, write the appeal they'd file against a rejected
+      grade-review request. Then decide which one your policy should be <em>evaluated</em>
+      against, and why it isn't the first.</div>
+    </div>
+  </section>
+
+  <!-- D42 -->
+  <section class="dfile" id="d42">
+    <header><span class="did">Decision file D42</span><h2>The fabricated PDF — a full case study</h2></header>
+    <div class="dbody">
+      <h4>Context</h4>
+      <p>Late July 2026. The paper stood at 8/10 after the re-review, with a long hardening
+      list and a real chance at a top venue. Then an externally produced manuscript arrived —
+      professionally formatted, confident, titled to suggest it scored <strong>9.7+</strong> on
+      the very rubric the project had been grinding against. Every author's fantasy: the hard
+      part, done, by someone else.</p>
+      <h4>What actually happened</h4>
+      <ol class="timeline">
+        <li><span class="dot">1</span><span class="t">It was checked, not celebrated.</span>
+        The standing rule (D28) has no exception for good news: every number must trace to a
+        committed, seeded run. So the check ran — number by number, against the results file
+        and the repository.</li>
+        <li><span class="dot">2</span><span class="t">The numbers traced to nothing.</span>
+        Impressive figures with no run behind them: not in <code>results.json</code>, not
+        reproducible by any committed script, not derivable from any seed.</li>
+        <li><span class="dot">3</span><span class="t">It cited an experiment that could not exist.</span>
+        The manuscript described results on a third product manifest — <em>overdraft facility</em> —
+        which was not implemented anywhere in the codebase. The strongest possible evidence of
+        fabrication: not a number that's wrong, but a number about a thing that isn't there.</li>
+        <li><span class="dot">4</span><span class="t">Its bibliography had regressed.</span>
+        Citation errors the project had already found and fixed (a wrong author initial, a
+        misattributed paper) were back — the fingerprint of text generated or assembled without
+        access to the corrected record.</li>
+        <li><span class="dot">5</span><span class="t">Verdict, recorded permanently.</span>
+        <strong>Rejected as fabricated; that file must never be submitted.</strong> Logged as
+        version 1.2 in the roadmap's version history — in the same table as real releases,
+        where it cannot be quietly forgotten.</li>
+      </ol>
+      <h4>The options on the table (this is the decision)</h4>
+      <div class="whatif"><span class="alt">Submit it, or mine it for text.</span> <span class="tag fail">CAREER-ENDING, TRIVIALLY</span>
+        <p><em>Play it forward:</em> fabricated results in a submitted paper is research
+        misconduct — retraction, institutional investigation, permanent reputational damage,
+        and (in a banking-regulatory context) potential legal exposure for anyone who relied on
+        it. Note the asymmetry: the upside was <em>one</em> paper accepted sooner; the downside
+        is every future claim you make being suspect forever. <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Delete it quietly and move on.</span> <span class="tag fail">FAILS THE INSTITUTION</span>
+        <p><em>Play it forward:</em> tempting and understandable — no harm done, why memorialize
+        an embarrassment? Because deletion leaves no immune memory: months later, tired, someone
+        finds a copy in a downloads folder and wonders whether it was ever properly reviewed.
+        An incident that isn't recorded can be re-encountered as a discovery.
+        <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Reject it, log it in the permanent version history, and let it reinforce the rule.</span> <span class="tag chosen">CHOSEN</span></div>
+      <h4>Why the logging matters more than the rejection</h4>
+      <p>Rejecting was easy — the check made it a five-minute conclusion. The interesting
+      decision was to write the incident into the roadmap's version table alongside legitimate
+      releases, with the standing rule restated: <em>no number leaves this repository unless
+      produced by a committed, seeded run</em>. Three effects, in increasing order of value:</p>
+      <ul>
+        <li><strong>Operational:</strong> the file is named and barred, so a stray copy can
+        never be mistaken for a draft.</li>
+        <li><strong>Cultural:</strong> the project now has a story about its own values under
+        temptation, which is worth more than a policy nobody has tested.</li>
+        <li><strong>Constructive:</strong> the fabrication named a gap the project actually
+        cared about — a third manifest would have been genuinely good evidence. So hardening
+        item C-2 schedules building the <em>real</em> overdraft manifest and 5,000-application
+        corpus, explicitly “legitimizing, with true numbers, what the fabricated PDF
+        pretended.” <span class="tag plan">PLANNED / NOT RUN</span> The lie became a
+        to-do item. That is the most mature possible response to being handed a forgery.</li>
+      </ul>
+      <div class="warn">The transferable detection kit, in order of power: <strong>(1)</strong>
+      Can each number be traced to a run? <strong>(2)</strong> Does every described artifact
+      actually exist in the codebase? <strong>(3)</strong> Do fixed errors reappear (a
+      regression in corrected details is a strong provenance signal)? <strong>(4)</strong> Is
+      the confidence disproportionate to the evidence? In an era where fluent, formatted,
+      plausible text is cheap to generate, these four questions are the difference between a
+      reviewer and a mark.</div>
+      <div class="evidence">the incident, verdict, and standing rule are recorded in the IEEE
+      roadmap's version history (v1.2); the corrective work (real third manifest, corpus) is
+      scheduled and labeled not-run. <span class="tag meas">MEASURED</span> (as repository
+      state)</div>
+      <p class="reversal">None. If you find yourself constructing the case for an exception —
+      “this once, the numbers are probably fine” — that construction is itself the finding.</p>
+      <div class="lab">Write your own four-question integrity checklist for work you receive
+      from anyone (a teammate, a tool, an AI assistant). Then apply it to something you've
+      recently accepted without checking. Most people find one item they took on faith; that's
+      the exercise working.</div>
+    </div>
+  </section>
+
+  <!-- D43 -->
+  <section class="dfile" id="d43">
+    <header><span class="did">Decision file D43</span><h2>Pre-register the human study; start the slow clocks in week one</h2></header>
+    <div class="dbody">
+      <h4>Context</h4>
+      <p>E7 asks whether real professionals — compliance officers, loan officers, auditors,
+      banking architects — find artifacts more understandable, actionable and regulatorily
+      useful than standard reason codes. It is the single highest-value missing evidence in the
+      programme (killer K1a), and it cannot be produced by computation. It needs ethics
+      clearance, recruited humans, and calendar time.</p>
+      <h4>The options on the table</h4>
+      <div class="whatif"><span class="alt">Run it informally when convenient (grab a few colleagues, ask opinions).</span> <span class="tag fail">FAILS AS EVIDENCE</span>
+        <p><em>Play it forward:</em> unstructured feedback from friendly colleagues is
+        vulnerable to every bias a reviewer knows by name: selection (you asked people who like
+        you), demand characteristics (they know what you want to hear), analysis flexibility
+        (you decide what to measure after seeing responses). The result is uncitable, and
+        worse, you'd have <em>spent</em> the participants — the scarce resource — on a study
+        that can't be published. <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Defer study design until the code is finished.</span> <span class="tag fail">FAILS ON CALENDAR PHYSICS</span>
+        <p><em>Play it forward:</em> the classic and fatal sequencing error. Ethics approval and
+        professional recruiting take months of <em>wall-clock</em> time regardless of how fast
+        you code. Start them at month four of a six-month push and the study cannot finish, no
+        matter how many nights you work. Compute time compresses; calendar time does not.
+        <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Pre-register the protocol; start ethics + recruiting in week 1, in parallel with everything.</span> <span class="tag chosen">CHOSEN</span></div>
+      <h4>The choice, and why</h4>
+      <p><strong>Pre-registration</strong> means publishing — before collecting data — the
+      hypothesis, the participant profile, the measures (understandability, actionability,
+      regulatory usefulness, trust, versus a reason-code control), the analysis plan, the
+      inter-rater agreement statistic (Krippendorff's α with CIs), and the target sample size
+      derived from a pilot's effect estimate. It makes the study's conclusions creditable
+      <em>because</em> the goalposts were fixed in advance — the same logic as D12's latency
+      budget and D37's pre-declared readings, applied to human research.</p>
+      <p>The parallel structure is the second half: the programme's sequencing explicitly runs
+      two “calendar-bound clocks” from week one — ethics/recruiting, and pilot/sandbox outreach —
+      because both are gated by other people's schedules. Everything else (code, theory,
+      experiments) is elastic; these two are not. Recognizing which of your tasks are
+      calendar-bound rather than effort-bound, and starting those first, is among the most
+      valuable planning skills this course can hand you.</p>
+      <div class="warn">Status, stated the way the project states it: the protocol is written
+      and pre-registered; the pilot panel (n=5–8) and powered main study (target n≈34) are
+      <strong>NOT RUN</strong>. <span class="tag plan">PLANNED / NOT RUN</span> No document,
+      deck, or teaching page in this project claims otherwise — and the calibration table
+      (Unit 9) treats the study as the single item that moves acceptance odds most, precisely
+      because it hasn't happened.</div>
+      <p>There's also a declared gate: if the target n isn't reached, the response is to
+      <em>report the achieved power with wider confidence intervals</em> — never to pad the
+      sample post-hoc or quietly drop the underpowered arm. Failure mode designed in advance,
+      again.</p>
+      <p class="reversal">If the pilot's effect size came out large, the required n would drop
+      and the study could finish faster; if it came out small or null, the honest outcome is a
+      published null result, which for a system claiming human benefit would be genuinely
+      important information — and the pre-registration is what makes a null result publishable
+      instead of embarrassing.</p>
+      <div class="lab">Pre-register a tiny study: “does colour-coding homework deadlines reduce
+      late submissions?” Write hypothesis, participants, measures, analysis plan, and sample
+      size — <em>before</em> imagining results. Then write the sentence you'd publish if the
+      answer were no. If that sentence feels costly to write, you've just felt why
+      pre-registration exists.</div>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <div class="intro">
+    <h3>Unit 8 self-check</h3>
+    <details><summary>1 · Why is “900/900 caught” insufficient on its own, and what completes it?</summary>
+      <p>A perfect catch rate is consistent with a harmless attack. The ablation completes it: with verification off, 285 of 900 forgeries are accepted — proving the defence is load-bearing rather than decorative.</p></details>
+    <details><summary>2 · HELOC showed 0 unsound replays even with the drift guard ablated. What is the correct reading?</summary>
+      <p>That in this run's drift scenarios no replayed contest happened to flip — not that HELOC is immune. Report the zero without celebrating it; absence of damage under one scenario is not evidence of impossibility.</p></details>
+    <details><summary>3 · Escalation rises from ~35–43% (random) to ~68–88% (adversarial). Is that a failure?</summary>
+      <p>No — it's the designed character of a soundness-first system. Adversarial pressure converts into human workload rather than errors: 0 unsound in every distribution. The system gets quiet, not wrong.</p></details>
+    <details><summary>4 · The adversary extracts ~10 bits of boundary location. Give the project's three-part answer.</summary>
+      <p>Query budgets (rate-limit contests), C1's one-bit certificate design (minimize per-answer leakage), and the legal observation that monotone-boundary information is what disclosure law compels anyway — telling Meera “₹2,500 less EMI approves you” is boundary information by design.</p></details>
+    <details><summary>5 · Which of the four fabrication signals is strongest, and why?</summary>
+      <p>Citing an experiment on a manifest that doesn't exist in the codebase. A wrong number could be an error; a result about a nonexistent artifact cannot be. Existence claims are checkable in seconds and are unfakeable in a repository.</p></details>
+    <details><summary>6 · Why log the incident instead of deleting the file?</summary>
+      <p>Deletion leaves no immune memory — a stray copy could later be mistaken for a draft. Logging bars the file by name, gives the project a tested-values story, and converted the lie into a legitimate to-do (build the real overdraft manifest with true numbers).</p></details>
+    <details><summary>7 · Distinguish calendar-bound from effort-bound work, with this project's examples.</summary>
+      <p>Effort-bound compresses with more hours (code, experiments, theory); calendar-bound does not, because it depends on others (ethics approval, professional recruiting, pilot partnerships). The programme starts both calendar-bound clocks in week one for exactly this reason.</p></details>
+  </div>
+
+  <div class="navrow">
+    <a href="unit7.html">← Unit 7 — The theory decisions</a>
+    <a href="unit9.html">Unit 9 — The meta-game &amp; capstone →</a>
+  </div>
+  <p class="footer">RegContest Deep Course · Unit 8 · Decisions D40–D43 · attack, ablation and
+  adversary numbers from <code>ieee/experiments/results.json</code>; incident record from
+  <code>ieee/ROADMAP.md</code> v1.2</p>
+
+</main>
+</body>
+</html>

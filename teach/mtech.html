@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Part 1 — Build it: the RegContest M.Tech project</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f9f9f7; --surface: #fcfcfb;
+    --ink: #0b0b0b; --ink2: #52514e; --muted: #898781;
+    --grid: #e1e0d9; --baseline: #c3c2b7; --border: rgba(11,11,11,0.10);
+    --blue: #2a78d6; --orange: #eb6834;
+    --good: #006300; --goodfill: #0ca30c; --crit: #d03b3b;
+    --tint-blue: rgba(42,120,214,0.07); --tint-orange: rgba(235,104,52,0.08);
+    --tint-good: rgba(12,163,12,0.08); --tint-crit: rgba(208,59,59,0.08);
+    --code-bg: #f2f1ed;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --page: #0d0d0d; --surface: #1a1a19;
+      --ink: #ffffff; --ink2: #c3c2b7; --muted: #898781;
+      --grid: #2c2c2a; --baseline: #383835; --border: rgba(255,255,255,0.10);
+      --blue: #3987e5; --orange: #d95926;
+      --good: #0ca30c; --goodfill: #0ca30c; --crit: #e66767;
+      --tint-blue: rgba(57,135,229,0.12); --tint-orange: rgba(217,89,38,0.12);
+      --tint-good: rgba(12,163,12,0.12); --tint-crit: rgba(230,103,103,0.12);
+      --code-bg: #232321;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.6; font-size: 17px; }
+  main { max-width: 920px; margin: 0 auto; padding: 40px 20px 80px; }
+  h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 6px; }
+  h2 { font-size: 1.4rem; margin: 0 0 14px; }
+  h3 { font-size: 1.08rem; margin: 22px 0 8px; }
+  p { margin: 0 0 14px; }
+  .kicker { color: var(--ink2); font-size: .95rem; letter-spacing: .04em; text-transform: uppercase; font-weight: 600; margin-bottom: 10px; }
+  .lede { font-size: 1.12rem; color: var(--ink2); max-width: 46em; }
+  .slide { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 30px 34px; margin: 26px 0; }
+  .chip { display: inline-block; background: var(--tint-blue); color: var(--blue); border-radius: 999px; padding: 2px 12px; font-weight: 700; font-size: .85rem; margin-bottom: 12px; }
+  .story { background: var(--tint-blue); border-left: 4px solid var(--blue); border-radius: 0 10px 10px 0; padding: 16px 20px; margin: 18px 0; }
+  .story .who { font-weight: 700; }
+  .analogy { background: var(--tint-orange); border-left: 4px solid var(--orange); border-radius: 0 10px 10px 0; padding: 14px 20px; margin: 18px 0; }
+  .analogy::before { content: "Think of it like this — "; font-weight: 700; }
+  .honesty { background: var(--tint-good); border-left: 4px solid var(--goodfill); border-radius: 0 10px 10px 0; padding: 14px 20px; margin: 18px 0; }
+  .honesty::before { content: "Honesty rule — "; font-weight: 700; color: var(--good); }
+  .warn { background: var(--tint-crit); border-left: 4px solid var(--crit); border-radius: 0 10px 10px 0; padding: 14px 20px; margin: 18px 0; }
+  .warn::before { content: "Careful — "; font-weight: 700; color: var(--crit); }
+  table { border-collapse: collapse; width: 100%; margin: 14px 0; font-size: .95rem; }
+  th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+  th { color: var(--ink2); font-weight: 600; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .overflow { overflow-x: auto; }
+  code, pre { font-family: ui-monospace, Consolas, "Cascadia Mono", monospace; font-size: .88em; }
+  pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; overflow-x: auto; line-height: 1.5; }
+  .cmt { color: var(--muted); }
+  ul, ol { padding-left: 22px; } li { margin-bottom: 6px; }
+  a { color: var(--blue); }
+
+  /* journey timeline */
+  .journey { list-style: none; padding: 0; margin: 20px 0; position: relative; }
+  .journey::before { content: ""; position: absolute; left: 17px; top: 8px; bottom: 8px; width: 2px; background: var(--grid); }
+  .journey li { position: relative; padding: 0 0 18px 52px; margin: 0; }
+  .journey .dot { position: absolute; left: 6px; top: 2px; width: 24px; height: 24px; border-radius: 50%;
+    background: var(--blue); color: #fff; font-weight: 700; font-size: .8rem; display: flex; align-items: center; justify-content: center; }
+  .journey .t { font-weight: 700; }
+  .journey .meta { color: var(--ink2); font-size: .92rem; }
+
+  /* charts (per-mark hover tooltips; data table always adjacent) */
+  .chart { margin: 18px 0 8px; }
+  .chart-title { font-weight: 700; margin-bottom: 2px; }
+  .chart-sub { color: var(--ink2); font-size: .9rem; margin-bottom: 12px; }
+  .crow { display: grid; grid-template-columns: 200px 1fr 76px; gap: 10px; align-items: center; margin-bottom: 8px; }
+  .crow .rlabel { font-size: .92rem; color: var(--ink2); text-align: right; }
+  .crow .rvalue { font-size: .92rem; font-variant-numeric: tabular-nums; }
+  .track { border-left: 2px solid var(--baseline); padding: 2px 0; }
+  .bar { position: relative; height: 18px; border-radius: 0 4px 4px 0; background: var(--blue); min-width: 2px; }
+  .bar.s2 { background: var(--orange); }
+  .bar.zero { background: transparent; }
+  .bar:hover::after { content: attr(data-tip); position: absolute; left: 8px; top: -34px; white-space: nowrap;
+    background: var(--ink); color: var(--page); font-size: .8rem; padding: 3px 10px; border-radius: 6px; z-index: 2; }
+  .legend { display: flex; gap: 18px; margin: 6px 0 12px; font-size: .9rem; color: var(--ink2); }
+  .legend .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; background: var(--blue); }
+  .legend .sw.s2 { background: var(--orange); }
+  @media (max-width: 620px) { .crow { grid-template-columns: 110px 1fr 64px; } }
+
+  /* stat tiles */
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin: 18px 0; }
+  .tile { border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+  .tile .big { font-size: 1.7rem; font-weight: 800; line-height: 1.15; }
+  .tile .cap { color: var(--ink2); font-size: .88rem; }
+  .tile.good .big { color: var(--good); }
+
+  /* quiz */
+  details { border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin-bottom: 10px; background: var(--surface); }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { margin: 10px 0 2px; color: var(--ink2); }
+
+  .navrow { display: flex; justify-content: space-between; gap: 12px; margin-top: 30px; }
+  .navrow a { font-weight: 700; text-decoration: none; }
+  .footer { color: var(--muted); font-size: .9rem; margin-top: 40px; border-top: 1px solid var(--grid); padding-top: 16px; }
+  .flip { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 16px 0; }
+  @media (max-width: 680px) { .flip { grid-template-columns: 1fr; } }
+  .flip .half { border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; }
+  .flip .half h4 { margin: 0 0 8px; font-size: 1rem; }
+</style>
+</head>
+<body>
+<main>
+
+  <p class="kicker"><a href="index.html">← Start here</a> · Part 1 of 2</p>
+  <h1>Build it — the M.Tech project</h1>
+  <p class="lede">How do you make an AI's “no” arguable? Part 1 follows Meera's loan
+  application through the whole RegContest machine: the artifact, the magic trick of
+  re-deciding without the AI, and the honest numbers that came out the other side.</p>
+
+  <!-- 1 ▸ STORY -->
+  <div class="slide">
+    <span class="chip">Slide 1 · The storyline</span>
+    <h2>Meera versus the 8-second “no”</h2>
+    <div class="story">
+      <p><span class="who">Meera</span>, 29, runs a tailoring business. Her numbers this month:
+      she earns <strong>₹60,000</strong>, already pays <strong>₹18,500</strong> per month on an
+      old loan (that monthly repayment is called an <strong>EMI</strong> — Equated Monthly
+      Instalment), and her <strong>CIBIL score</strong> — India's credit score, a number from
+      300 to 900 that summarizes how reliably you repay — is <strong>726</strong>. She asks for
+      a loan whose EMI would be <strong>₹14,000</strong>.</p>
+      <p>Eight seconds later: <em>Rejected.</em> The app shows a shrug of a sentence:
+      “Your application does not meet our criteria.”</p>
+    </div>
+    <p>Three things are broken here, and it's worth naming each one:</p>
+    <ol>
+      <li><strong>No reason.</strong> Which criterion? By how much? Meera can't tell whether the
+      bank used wrong data, or she genuinely fell short.</li>
+      <li><strong>No path.</strong> What, specifically, would change the answer? Earn more? Pay
+      off something? Wait three months? Nobody says.</li>
+      <li><strong>No referee.</strong> If she disputes it, the same bank marks its own homework —
+      slowly. About 14 days, through a manual grievance queue.</li>
+    </ol>
+    <p>Banks do already watch their own AI — there are serious “bank-side governance” systems
+    (run-time monitors, policy engines, audit logs). But all of that faces <em>inward</em>. The
+    project's founding observation is that <strong>nothing faces the customer</strong>: there is
+    no object Meera can hold, check, and argue with. RegContest builds that object.</p>
+  </div>
+
+  <!-- 2 ▸ THE IDEA -->
+  <div class="slide">
+    <span class="chip">Slide 2 · The big idea</span>
+    <h2>Every decision ships with a contestability artifact</h2>
+    <p>The word <strong>contest</strong> here means “to formally challenge a decision” — like
+    contesting a wrongly-graded exam. <strong>Contestability-by-construction</strong> means the
+    system is <em>built</em> so that challenging is always possible — it's not a favour the bank
+    adds later; it comes out of the machine automatically, every single time.</p>
+    <div class="analogy">getting your maths exam back. A bad teacher returns just a mark:
+    “42/100.” A good teacher returns the paper with every step marked, shows exactly where you
+    lost marks, tells you “two more correct steps in Q4 would have got you to 50,” explains how
+    re-evaluation works and how long it takes — and signs the sheet so nobody can later swap it.
+    The contestability artifact is that <em>fully-marked, signed answer sheet</em> for a loan
+    decision.</div>
+    <p>Concretely, the artifact is a small signed file created <em>at the same moment as the
+    decision</em>, containing four things:</p>
+    <div class="overflow">
+    <table>
+      <tr><th>Part</th><th>Plain-language meaning</th><th>For Meera</th></tr>
+      <tr><td><strong>1 · Bound policy clauses</strong></td><td>The exact rules that constrained this decision, each traceable to a regulation</td><td>“Your FOIR is 0.54, the cap is 0.50” (FOIR = the fraction of monthly income already promised to loan payments)</td></tr>
+      <tr><td><strong>2 · Minimal counterfactuals</strong></td><td>The <em>smallest</em> input changes that would flip the outcome (“counterfactual” = a what-if world)</td><td>“Reduce your existing EMI by ₹2,500 → approved”</td></tr>
+      <tr><td><strong>3 · Pre-computed appeal path</strong></td><td>Exactly which evidence to submit, and a promised response time (an SLA) per option</td><td>“Upload the loan-closure letter — answer within 3 working days”</td></tr>
+      <tr><td><strong>4 · Causal derivation tree</strong></td><td>The full working: inputs → rules → model contribution → final decision, reconstructible step by step</td><td>The “show your steps” of the whole decision</td></tr>
+    </table>
+    </div>
+    <p>Plus a <strong>digital signature</strong> over all of it. A digital signature works like
+    a wax seal only the bank can make but <em>anyone</em> can check: the bank signs with a
+    private key it keeps secret, and the artifact can be verified with a public key anyone can
+    hold. (The project uses a scheme called Ed25519.) If even one character of the artifact is
+    later altered, verification fails loudly.</p>
+    <p>Two design promises matter enormously and come up again and again:</p>
+    <ul>
+      <li><strong>Self-contained:</strong> holding only the artifact and the bank's public key,
+      you can verify what was decided, why, and how to contest — <em>without asking the bank
+      anything further</em>.</li>
+      <li><strong>Machine-verifiable:</strong> every field has a precise type and meaning, so a
+      program (not just a lawyer) can process an appeal against it mechanically.</li>
+    </ul>
+  </div>
+
+  <!-- 3 ▸ ARTIFACT EXAMPLE -->
+  <div class="slide">
+    <span class="chip">Slide 3 · A worked example</span>
+    <h2>Meera's artifact, simplified</h2>
+    <p>Here is (a simplified version of) the actual JSON file Meera's rejection would carry.
+    Read the comments — every line answers one of the three broken things from Slide 1.</p>
+<pre>{
+  "artifact_version": "0.1",
+  "decision_id": "dec_8f3a9b2c4e",
+  "decision": "rejected",
+  "model_version": "credit-xgb-2026-04",      <span class="cmt">← pins WHICH model decided (matters later!)</span>
+  "policy_bundle_version": "pol-rbi-dl-v2",   <span class="cmt">← pins WHICH rulebook was used</span>
+
+  "inputs": { "monthly_income": 60000, "existing_emi_monthly": 18500,
+              "requested_emi": 14000, "cibil_score": 726 },
+
+  "bound_policy_clauses": [{                  <span class="cmt">← fixes “No reason”</span>
+      "title": "Maximum FOIR for unsecured retail lending",
+      "regulation_human": "RBI Master Direction on Lending — FOIR cap",
+      "predicate": "applicant.foir <= 0.50",
+      "actual_value": 0.54, "threshold": 0.50,
+      "outcome": "violated", "weight": "hard_constraint" }],
+
+  "minimal_counterfactuals": [{               <span class="cmt">← fixes “No path”</span>
+      "description": "Reduce monthly EMI burden by ₹2,500",
+      "changes": [{ "feature": "existing_emi_monthly", "from": 18500, "to": 16000 }],
+      "predicted_outcome": "approved",
+      "actionability": "high", "temporal_validity": "60d" }],
+
+  "appeal_path": {                            <span class="cmt">← fixes “No referee” (part 1)</span>
+      "options": [{ "evidence": "loan_closure_letter",
+                    "satisfies": "cf_001", "sla": "3 working days" }] },
+
+  "signature": "ed25519:…"                    <span class="cmt">← the tamper-proof seal</span>
+}</pre>
+    <p>Check the arithmetic yourself — that's the point of the artifact: Meera's committed
+    payments are ₹18,500 (existing) + ₹14,000 (requested) = ₹32,500, and
+    ₹32,500 ÷ ₹60,000 = <strong>0.54</strong>. The cap is 0.50, so the hard rule is violated —
+    a real, checkable reason. And the counterfactual is honest maths too: at ₹16,000 existing
+    EMI, (16,000 + 14,000) ÷ 60,000 = <strong>0.50</strong> exactly, which satisfies the cap.</p>
+    <p>Notice <code>temporal_validity: 60d</code> — the promise has an expiry date, like a
+    coupon. Why promises must expire is a Phase-2 story (Slide 8).</p>
+  </div>
+
+  <!-- 4 ▸ THE MAGIC TRICK -->
+  <div class="slide">
+    <span class="chip">Slide 4 · The core trick</span>
+    <h2>Answering appeals <em>without ever asking the AI again</em></h2>
+    <p>Sixty days later Meera has closed her old EMI down to ₹16,000 and appeals with proof.
+    Here's the question that makes this a research project and not just good UX design:
+    <strong>who checks her appeal?</strong></p>
+    <p>The obvious answer — “just run the AI model again with the new numbers” — is the
+    project's most important <em>rejected alternative</em>. Four reasons:</p>
+    <ul>
+      <li><strong>The model may have changed.</strong> Banks retrain models. Meera would be
+      judged by a different judge than the one that rejected her — the appeal stops being an
+      appeal.</li>
+      <li><strong>It isn't checkable.</strong> The model is a black box; nobody outside the bank
+      can confirm the re-run was honest, or even happened.</li>
+      <li><strong>There may be no “the model.”</strong> In agentic systems, many models and
+      tools cooperate; there is no single thing to re-invoke.</li>
+      <li><strong>It's not binding.</strong> A fresh prediction is an opinion. The artifact made
+      a signed <em>promise</em>; an appeal should be settled against the promise.</li>
+    </ul>
+    <p>So the re-decision engine never calls the model. Instead it exploits a property the model
+    is <em>built and verified</em> to have: <strong>monotonicity</strong>.</p>
+    <div class="analogy">a staircase that only goes up. For certain features, movement in one
+    direction can only ever help you, never hurt: more income ⇒ never worse; lower existing EMI
+    ⇒ never worse; higher CIBIL score ⇒ never worse; longer job tenure ⇒ never worse. The
+    model is constrained during training so this is guaranteed, not hoped for.</div>
+    <p>Monotonicity turns appeals into <em>provable</em> statements. The Phase-1 rule (called
+    the <strong>witness rule</strong>): the artifact carries a <em>witness</em> — a nearby input
+    point whose outcome was verified at decision time, for example
+    “<code>income ₹55,000, EMI ₹17,000, CIBIL 710 → approved</code>.” When Meera appeals with
+    ₹60,000 income, ₹16,000 EMI, CIBIL 726 — better or equal on <em>every</em> monotone feature
+    — the engine can conclude <strong>approved</strong> with certainty. If a worse applicant was
+    approved, a better one must be. No model needed; it's a two-line proof.</p>
+    <p>The engine follows three steps, in order:</p>
+    <ol>
+      <li><strong>Region test.</strong> Does the appeal touch only monotone features? If it
+      touches anything else (say, a feature with no one-way guarantee) → <strong>escalate to a
+      human</strong>. The engine refuses to guess.</li>
+      <li><strong>Policy side.</strong> Hard rules like the FOIR cap are ordinary arithmetic —
+      recheck them exactly. Still violated → rejected, and that rejection is provably right.</li>
+      <li><strong>Model side.</strong> Apply the witness comparison (Phase-2 upgrades this —
+      next slides). If the maths pins the answer → issue it. If not →
+      <strong>escalate</strong>.</li>
+    </ol>
+    <p>This gives the system its defining property, <strong>soundness</strong>: <em>the engine
+    never automatically issues a wrong decision.</em> It is allowed to say “I don't know — human,
+    please” as often as it needs, but it is never allowed to lie. Proving this is the formal
+    (mathematical) contribution of the thesis.</p>
+    <div class="warn">soundness is a one-sided promise, and that's deliberate. A system that
+    auto-answered <em>everything</em> would sometimes be wrong — in banking, silently wrong
+    decisions about people are exactly the disease we're treating. “Often silent, never wrong”
+    beats “always talking, sometimes wrong.”</div>
+  </div>
+
+  <!-- 5 ▸ USER JOURNEY -->
+  <div class="slide">
+    <span class="chip">Slide 5 · The user journey</span>
+    <h2>Meera's journey, end to end</h2>
+    <ol class="journey">
+      <li><span class="dot">1</span><span class="t">Apply.</span> Meera submits income, EMIs, requested amount, consent to fetch her CIBIL score.<div class="meta">t = 0</div></li>
+      <li><span class="dot">2</span><span class="t">Decide + staple.</span> The AI decides; the assembler builds the artifact <em>atomically</em> with the decision — one cannot exist without the other — signs it, stores it, returns both.<div class="meta">measured extra cost: 79.795 ms at p95 — “p95” means 95 out of 100 requests are at least this fast; well under the 100 ms budget</div></li>
+      <li><span class="dot">3</span><span class="t">Read.</span> The app renders the artifact in plain language: the violated FOIR cap, the ₹2,500 counterfactual, the appeal options with response-time promises.<div class="meta">Meera now knows the reason, the path, and the referee — all three fixes from Slide 1</div></li>
+      <li><span class="dot">4</span><span class="t">Act.</span> Over two months, Meera closes her old loan partially: EMI drops ₹18,500 → ₹16,000. She collects the closure letter.<div class="meta">real life happens here — this step belongs to her</div></li>
+      <li><span class="dot">5</span><span class="t">Contest.</span> She submits the appeal: “existing_emi_monthly → 16,000” plus the letter, against decision <code>dec_8f3a9b2c4e</code>.<div class="meta">a structured claim against a signed promise — not a complaint into a void</div></li>
+      <li><span class="dot">6</span><span class="t">Re-decide — without the model.</span> The engine verifies the artifact's signature, runs the region test, redoes the FOIR arithmetic (0.50 ≤ 0.50 ✓), applies the monotone comparison → <strong>approved</strong>.<div class="meta">measured: 0.9513 ms at p95 — about ten thousand times faster than the 14-day status quo, and every step of it checkable</div></li>
+      <li><span class="dot">7</span><span class="t">Or: escalate with dignity.</span> Had the maths not pinned the answer, the case would go to a human reviewer <em>with the artifact attached and the SLA clock already running</em> — a scheduled review, not a black hole.<div class="meta">escalation is the honest exit, never a dead end</div></li>
+    </ol>
+    <p>One journey detail that's easy to miss: at step 6 the bank cannot quietly re-judge Meera
+    with a newer, stricter model — the artifact pinned <code>model_version</code> and
+    <code>policy_bundle_version</code> at decision time. The promise she appeals against is the
+    promise she was given.</p>
+  </div>
+
+  <!-- 6 ▸ PHASE 2: CERTIFICATES -->
+  <div class="slide">
+    <span class="chip">Slide 6 · Phase-2 upgrade</span>
+    <h2>The escalation problem, and score certificates</h2>
+    <p>Phase-1 worked — soundly — but it was <em>shy</em>. The witness rule only decides when the
+    appeal dominates a witness on every feature. In the evaluation, most contests didn't, so
+    most went to humans: the escalation rate was <strong>72.9%</strong>. Sound, but the humans
+    are still doing most of the work.</p>
+    <p>Phase-2's fix: pack the artifact with <strong>score certificates</strong> — several
+    points around the decision whose model scores were computed and <em>verified at generation
+    time</em>, then signed into the artifact.</p>
+    <div class="analogy">a surveyor's benchmarks. A land surveyor doesn't measure the height of
+    every point in a valley; they establish a few precisely-measured benchmark stones, and then
+    <em>bracket</em> any new point between stones above and below it. Certificates are benchmark
+    stones for the model's score. Monotonicity is what makes bracketing legal: if Meera's inputs
+    are at-least-as-good as certificate P (score 0.62) and at-most-as-good as certificate Q
+    (score 0.71), her score provably lies between 0.62 and 0.71 — <em>without running the
+    model</em>. If that whole range sits inside the “approve” band, the answer is approved,
+    with proof.</div>
+    <p>The result — same soundness guarantee, far fewer shrugs:</p>
+
+    <div class="chart">
+      <div class="chart-title">Contests escalated to a human reviewer</div>
+      <div class="chart-sub">Phase-1 witness rule vs Phase-2 certificate bounds — E4 evaluation, synthetic personal-loan data; auto-decisions wrong in either phase: 0</div>
+      <div class="crow"><span class="rlabel">Phase-1 · witness rule</span>
+        <div class="track"><div class="bar" style="width:72.9%" data-tip="72.9% of contests escalated"></div></div>
+        <span class="rvalue">72.9%</span></div>
+      <div class="crow"><span class="rlabel">Phase-2 · certificates</span>
+        <div class="track"><div class="bar" style="width:17.9%" data-tip="17.9% of contests escalated"></div></div>
+        <span class="rvalue">17.9%</span></div>
+    </div>
+    <div class="overflow">
+    <table>
+      <tr><th>Mode</th><th class="num">Escalated to human</th><th class="num">Unsound auto-decisions</th></tr>
+      <tr><td>Phase-1 witness rule</td><td class="num">72.9%</td><td class="num">0</td></tr>
+      <tr><td>Phase-2 score certificates</td><td class="num">17.9%</td><td class="num">0</td></tr>
+    </table>
+    </div>
+    <p>Read that second column twice — it's the whole point. The escalation rate fell by 55
+    percentage points <em>while the count of wrong automatic answers stayed exactly zero</em>.
+    The system didn't get braver by guessing more; it got braver by <em>knowing</em> more.</p>
+  </div>
+
+  <!-- 7 ▸ PHASE 2 EXTRAS -->
+  <div class="slide">
+    <span class="chip">Slide 7 · Phase-2, continued</span>
+    <h2>Four more upgrades, each with its own analogy</h2>
+    <h3>1 · The drift detector — why promises expire</h3>
+    <p><strong>Drift</strong> means the world moving out from under a model: the economy shifts,
+    the bank retrains, policy thresholds change. A counterfactual promised under the April model
+    might be false under the July model. Phase-2 adds a detector that watches for
+    policy-relevant drift and <em>closes the validity window</em> of affected artifacts — old
+    promises are voided and customers re-notified, rather than silently broken.</p>
+    <div class="analogy">a price-match coupon. A shop can promise “we'll match this price for
+    60 days” — but if the product is discontinued, honouring the coupon becomes meaningless, so
+    the coupon says what happens then. An artifact is a coupon on a <em>decision</em>; drift is
+    the discontinuation event; the detector is the clerk who stamps VOID and mails you a new
+    coupon instead of pretending.</div>
+    <h3>2 · Merkle selective disclosure — prove one page of a sealed notebook</h3>
+    <p>Some artifact fields are private. How do you show a regulator <em>one</em> field and
+    prove it belongs to the signed artifact — without revealing the rest? Phase-2 uses a
+    <strong>Merkle tree</strong>: every field is fingerprinted (hashed), fingerprints are
+    combined pairwise up to a single root fingerprint, and only the root is signed. Revealing
+    one field plus its short chain of neighbouring fingerprints proves it was inside — the other
+    fields stay sealed. (The full-strength version of this idea, zero-knowledge proofs, is
+    declared future work — the Merkle scheme is the honest stepping stone.)</p>
+    <h3>3 · Multi-agent flow trace — the relay-race baton</h3>
+    <p>Real bank decisions pass through several agents: data fetcher → policy engine → scorer →
+    assembler. Phase-2 records a <strong>per-agent provenance trace</strong> — each runner in
+    the relay signs the baton as it passes. When something goes wrong, you can see exactly which
+    leg of the race it happened on. This is what makes the framework fit the <em>agentic</em>
+    future from Slide 1 rather than just single-model banking.</p>
+    <h3>4 · A second use case — proving the machine is general</h3>
+    <p>Everything above could secretly be personal-loan-shaped. Phase-2 added a second product —
+    <strong>credit-card limit changes</strong> — driven by the same pipeline with only a new
+    <strong>manifest</strong> (a declarative recipe card: which inputs, which model, which policy
+    bundle, which counterfactual strategy). Same kitchen, new dish: evidence that the platform
+    abstraction is real, not a one-off.</p>
+  </div>
+
+  <!-- 8 ▸ RESULTS -->
+  <div class="slide">
+    <span class="chip">Slide 8 · The measured results</span>
+    <h2>What the experiments actually showed</h2>
+    <p>The evaluation ran named experiments (E1, E3, E4, E5 …) on a disclosed synthetic dataset —
+    generated data whose recipe is published, so anyone can regenerate it. Headline numbers:</p>
+    <div class="tiles">
+      <div class="tile"><div class="big">79.795 ms</div><div class="cap">extra time to build + sign the artifact (p95) — under the 100 ms budget</div></div>
+      <div class="tile"><div class="big">0.9513 ms</div><div class="cap">to answer an appeal, model-free (p95)</div></div>
+      <div class="tile"><div class="big">453 / 453</div><div class="cap">artifacts passing independent verification (E3)</div></div>
+      <div class="tile"><div class="big">361 / 361</div><div class="cap">regulation-mapping checks passed (E5) — every artifact field traced to RBI §6</div></div>
+      <div class="tile good"><div class="big">0</div><div class="cap">unsound auto-decisions, across every experiment in both phases</div></div>
+      <div class="tile"><div class="big">24</div><div class="cap">automated tests green in the Phase-2 codebase</div></div>
+    </div>
+    <p>The E4 experiment threw <strong>654 random contests</strong> at the Phase-1 engine:</p>
+    <div class="chart">
+      <div class="chart-title">E4 — what happened to 654 contests (Phase-1 witness mode)</div>
+      <div class="crow"><span class="rlabel">Auto-decided, correct</span>
+        <div class="track"><div class="bar" style="width:26.9%" data-tip="176 of 654 contests"></div></div>
+        <span class="rvalue">176</span></div>
+      <div class="crow"><span class="rlabel">Escalated to human</span>
+        <div class="track"><div class="bar" style="width:73.1%" data-tip="478 of 654 contests"></div></div>
+        <span class="rvalue">478</span></div>
+      <div class="crow"><span class="rlabel">Auto-decided, wrong</span>
+        <div class="track"><div class="bar zero" data-tip="0 of 654 contests"></div></div>
+        <span class="rvalue" style="color:var(--good); font-weight:700">0</span></div>
+    </div>
+    <p>Phase-2's certificates then cut that escalation bar from 72.9% to 17.9% (Slide 6) with
+    the “wrong” row still at zero. That pair — <em>escalation falls, unsoundness stays zero</em> —
+    is the thesis in two numbers.</p>
+    <div class="honesty">these are results <em>on synthetic data</em>, and every report says so.
+    Synthetic data is a disclosed method, not a hidden shortcut — but performance on it is never
+    presented as production performance. Testing on real public datasets is exactly what Part 2
+    is about.</div>
+  </div>
+
+  <!-- 9 ▸ ALTERNATIVES -->
+  <div class="slide">
+    <span class="chip">Slide 9 · Roads not taken</span>
+    <h2>Every alternative, and why it loses</h2>
+    <p>A design is only convincing if you can name what it beat. Score each approach against the
+    five properties Meera's story demands:</p>
+    <div class="overflow">
+    <table>
+      <tr>
+        <th>Approach</th>
+        <th>Fast answer?</th>
+        <th>Customer-checkable?</th>
+        <th>Survives model updates?</th>
+        <th>Binding on the bank?</th>
+        <th>Never auto-wrong?</th>
+      </tr>
+      <tr><td><strong>Human-only grievance</strong> (status quo)</td><td>✗ ~14 days</td><td>✗ opaque</td><td>—</td><td>△ eventually</td><td>△ humans err too</td></tr>
+      <tr><td><strong>Re-run the model</strong> on appeal</td><td>✓ seconds</td><td>✗ black box</td><td>✗ judged by a different judge</td><td>✗ an opinion, not a promise</td><td>✗ no guarantee</td></tr>
+      <tr><td><strong>Explanation reports</strong> (SHAP values / reason codes)</td><td>✓ instant</td><td>△ readable, not verifiable</td><td>✗ describe the old model only</td><td>✗ explanations promise nothing</td><td>— (they don't decide)</td></tr>
+      <tr><td><strong>Post-hoc counterfactual tools</strong> (e.g. DiCE)</td><td>✓ fast</td><td>△ plausible, unsigned</td><td>✗ can silently go stale under drift</td><td>✗ unsigned suggestion</td><td>✗ no soundness claim</td></tr>
+      <tr><td><strong>RegContest artifact</strong></td><td>✓ ~1 ms</td><td>✓ signed + self-contained</td><td>✓ versions pinned; drift voids loudly</td><td>✓ a signed promise with SLA</td><td>✓ proven; measured 0</td></tr>
+    </table>
+    </div>
+    <p>Notes for fairness — these alternatives aren't strawmen:</p>
+    <ul>
+      <li><strong>SHAP / reason codes</strong> are genuinely useful explanation tools (and US
+      lenders do send reason codes). But an explanation of a decision is not a <em>procedure for
+      overturning</em> one — you can't submit evidence “against” a SHAP chart.</li>
+      <li><strong>DiCE-style counterfactuals</strong> inspired the artifact's counterfactual
+      field. The difference is contractual: RegContest's counterfactuals are signed, carry
+      expiry dates, and the engine is <em>obligated</em> to honour them or escalate. (Part 2
+      measures exactly how often unsigned counterfactuals go stale — the number is not small.)</li>
+      <li><strong>Humans</strong> aren't removed — they're <em>reserved</em> for the cases that
+      truly need judgment, delivered with the artifact and a running SLA clock.</li>
+    </ul>
+  </div>
+
+  <!-- 10 ▸ SCOPE -->
+  <div class="slide">
+    <span class="chip">Slide 10 · Honest scoping</span>
+    <h2>The vertical slice — and what was deliberately left out</h2>
+    <div class="analogy">proving a new pizza recipe. You don't need to bake 100 pizzas; you need
+    <em>one full slice</em> — base, sauce, cheese, toppings, crust — cooked all the way through.
+    A <strong>vertical slice</strong> in software is the same: one use case built end-to-end
+    through every layer (API → decision → artifact → signature → re-decision → verification),
+    rather than every feature built halfway.</div>
+    <p>The M.Tech scope was one slice (personal loans, end-to-end, measured) plus the
+    second-manifest proof of generality. The reports list, openly, what the slice does
+    <em>not</em> include — and each omission has a stated stand-in:</p>
+    <div class="overflow">
+    <table>
+      <tr><th>Left out</th><th>Stand-in used</th><th>Why that's acceptable for a thesis</th></tr>
+      <tr><td>Zero-knowledge proofs</td><td>Merkle selective disclosure</td><td>Same job (prove without revealing), simpler machinery; ZKP named as future work</td></tr>
+      <tr><td>Production policy engine (OPA/Rego)</td><td>Inlined declarative policy bundles</td><td>Identical semantics at slice scale</td></tr>
+      <tr><td>Real database / WORM store</td><td>In-memory store</td><td>Storage is not the research question</td></tr>
+      <tr><td>Real bank integration</td><td>—</td><td>Requires a partner bank; honestly listed as pending</td></tr>
+      <tr><td>E7 human user study</td><td>Protocol written &amp; pre-registered</td><td>Needs real participants and ethics clearance — <strong>never claimed as done</strong></td></tr>
+      <tr><td>30-min load test</td><td>—</td><td>Pending; no throughput claims are made anywhere</td></tr>
+    </table>
+    </div>
+    <p>There's also a regulatory anchor holding the whole thing to the ground: <strong>RBI's
+    Digital Lending Guidelines, Section 6</strong>, which require lenders to operate grievance
+    redressal. Experiment E5 checks that every artifact field maps to its clause — 361/361. The
+    law says banks <em>should</em> handle complaints; the artifact makes a bank able to
+    <em>prove</em> it does.</p>
+    <div class="honesty">the project keeps a claims-status file that tracks every public claim
+    back to evidence. Targets are never written as results. “Pending” items above appear in the
+    submitted reports with exactly that label. This discipline becomes the star of a dramatic
+    story in Part 2.</div>
+  </div>
+
+  <!-- 11 ▸ RECAP -->
+  <div class="slide">
+    <span class="chip">Slide 11 · Recap</span>
+    <h2>Part 1 in ten lines</h2>
+    <ol>
+      <li>AI decides about people in seconds; people push back in weeks. That asymmetry is the enemy.</li>
+      <li>Fix it <em>by construction</em>: every decision ships with a signed, self-contained, machine-verifiable artifact.</li>
+      <li>The artifact = reasons (bound clauses) + paths (minimal counterfactuals) + referee plan (appeal path with SLAs) + full working (derivation tree).</li>
+      <li>Appeals are settled against the artifact, <strong>never by re-running the model</strong> — the model may have changed, can't be checked, and made no promise.</li>
+      <li>Monotonicity (“some changes only help”) turns appeal outcomes into two-line proofs.</li>
+      <li><strong>Soundness</strong>: the engine never auto-issues a wrong answer; when unsure it escalates to a human. Often silent, never wrong.</li>
+      <li>Phase-1 proved the idea but escalated 72.9% of contests; Phase-2's score certificates (surveyor's benchmarks) cut that to 17.9% — still zero wrong.</li>
+      <li>Promises expire honestly: drift voids old artifacts loudly, never silently.</li>
+      <li>Measured: ~80 ms to staple an artifact, ~1 ms to settle an appeal, 0 unsound decisions anywhere — on disclosed synthetic data.</li>
+      <li>Scope was a vertical slice, with every omission named — and the not-done list stayed not-claimed.</li>
+    </ol>
+    <h3>Explain it to a friend (read these aloud)</h3>
+    <ul>
+      <li>“It's like every exam coming back fully marked and signed, with a note saying exactly which two extra steps would have passed you — and a re-evaluation desk that answers in a millisecond because it checks the marking, not the marker.”</li>
+      <li>“The system is allowed to say <em>I don't know</em>. It is never allowed to be wrong on autopilot. Everything else follows from that one rule.”</li>
+    </ul>
+  </div>
+
+  <!-- 12 ▸ QUIZ -->
+  <div class="slide">
+    <span class="chip">Slide 12 · Check yourself</span>
+    <h2>Quiz — answers hidden until you click</h2>
+    <details><summary>1 · Why doesn't the re-decision engine just re-run the AI model with Meera's new numbers?</summary>
+      <p>Four reasons: the model may have been retrained (different judge), a re-run can't be verified by outsiders, agentic systems may have no single model to re-run, and a fresh prediction is an opinion while the artifact is a signed promise. Appeals are settled against the promise.</p></details>
+    <details><summary>2 · What does “sound” mean here, and what is the price paid for it?</summary>
+      <p>Sound = the engine never automatically issues a wrong decision. The price is escalation: when the maths can't pin the answer, the case goes to a human. Phase-1 paid a high price (72.9% escalated); Phase-2 reduced the price to 17.9% without giving up the guarantee.</p></details>
+    <details><summary>3 · Meera earns ₹60,000, has ₹18,500 in EMIs, and requests a ₹14,000-EMI loan. FOIR cap is 0.50. Do the maths — approve or reject?</summary>
+      <p>(18,500 + 14,000) ÷ 60,000 = 0.54 &gt; 0.50 → the hard FOIR clause is violated → reject. And the smallest fix on that feature: existing EMI down to ₹16,000 gives exactly 0.50 → approve. That fix is precisely the artifact's minimal counterfactual.</p></details>
+    <details><summary>4 · What can only monotone features give us that arbitrary features can't?</summary>
+      <p>A direction of certainty: if changing a feature in one direction can only help, then any applicant who is better-or-equal everywhere than an approved witness must also be approved — a proof, not a prediction. Features without that one-way property can't support such reasoning, so appeals touching them are escalated.</p></details>
+    <details><summary>5 · What is a score certificate, and which everyday professional inspired the analogy?</summary>
+      <p>A point near the decision whose model score was computed, verified, and signed into the artifact at generation time. Like a land surveyor's benchmark stones: new points are bracketed between certified points above and below, so their score is pinned without re-measurement (i.e., without calling the model).</p></details>
+    <details><summary>6 · Why must artifact promises expire (temporal_validity, drift detector)?</summary>
+      <p>Because the world drifts: models get retrained, policies change, the economy moves. A counterfactual true under April's model may be false under July's. Expiry plus a drift detector converts “silently broken promise” into “loudly voided coupon plus re-notification” — the honest failure mode.</p></details>
+    <details><summary>7 · The Phase-2 result is “72.9% → 17.9% at zero unsound.” Why is the second half of that sentence the important half?</summary>
+      <p>Cutting escalation is easy if you're willing to guess — any system can auto-answer more by being wrong sometimes. The claim only means something because the wrong-answer count stayed exactly zero: the system decided more because it provably knew more, not because it gambled more.</p></details>
+    <details><summary>8 · Name two things the project did NOT do — and how you know.</summary>
+      <p>The E7 human user study (protocol written and pre-registered, never run) and the 30-minute load test (pending). You know because the reports themselves say so — the honesty guardrail requires pending items to be labeled pending, and no report claims them.</p></details>
+  </div>
+
+  <!-- 13 ▸ GLOSSARY -->
+  <div class="slide">
+    <span class="chip">Slide 13 · Glossary</span>
+    <h2>Words worth keeping</h2>
+    <div class="overflow">
+    <table>
+      <tr><th>Term</th><th>Meaning</th></tr>
+      <tr><td>EMI</td><td>Equated Monthly Instalment — the fixed amount you repay on a loan each month.</td></tr>
+      <tr><td>CIBIL score</td><td>India's consumer credit score (300–900); summarizes repayment reliability.</td></tr>
+      <tr><td>FOIR</td><td>Fixed Obligations to Income Ratio — the fraction of monthly income already committed to repayments. The slice's hard cap: 0.50.</td></tr>
+      <tr><td>Contestability artifact</td><td>The signed, self-contained, machine-verifiable file stapled to every decision.</td></tr>
+      <tr><td>Counterfactual</td><td>A what-if: the smallest input change that would have flipped the outcome.</td></tr>
+      <tr><td>Monotone feature</td><td>A feature where movement in one direction can only help (income ↑, EMI ↓, CIBIL ↑, tenure ↑).</td></tr>
+      <tr><td>Witness</td><td>A verified nearby point stored in the artifact; dominating an approved witness proves approval.</td></tr>
+      <tr><td>Score certificate</td><td>Phase-2's benchmark stone: a point whose model score was verified and signed at generation time, used to bracket new points.</td></tr>
+      <tr><td>Soundness</td><td>The guarantee that no automatic decision is ever wrong; uncertainty escalates to humans.</td></tr>
+      <tr><td>Escalation</td><td>Routing a contest to a human reviewer, with the artifact attached and an SLA running.</td></tr>
+      <tr><td>Drift</td><td>The world changing under a model (retraining, policy shifts). Voids artifact promises loudly via the detector.</td></tr>
+      <tr><td>Merkle tree</td><td>A fingerprint-of-fingerprints structure that lets you prove one field belongs to a signed whole without revealing the rest.</td></tr>
+      <tr><td>Manifest</td><td>The recipe card defining a use case: inputs, model binding, policy bundle, counterfactual strategy.</td></tr>
+      <tr><td>p95</td><td>The 95th percentile of a timing measurement: 95% of requests are at least this fast.</td></tr>
+      <tr><td>SLA</td><td>Service-Level Agreement — a promised response time.</td></tr>
+      <tr><td>Vertical slice</td><td>One use case built end-to-end through every layer, instead of every feature built halfway.</td></tr>
+      <tr><td>RBI DL §6</td><td>Reserve Bank of India Digital Lending Guidelines, Section 6 — the grievance-redressal requirement the artifact maps to, field by field (E5: 361/361).</td></tr>
+    </table>
+    </div>
+  </div>
+
+  <div class="navrow">
+    <a href="index.html">← Start here</a>
+    <a href="ieee.html">Part 2 — Prove it: the IEEE research track →</a>
+  </div>
+
+  <p class="footer">Numbers on this page trace to the Phase-1/Phase-2 reports and evaluation
+  runs recorded in this repository (E3 453/453 · E4 654 contests: 176 auto / 478 escalated / 0
+  unsound · E5 361/361 · overhead 79.795 ms p95 · re-decision 0.9513 ms p95 · escalation
+  72.9% → 17.9% at 0 unsound). Synthetic data, disclosed methodology.</p>
+
+</main>
+</body>
+</html>

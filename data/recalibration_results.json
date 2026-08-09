@@ -1,0 +1,39 @@
+{
+  "real_n": 4269,
+  "calibration": "CIBIL~N(mu,sigma); income,EMI~logNormal(mu,sigma) fit to real",
+  "features": [
+    {
+      "feature": "cibil_score",
+      "scale": "linear",
+      "real_mean": 599.9,
+      "real_std": 172.4,
+      "js_before": 0.3476,
+      "js_after": 0.0286,
+      "grade_before": "poor",
+      "grade_after": "excellent",
+      "ks_p_after": 1.2561765667088824e-07
+    },
+    {
+      "feature": "monthly_income",
+      "scale": "log",
+      "real_mean": 421593.7,
+      "real_std": 233875.9,
+      "js_before": 0.6217,
+      "js_after": 0.1108,
+      "grade_before": "poor",
+      "grade_after": "moderate",
+      "ks_p_after": 1.8205695180077727e-35
+    },
+    {
+      "feature": "requested_emi",
+      "scale": "log",
+      "real_mean": 275174.2,
+      "real_std": 243857.9,
+      "js_before": 0.7302,
+      "js_after": 0.0264,
+      "grade_before": "poor",
+      "grade_after": "excellent",
+      "ks_p_after": 5.686463284454283e-13
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "personal_loan": {
+    "n_applications": 5000,
+    "decision_distribution": {
+      "approved": 1645,
+      "rejected": 2760,
+      "manual_review": 108,
+      "refused": 487
+    },
+    "artifacts_emitted": 4513,
+    "regulation_mapping_fully_covered": 4513,
+    "coverage_pct": 100.0,
+    "overhead_p50_ms": 34.86,
+    "overhead_p95_ms": 92.31,
+    "witness_contests": 302,
+    "witness_agree_approved": 302,
+    "random_contests": 450,
+    "random_auto": 377,
+    "random_unsound": 0
+  },
+  "card_limit": {
+    "n_applications": 2000,
+    "decision_distribution": {
+      "approved": 818,
+      "rejected": 999,
+      "manual_review": 101,
+      "refused": 82
+    },
+    "artifacts_emitted": 1918,
+    "regulation_mapping_fully_covered": 1918,
+    "coverage_pct": 100.0,
+    "overhead_p50_ms": 1.14,
+    "overhead_p95_ms": 2.38,
+    "witness_contests": 291,
+    "witness_agree_approved": 291,
+    "random_contests": 450,
+    "random_auto": 343,
+    "random_unsound": 0
+  },
+  "overdraft": {
+    "n_applications": 2000,
+    "decision_distribution": {
+      "approved": 804,
+      "rejected": 1028,
+      "manual_review": 79,
+      "refused": 89
+    },
+    "artifacts_emitted": 1911,
+    "regulation_mapping_fully_covered": 1911,
+    "coverage_pct": 100.0,
+    "overhead_p50_ms": 1.34,
+    "overhead_p95_ms": 2.5,
+    "witness_contests": 291,
+    "witness_agree_approved": 291,
+    "random_contests": 450,
+    "random_auto": 391,
+    "random_unsound": 0
+  }
+}

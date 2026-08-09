@@ -1,0 +1,367 @@
+% RegContest — IEEE-track paper v3 (IEEEtran, conference mode).
+%
+% !!! PRE-SUBMISSION BLOCKER — see ieee/SUBMISSION_CHECKLIST.md:
+% !!!  Second author set to "Pulkit Dwivedi" per author's instruction
+% !!!  (2026-07-29). The AFFILIATION ("Great Learning, Bengaluru") is still
+% !!!  externally unverified — no public record links this name to Great
+% !!!  Learning. Confirm spelling + affiliation + authorship consent with
+% !!!  the guide before submitting.
+% !!!  Author list decision: two authors only (GL programme mentors NOT
+% !!!  added) — author's instruction, 2026-07-29.
+%
+% Every number traces to committed runs:
+%   ieee/experiments/results.json      (10 seeds x 4 datasets, eval_ieee.py)
+%   ieee/experiments/multiproduct.json (3 products at portfolio scale)
+%   ieee/experiments/load_test.json    (single-host concurrency curve)
+%   ieee/experiments/heloc_drops.json  (dropped-population analysis)
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}
+\usepackage{amsmath,amssymb,amsthm}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+
+\graphicspath{{figures/}}
+
+\begin{document}
+
+\title{RegContest: Contestability-by-Construction for Regulated Banking AI\\
+{\large Leakage-Minimal Artifacts with Certified Box Bounds: Sound Model-Free Re-Decisioning on Four Credit Datasets}}
+
+\author{%
+\IEEEauthorblockN{Vijay Hegde}
+\IEEEauthorblockA{\textit{Dept.\ of Computer Science and Engineering}\\
+\textit{PES University --- M.Tech (Data Science), with Great Learning}\\
+Bengaluru, India\\
+vijayhegdebk@gmail.com}
+\and
+\IEEEauthorblockN{Pulkit Dwivedi}
+\IEEEauthorblockA{\textit{Project Guide}\\
+\textit{Great Learning}\\
+Bengaluru, India}
+}
+
+\maketitle
+
+\begin{abstract}
+Regulators grant a right to contest automated credit decisions; no published system enacts it at decision time without creating a disclosure problem. RegContest co-emits with every decision a signed artifact from which a runtime answers later contestations \emph{without re-invoking the model}, escalating whenever soundness cannot be proven. We contribute: (i) \emph{box certificates}---exact tree-ensemble bounds over feature boxes---which drop the monotonicity assumption and break the non-monotone coverage floor (mixed-feature escalation falls from 69--82\% to 13--28\% on real data); (ii) \emph{cutoff-free band artifacts} with equal decision power, a leakage lower bound, and a measured coverage--disclosure frontier; (iii) placement theory: submodular coverage with greedy $(1{-}1/e)$ optimality, an $O(1/k)$ escalation law, and a robust placement heuristic; (iv) statically \emph{proven} scorer monotonicity, with box soundness additionally \emph{machine-checked in Lean~4}. Across FICO HELOC, German Credit, Taiwan Default, and a disclosed synthetic condition (10 seeds, Holm-corrected paired tests, effect sizes $d{>}5$): \textbf{zero unsound decisions in 309{,}600 evaluations}; the artifact answers 74--93\% of realistic contestations instantly; DiCE baselines silently lose 39--45\% of their recourse to drift the artifact's guard provably blocks. Removing the decision-time bottleneck (batched, policy-screened witness search, emitting identical artifacts) cuts artifact overhead to 22\,ms p95 and raises 500-client throughput $1.6\times$.
+\end{abstract}
+
+\begin{IEEEkeywords}
+contestability, algorithmic recourse, model extraction, monotone models, abstract interpretation, regulated AI, credit decisioning, drift detection
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{A}{n} automated adverse credit decision is among the highest-stakes interactions a person has with an algorithmic system, yet the applicant rarely receives a precise, actionable, verifiable account of what would change the outcome. Regulators assert a right to contest---RBI Digital Lending Guidelines \S6 \cite{rbi2022}, EU AI Act Art.~86 \cite{euaiact2024}, the US FCRA/ECOA adverse-action regime \cite{fcra,cfpb2022}---but specify no decision-time mechanism. Two obstacles have kept such mechanisms out of production: soundness (answering a contestation without the model risks answering wrongly) and confidentiality (any artifact rich enough to answer is a potential model-extraction oracle \cite{tramer2016,milli2019,aivodji2020}). This paper resolves a large part of both.
+
+\textbf{Contributions.}
+\begin{enumerate}
+\item \textbf{Box certificates: sound re-decision without monotonicity (Sec.~\ref{sec:box}).} Prior constructions covered only monotone-directional features $F_\mu$, and on real credit data 50--70\% of mixed-feature contestations escalate structurally. We compute \emph{exact} per-tree score bounds over feature boxes (an abstract-interpretation/interval-bound-propagation argument specialised to tree ensembles, where it is exact per tree), ship the decisive boxes as signed certificates, and prove soundness (Thm.~\ref{thm:box}). Mixed-feature escalation falls from 69.2/75.3/82.3\% to 28.3/12.7/15.1\% on German/HELOC/Taiwan at zero unsound decisions (Fig.~\ref{fig:boxfloor}).
+\item \textbf{Leakage-minimal, cutoff-free artifacts (Sec.~\ref{sec:leakage}).} Certificates carry decision \emph{bands}, never raw scores, and the artifact no longer contains numeric cutoffs at all. We prove equal decision power (Prop.~\ref{prop:band}), that certificates leak no more than the answer channel (Thm.~\ref{thm:leak}), and a leakage \emph{lower bound}: any deterministic sound responder with the same coverage must disclose the same band map (Thm.~\ref{thm:lower}). The measured coverage--disclosure frontier (Fig.~\ref{fig:frontier}) makes the trade-off a design parameter.
+\item \textbf{Placement theory with a robust arm (Sec.~\ref{sec:placement}).} Conclusive coverage is monotone submodular, so greedy placement is $(1{-}1/e)$-optimal (Thm.~\ref{thm:submod}); escalation on rays obeys an $O(1/k)$ law (Thm.~\ref{thm:gap}). With an adequately sized placement sample, greedy dominates uniform lattices at every budget (Fig.~\ref{fig:knob}); a robust placement \emph{heuristic} maximising worst-case coverage over an ambiguity set \cite{krause2008}---no optimality claimed---trades mean escalation for worst-case insurance.
+\item \textbf{Proven monotonicity (Sec.~\ref{sec:formal}).} A static per-split analysis proves assumption A3 for every shipped ensemble (80 models: 40 XGBoost, 40 LightGBM), replacing grid checks; the verifier ships with positive and negative controls.
+\item \textbf{Evidence (Sec.~\ref{sec:eval}).} Four datasets (three real; AUCs 0.736--0.797), 10 seeds, 95\% CIs, Holm-corrected paired tests with effect sizes; four contestation distributions including a binary-search adversary; component ablations that break named guarantees; DiCE baselines; a measured extraction attack (global and local); three banking products through one pipeline at portfolio scale; a single-host load curve; \textbf{309{,}600 evaluations with zero unsound automatic decisions}; and a Docker + one-command reproduction artifact.
+\end{enumerate}
+
+\section{Related Work}
+\label{sec:related}
+\textbf{Runtime governance} \cite{sudjianto2026,wang2025mi9,gaurav2025gaas,mavracic2025policy,sr117} is institution-facing and emits no customer artifact. \textbf{Contestability theory} \cite{cas2025,leofante2024,schmude2025} scores or argues for contestability but does not enact it at decision time. \textbf{Recourse} \cite{wachter2017,ustun2019,mothilal2020dice,karimi2022survey} supplies counterfactuals whose fragility under model change is well documented \cite{upadhyay2021,rawal2020,detoni2024}; our drift guard operationalises exactly that failure mode and our DiCE experiment reproduces it. \textbf{Extraction via explanations} \cite{tramer2016,milli2019,aivodji2020} motivates the leakage treatment; no prior contestability proposal engages it. \textbf{Monotone and verified models} \cite{daniels2010,sivaraman2020,chen2016xgboost} supply the dominance machinery; our box bounds remove the monotonicity requirement using interval propagation that is exact for axis-aligned trees. \textbf{Legal scholarship} \cite{wachter2017gdpr,selbst2017,kaminski2019,cfpb2022} debates what disclosure is owed; a signed artifact with oracle-verified recourse makes ``specific and accurate'' mechanical. RegContest remains, to our knowledge, the only system delivering customer-side, regulation-bound, runtime-enforced, provably sound re-decision --- now with the leakage surface analysed and the monotone restriction removed.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{architecture.pdf}
+\caption{RegContest pipeline. At decision time---the only time the model may be called---the assembler builds the derivation tree, counterfactual witnesses, band certificates, box certificates and the regulation mapping, and refuses to emit unless every gate passes; the artifact is Ed25519-signed with a Merkle root over all fields. At contest time a structurally model-free runtime answers from the artifact alone or escalates.}
+\label{fig:arch}
+\end{figure*}
+
+\section{Framework}
+\label{sec:framework}
+Fig.~\ref{fig:arch} shows the pipeline. Hard policy clauses (monotone threshold predicates such as an FOIR cap) and a constrained scorer produce the decision; the assembler then builds a typed derivation tree, counterfactual witnesses with an evidence-mapped appeal path and SLAs, band and box certificates, and a clause-by-clause regulation mapping, \emph{refusing to emit} on any gap; the artifact is signed (Ed25519, Merkle root for selective disclosure) and persisted append-only. All product specifics live in a declarative manifest: the identical pipeline runs a personal loan, a card-limit change, and an overdraft facility (Sec.~\ref{sec:eval-multi}), and carries the four evaluation datasets with per-dataset monotone subsets. At contest time a separate runtime---which imports no model, a structural, testable property---answers from the artifact or escalates; a graded drift detector refuses to replay stale promises \cite{detoni2024}.
+
+\section{Formal Guarantees}
+\label{sec:formal}
+Let $F_\mu$ be the features with monotone approval directions $\mu(f)\in\{\pm1\}$ and $\succeq_\mu$ the induced dominance order; $\tau_r<\tau_a$ are the review/approve cutoffs; $b(\cdot)$ maps a score to its band in $\{\textsc{rej},\textsc{rev},\textsc{app}\}$. Assumptions: \textbf{A1} derivation completeness; \textbf{A2} hard clauses are monotone threshold predicates; \textbf{A3} the scorer is monotone on $F_\mu$; \textbf{A4} the decision rule is monotone in the score. $F_\mu$ is a \emph{measured} coverage parameter (30--100\% of model features across our datasets), and Sec.~\ref{sec:box} removes the dependence on it.
+
+\begin{lemma}[Split-local verification]
+\label{lem:verify}
+If at every split on $f$ with $\mu(f)=+1$ the maximum leaf reachable in the low branch is at most the minimum reachable in the high branch (reversed for $-1$), the tree is monotone in $f$; sums of monotone trees are monotone.
+\end{lemma}
+\begin{proof}
+For $x\preceq x'$ differing only in $f$, the root-to-leaf paths first diverge at a split on $f$, whence $T(x)\le\max(\text{low})\le\min(\text{high})\le T(x')$.
+\end{proof}
+The verifier applies Lemma~\ref{lem:verify} to the dumped ensemble; a pass is a proof about the shipped model (sufficient, not necessary; failures are reported as ``not proven''). It passed for all 80 constrained models in our runs and rejects unconstrained controls.
+
+The base guarantees are dominance corollaries, stated as such:
+\begin{proposition}[Soundness]
+\label{prop:sound}
+Under A1--A4, every auto-decision on a contestation whose score interval (from comparable certificates) pins one band equals the full pipeline's decision, without invoking the model.
+\end{proposition}
+\begin{proposition}[Escalation completeness]
+\label{prop:esc}
+Whenever no certificate pins the band, the runtime escalates; no unsupported automatic decision is ever emitted.
+\end{proposition}
+
+\section{Box Certificates: Beyond Monotonicity}
+\label{sec:box}
+For an axis-aligned tree $T$ and box $B=\prod_f[l_f,h_f]$, pruning branches unreachable from $B$ yields the exact $\min/\max$ of $T$ over $B$; summing per-tree extrema (plus the base margin) and applying the monotone link gives interval bounds on the predicted score.
+
+\begin{theorem}[Box soundness]
+\label{thm:box}
+For every tree ensemble $s$ and box $B$, the computed interval $[\underline{p},\overline{p}]$ satisfies $s(x)\in[\underline{p},\overline{p}]$ for all $x\in B$; per tree the bounds are exact, and for a degenerate box they equal $s(x)$.
+\end{theorem}
+\begin{proof}
+Per tree, the reachable-leaf set of $B$ is computed exactly by the pruning recursion; the ensemble sum of per-tree minima (maxima) lower- (upper-) bounds the sum over any $x\in B$; the sigmoid link is monotone. A point box reaches exactly one leaf per tree.
+\end{proof}
+
+At generation time the assembler evaluates per-feature \emph{slabs} (the decision point with one dimension widened---matching single-feature contestations, including non-monotone features) and small all-dimension cubes, shipping each box whose interval lies inside one band as a signed \emph{(box, band)} certificate: 5.5--23.0 per artifact in our runs. At contest time, membership testing alone decides---no monotonicity, no dominance, no model. This is the mechanism that turns the measured coverage limit of the monotone region (49.6--69.8\% of mixed contestations touch non-$F_\mu$ features) into Fig.~\ref{fig:boxfloor}'s result. Implementation-wise this is interval bound propagation \cite{daniels2010,sivaraman2020}; the observation that it is \emph{exact} per tree---hence usefully tight at certificate scale---is what makes it deployable here.
+
+\textbf{Mechanized proof.} Thm.~\ref{thm:box} is machine-checked in Lean~4 (v4.32, core only---no Mathlib---so it compiles with a stock toolchain; \texttt{theory/BoxSoundness.lean} in the artifact). The development formalises the recursive pruning bound (\texttt{tree\_bounds\_sound}), its ensemble form obtained by summing per-tree bounds (\texttt{forest\_bounds\_sound}), and the band-soundness corollary the runtime actually invokes (\texttt{forest\_band\_sound}). Two scope statements, since both matter: the mechanisation is over $\mathbb{Z}$ rather than $\mathbb{R}$---the argument is purely order-theoretic and transfers verbatim to any linearly ordered additive group, but we prove the integer instance---and only Thm.~\ref{thm:box} is mechanised. Thms.~\ref{thm:leak}--\ref{thm:gap} remain paper proofs.
+
+\textbf{A global box mesh does not work, and the reason is instructive.} It is natural to ask why certificates are anchored near $x^*$ rather than tiling the whole domain. We implemented the global alternative---adaptive KD bisection of $\mathcal{X}$, splitting the widest dimension, emitting a certificate whenever a cell's interval pins a band---and measured it. On the 5-feature synthetic condition, depth 10 decides $27.1\%$ of domain volume (63 boxes, merged to 30) and depth 14 reaches only $31.8\%$ (356 boxes) for $14\times$ the build cost. On 10-feature German Credit, depth 8 yields \emph{zero} decisive cells: with $d$ features, depth $\delta$ splits each dimension only $\delta/d$ times on average, so cells stay wide, bounds stay loose, and nothing is decisive. Useful resolution needs depth $\Theta(d\log(1/\epsilon))$, i.e.\ exponentially many cells. Local slabs and cubes are not a shortcut we took; they are what makes exact box bounds affordable at artifact scale.
+
+\textbf{Which results depend on trees.} Only Thm.~\ref{thm:box} is model-specific: it exploits axis-aligned splits to compute per-tree extrema exactly. Everything else is model-agnostic. Prop.~\ref{prop:band} and Thms.~\ref{thm:leak}--\ref{thm:lower} (equal power, leakage upper and lower bounds) depend only on the band alphabet and the artifact-only responder model; Thms.~\ref{thm:submod}--\ref{thm:gap} (placement) depend only on the dominance order. The architecture therefore ports by substituting the bounder: interval bound propagation over ReLU networks gives sound but looser boxes---fewer decisive certificates and higher escalation, with the zero-unsound guarantee \emph{unchanged}, since looseness costs coverage and never soundness---while conformal prediction gives high-probability boxes, a strictly weaker guarantee class we would label as such rather than blend with the deterministic results. Quantifying that trade-off for neural scorers is future work; we claim it for trees only.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{boxfloor.pdf}
+\caption{Box certificates break the non-monotone coverage floor: escalation on mixed-feature contestations (any model feature), dominance certificates alone vs.\ the band+box artifact (10 seeds, 95\% CIs; unsound $=0$ everywhere).}
+\label{fig:boxfloor}
+\end{figure}
+
+\section{Leakage-Minimal, Cutoff-Free Artifacts}
+\label{sec:leakage}
+A \emph{band certificate} stores $b(s(c))$, never $s(c)$; box certificates store only their band; and the artifact carries no numeric cutoffs---band comparisons and box membership suffice to re-decide, so the raw-score/cutoff channel of earlier designs \cite{tramer2016,milli2019,aivodji2020} is gone entirely.
+
+\begin{proposition}[Equal decision power]
+\label{prop:band}
+For every artifact and contestation over $F_\mu$, the auto-decision from band certificates equals that from raw-score certificates.
+\end{proposition}
+\begin{proof}
+Decisions use scores only via $\max_j s_j\ge\tau$ and $\min_j s_j<\tau$ predicates at $\tau\in\{\tau_r,\tau_a\}$, each determined by band labels alone.
+\end{proof}
+Empirically: band and raw decisions agreed on all 14{,}400 dominance-mode contestations across four datasets.
+
+\begin{theorem}[Certificates leak no more than answers]
+\label{thm:leak}
+The band-certificate set is a deterministic function of the contestation API's answers on the lattice points (contesting to $c$ returns $b(s(c))$), and each box certificate's band is the API's answer at any point of the box. Any adversary holding the artifact's certificates is simulated by one holding equally many contestation answers.
+\end{theorem}
+
+\begin{theorem}[Leakage lower bound]
+\label{thm:lower}
+Let $R$ be any deterministic, sound, artifact-only responder whose auto-coverage includes query set $Q$. Then the artifact it reads functionally determines the band map $q\mapsto b(s(q))$ on $Q$, hence contains at least $H(b\!\restriction_Q)$ bits about the model. The band+box artifact meets this bound up to its geometry metadata: it stores exactly one band per certificate.
+\end{theorem}
+\begin{proof}
+Soundness forces $R(A,q)=b(s(q))$ for $q\in Q$; determinism makes $A\mapsto(R(A,q))_{q\in Q}$ a function, so $A$ encodes $b\!\restriction_Q$; Shannon's bound gives the entropy floor.
+\end{proof}
+
+\begin{remark}[Geometry side channel]
+\label{rem:geom}
+Certificate \emph{content} is one band each, but certificate \emph{geometry} can leak too. Uniform-lattice positions are a deterministic public function of $x^*$ and the feature ranges, so they leak nothing extra. Box certificates do: shipping only the decisive ones reveals which candidate box was decisive, at most $|F|\log_2(\rho{+}1)+\gamma$ bits for $\rho$ slab radii and $\gamma$ cubes ($\rho{=}4$, $\gamma{=}3$ here). Greedy and robust placements likewise leak through their chosen positions. We price this channel into the frontier rather than setting it aside.
+\end{remark}
+
+\textbf{The coverage--disclosure frontier.} Worst-case disclosure is $\log_2 3$ bits per shipped certificate plus the Remark~\ref{rem:geom} geometry term; Fig.~\ref{fig:frontier} plots measured auto-decided coverage against that total. Two readings matter. First, contestability and confidentiality form a curve an institution picks a point on, not a dilemma. Second---and this is the operationally useful result---the band+box artifact sits \emph{above} the dominance-only curve on every dataset even after paying its geometry cost. On synthetic it reaches 83.2\% coverage at 42 bits, where the uniform lattice buys 51.0\% at 63 bits and only 59.0\% at 127; on HELOC, 91.2\% at 112 bits against 66.8\% at 127. Box certificates do not merely move along the frontier; they move it.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{frontier.pdf}
+\caption{The measured contestability--confidentiality frontier: auto-decided coverage vs.\ worst-case disclosure with the geometry channel (Remark~\ref{rem:geom}) included. Curves: uniform dominance lattices at $k\in\{5,\dots,80\}$. Stars: the band+box artifact, which lies above the curve on every dataset.}
+\label{fig:frontier}
+\end{figure}
+
+\section{Certificate Placement}
+\label{sec:placement}
+\begin{lemma}[Free anchor]
+\label{lem:anchor}
+Every artifact carries the decision point $x^*$ with known band at zero extra model calls.
+\end{lemma}
+\begin{theorem}[Submodular coverage; greedy $(1-1/e)$]
+\label{thm:submod}
+For contestation distribution $D$, the conclusively-approved-or-rejected mass $\mathrm{Cov}(S)=\Pr_{x'\sim D}[\exists c\in S\cup\{x^*\}:(x'\succeq_\mu c\wedge b(c){=}\textsc{app})\vee(x'\preceq_\mu c\wedge b(c){=}\textsc{rej})]$ is monotone submodular; greedy $k$-selection achieves $(1-1/e)\,\mathrm{OPT}_k$ \cite{nemhauser1978}. (Review-band pins need certificate pairs and are excluded from the guarantee.)
+\end{theorem}
+\begin{theorem}[Gap bound]
+\label{thm:gap}
+Along a favourable ray with certificates at $0{=}t_0{<}\dots{<}t_k{=}1$, escalation is confined to the $\le2$ gaps containing a cutoff crossing of the (monotone) score; with even spacing and ray density $\le\rho$, the escalation rate is $\le 2\rho/k$.
+\end{theorem}
+Fig.~\ref{fig:knob}: with a placement sample of 60 contests per artifact, greedy dominates uniform at \emph{every} budget (at $k{=}5$: $-21.7$ points on synthetic, $-28.2$ on German, $-29.6$ on HELOC, $-15.4$ on Taiwan) and saturates near its optimum by $k{\approx}10$; uniform decays as Thm.~\ref{thm:gap} predicts.
+
+\textbf{Robust placement, and what can honestly be guaranteed.} We also report a robust placement heuristic: greedy maximisation of worst-case coverage over a finite ambiguity set $\mathcal{P}=\{D_1,\dots,D_m\}$ built by splitting the placement sample by contest type and perturbation magnitude \cite{krause2008}. The max--min objective is \emph{not} submodular, and no constant-factor guarantee is available for it. It is tempting to recover one by greedily optimising the uniform mixture $\bar D=\frac1m\sum_j D_j$ and claiming a $\frac1m(1-\frac1e)$ floor on the robust value; that claim is \emph{false}. Take $m{=}2$, a budget $k{=}1$, and two candidates $a,c$ with $\mathrm{Cov}_{D_1}(a){=}1.00$, $\mathrm{Cov}_{D_2}(a){=}0.02$ and $\mathrm{Cov}_{D_j}(c){=}0.5$: mixture-greedy selects $a$ (0.51 vs.\ 0.50), whose robust value is $0.02$, while $\mathrm{OPT}_{\mathrm{robust}}{=}0.5$---below any positive multiple of the optimum. What \emph{is} provable is an average-case guarantee:
+
+\begin{proposition}[Mixture guarantee]
+\label{prop:mix}
+Let $S_g$ be the greedy solution for the mixture objective $\mathrm{Cov}_{\bar D}$. Then $\mathrm{Cov}_{\bar D}(S_g)\ge(1-1/e)\,\mathrm{OPT}_{\mathrm{robust}}$, where $\mathrm{OPT}_{\mathrm{robust}}=\max_{|S|=k}\min_j \mathrm{Cov}_{D_j}(S)$.
+\end{proposition}
+\begin{proof}
+$\mathrm{Cov}_{\bar D}$ is a nonnegative weighted sum of the monotone submodular $\mathrm{Cov}_{D_j}$, hence monotone submodular, so greedy gives $\mathrm{Cov}_{\bar D}(S_g)\ge(1-1/e)\max_{|S|=k}\mathrm{Cov}_{\bar D}(S)$. For any $S$, $\mathrm{Cov}_{\bar D}(S)\ge\min_j\mathrm{Cov}_{D_j}(S)$; applying this at the robust optimiser gives the claim.
+\end{proof}
+
+\noindent The guarantee is on the average, not the worst case---which is exactly why we report the robust arm as a heuristic and publish its measured worst-case behaviour rather than a bound it does not satisfy. Empirically it lands between uniform and greedy on \emph{mean} escalation, the expected price of insuring a worst case. A principled distributionally robust formulation (e.g.\ over a Wasserstein ball, with the bicriteria relaxation of \cite{krause2008}) is future work. Zero unsound at every $k$, every placement, every dataset.
+
+\textbf{Reading Fig.~\ref{fig:knob} against Thm.~\ref{thm:submod}.} The theorem bounds conclusive approve/reject coverage $\mathrm{Cov}$; the figure plots \emph{total} escalation, whose complement also includes review-band pins (which need certificate pairs and sit outside the guarantee). The plotted quantity is therefore an upper bound on what the theorem governs---curves and bound agree in shape, but the figure is not a literal instantiation of the theorem, and we do not present it as one.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{knob.pdf}
+\caption{Total escalation vs.\ certificate budget $k$: uniform lattice, greedy (Thm.~\ref{thm:submod}), and the robust placement heuristic (10-seed means). Total escalation upper-bounds the quantity Thm.~\ref{thm:submod} governs; see text.}
+\label{fig:knob}
+\end{figure}
+
+\section{Threat Model}
+\label{sec:threat}
+\textbf{Actors:} self-interested customer, colluding customer pool, external tamperer, insider without keys, regulator-as-adversarial-verifier (welcome by design: every claim is signed and replayable).
+
+\textbf{Extraction (measured, Sec.~\ref{sec:eval-extract}).} Globally, pooled certificates train surrogates far below equal-budget oracle queries on real data (42--53\% vs.\ 75--84\% decision fidelity); locally (perturbation neighbourhoods of the leaked artifacts) all channels converge, and certificates give the attacker nothing beyond the answer transcript---the empirical face of Thms.~\ref{thm:leak}--\ref{thm:lower}.
+
+\textbf{Region gaming.} A binary-searching customer localises the boundary along their ray at $\le1$ bit/query ($\approx$10 bits over 10 queries measured; escalation 67.7--89.8\%; zero unsound). The monotone boundary is what adverse-action law compels disclosing; defence is a contestation budget, not obscurity.
+
+\textbf{Replay and tamper.} Stale artifacts: the drift guard escalated $4{,}800/4{,}800$ stale replays; ablating it yields 55 unsound replays across datasets. Tampered certificates: $1{,}200/1{,}200$ escalate on signature failure; ablating verification yields 373 unsound decisions. Both mechanisms are load-bearing, with the broken property measured.
+
+\textbf{Drifted promises.} An artifact is a signed promise with a validity window bound to policy-bundle and model versions; drift closes the window (\emph{valid/degraded/stale}) rather than letting promises rot \cite{detoni2024}, exceeding current adverse-action practice \cite{cfpb2022}.
+
+\textbf{Out of scope:} denial of service, serving-stack side channels, training-data poisoning, key compromise.
+
+\section{Evaluation}
+\label{sec:eval}
+
+\subsection{Setup}
+\label{sec:eval-setup}
+Table~\ref{tab:datasets}: FICO HELOC \cite{fico2018} (10{,}459 rows; 3{,}372 dropped for special codes inside $F_\mu$---counted, and characterised below), UCI German Credit \cite{uci}, UCI Taiwan Default \cite{yeh2009} (30{,}000 rows; demographics are never monotone-directional by design), and the disclosed synthetic generator as controlled condition. Scorers: monotone-constrained XGBoost (150 trees, depth 4); LightGBM replicates below. Cutoffs: 55th/40th train-score percentiles (fixed rule), with a cutoff-regime ablation at 45/35 and 65/50. Ten seeds; 95\% $t$-CIs; paired witness-vs-certificate tests are Holm-corrected with Cohen's $d$; zero-numerator unsound rates carry Wilson 95\% upper bounds. Thirty rejected applications per seed receive full artifacts (witnesses, $k{=}12$ dominance certificates as band certificates, box certificates). Every number traces to \texttt{results.json} in the released artifact.
+
+\begin{table}[t]
+\caption{Datasets. AUC: mean [95\% CI] over 10 seeds; monotonicity of all 80 trained models proven by Lemma~\ref{lem:verify}.}
+\label{tab:datasets}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{@{}lrrrl@{}}
+\toprule
+Dataset & Rows & Feat. & $|F_\mu|$ & Test AUC \\
+\midrule
+Synthetic & 4{,}000 & 5 & 5 (100\%) & 0.988 [0.986, 0.990] \\
+German Credit & 1{,}000 & 10 & 5 (50\%) & 0.736 [0.721, 0.751] \\
+FICO HELOC & 7{,}087 & 23 & 10 (43\%) & 0.797 [0.790, 0.804] \\
+Taiwan Default & 30{,}000 & 23 & 7 (30\%) & 0.781 [0.778, 0.785] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Escalation and Soundness}
+\label{sec:eval-region}
+\textbf{Dominance certificates} (Fig.~\ref{fig:e4x}): under random $F_\mu$-contestations, escalation falls from 88.9/96.8/100/97.8\% (witness mode) to 34.5/39.3/43.4/40.6\% (synthetic/German/HELOC/Taiwan); under the self-interested distribution to 64.4/60.9/49.0/35.1\%. All reductions: Holm-adjusted $p<10^{-7}$, Cohen's $d$ 5.0--13.8. \textbf{The full band+box artifact} does far better: random-battery escalation 16.8/18.6/8.8/7.1\%, self-interested 50.3/47.9/26.1/24.9\%, and mixed-feature (any model feature) 17.7/28.3/12.7/15.1\% against a dominance-only floor of 36.2/69.2/75.3/82.3\% (Fig.~\ref{fig:boxfloor}). Across every battery, placement, regime, model family and dataset---\textbf{309{,}600 evaluations---unsound automatic decisions: 0} (per-battery Wilson 95\% upper bound 0.21\%). The cutoff-regime ablation leaves all conclusions intact (certificate escalation 33.7--43.4\% across 45/35, 55/40, 65/50; zero unsound).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{e4_cross.pdf}
+\caption{Dominance-certificate escalation, witness vs.\ certificate mode, random and self-interested batteries (10 seeds, 95\% CIs). The band+box artifact (text) is lower still.}
+\label{fig:e4x}
+\end{figure}
+
+\subsection{Extraction: Global and Local}
+\label{sec:eval-extract}
+Pooling every leaked certificate per seed and training surrogates from four channels (raw-score certs / band certs / answer transcript / equal-budget oracle queries): globally on real data, certificates are the \emph{weakest} channel (HELOC: 42.3/50.7/51.2 vs.\ 84.0\% oracle; Taiwan: 45.4/50.5/47.0 vs.\ 80.0\%). Locally---on perturbation neighbourhoods of the targeted applicants, the attacker's actual objective---all four channels converge (e.g., HELOC 79.8/78.7/76.6/78.0\%): near its own artifacts the certificate channel is as informative as answers, and no more, exactly as Thms.~\ref{thm:leak}--\ref{thm:lower} require (Fig.~\ref{fig:extract}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{extraction.pdf}
+\caption{Extraction surrogate fidelity by leak channel, global and local (10 seeds, 95\% CIs).}
+\label{fig:extract}
+\end{figure}
+
+\subsection{Ablations}
+\emph{Drift guard off:} 55 unsound stale replays (guard on: 4{,}800/4{,}800 escalate). \emph{Signatures off:} 373 unsound decisions from tampered certificates (on: 1{,}200/1{,}200 escalate). \emph{Certificates off} (witness mode): escalation returns to 89--100\%. \emph{Box certificates off:} the mixed-battery floor returns (Fig.~\ref{fig:boxfloor}). Each component's removal breaks a named, measured guarantee.
+
+\subsection{Baseline: Post-Hoc DiCE}
+\label{sec:eval-dice}
+DiCE \cite{mothilal2020dice} served post hoc on the same rejected applications (Table~\ref{tab:dice}): its counterfactuals are numeric and plentiful on the easy synthetic condition (100\% valid), but validity collapses on real data (21\% German, 68\% HELOC, 7\% Taiwan; artifact witnesses are oracle-verified at emission by construction), and 39--45\% of its \emph{valid} real-data recourse silently invalidates under a modest policy tightening. The artifact's guard escalates 100\% of stale replays: its failure mode is a re-notification, never a silent lie.
+
+\begin{table}[t]
+\caption{Artifact vs.\ post-hoc DiCE (10 seeds; n=100 per dataset).}
+\label{tab:dice}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Criterion & Artifact & DiCE post-hoc \\
+\midrule
+Numeric target & \checkmark & \checkmark \\
+Valid at issuance (synthetic / Ger / HEL / Tai) & 100\% (gated) & \textbf{100} / 21 / 68 / 7\% \\
+Silently invalidated by drift (real data) & \textbf{0\% (guard)} & 39--45\% \\
+Signed / verifiable / SLA / sound re-decision & \checkmark & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Model and Product Breadth}
+\label{sec:eval-multi}
+\textbf{LightGBM:} the full E4 battery replicates. AUC 0.988/0.743/0.795/0.781; all 40 models' monotonicity proven; witness-to-certificate escalation reductions mirror XGBoost (certificate escalation 36.9/37.8/40.6/38.8\%); zero unsound in 9{,}600 additional evaluations (included in the grand total). CatBoost remains unevaluated (disclosed). \textbf{Three products at portfolio scale:} personal loan (5{,}000 applications, XGBoost scorer), card-limit change (2{,}000) and overdraft facility (2{,}000) through the byte-identical pipeline. 8{,}342 artifacts emitted, all with 100\% clause-level regulation coverage; 658 applications refused emission by the gate (no compliant recourse could be constructed---routed to human review rather than emitting a deficient artifact); artifact overhead 92.3/2.4/2.5\,ms p95 (the loan product pays for XGBoost counterfactual search, the manifest-scored products do not); 884/884 witness contestations agree with the oracle; and 1{,}111 auto-decisions out of 1{,}350 random contestations with \textbf{zero unsound} across all three products.
+
+\subsection{Systems Results}
+\label{sec:eval-sys}
+Re-decision latency $\le0.73$\,ms p95 across datasets (pure artifact computation, \texttt{model\_invoked=false}); artifact-generation overhead 85.8\,ms p95 on the full-pipeline synthetic use case. \textbf{Fixing decision-time saturation.} The load test located the bottleneck precisely: artifact \emph{generation}, dominated by counterfactual ray search, which scored the model one step at a time. Two changes remove most of it without touching soundness. (i) The ray is scored in a single batched call. (ii) Candidates are screened by the hard clauses \emph{analytically} before any oracle call---approval requires both the cutoff and the policy (A2), so this discards non-witnesses for free. Both are prefilters over a superset (a tolerance guards the batched-vs-single-row float gap), and every witness that reaches an artifact is still verified by the full oracle, so emitted artifacts are unchanged: on 257 rejected applications the witness sets produced before and after are \textbf{identical}. Measured effect: witness search $58.9\rightarrow7.5$\,ms p50, artifact overhead $85.8\rightarrow22.0$\,ms p95 (medians of five runs; p95 range 21.9--22.3\,ms).
+
+\textbf{Load.} A mixed 70/30 decide/contest workload on a 4-worker single host now sustains 175.9 rps at 25 concurrent clients (decide p95 401\,ms, contest p95 18.7\,ms) and 122.5 rps at 500 (decide p95 3.79\,s, contest p95 1.89\,s). Against the pre-optimisation build this is $1.6\times$ throughput and a $2.7\times$ latency reduction at 500 clients (was 78.5 rps, decide p95 10.2\,s). Saturation is still generation-side, never contest-side---the property that matters for contestability at scale. This is a single-host curve for the reference implementation, not a production capacity claim. The load runs also surfaced and fixed two real defects: emission-gate refusals returned HTTP 500 instead of 422, and the single-run evaluation harness iterated a Python \texttt{set}, making its figures vary $\approx2$ points between processes under hash randomisation (now sorted, and deterministic; the multi-seed results were never affected). Statement coverage of the released package is 80\% (re-decision core 82\%, assembler 100\%); the 32-test property suite (tamper, gates, drift, Merkle round-trip/forgery, verifier positive and negative controls, box-bound soundness on sampled boxes and exactness on point boxes) passes in full.
+
+\subsection{Who the Region Does Not Serve}
+The 3{,}372 HELOC rows dropped for special codes inside $F_\mu$ are 32.2\% of the dataset, are only modestly less approvable (44.5\% vs.\ 49.4\%), and are dominated by the code $-7$ on \texttt{MSinceMostRecentInqexcl7days} (2{,}331 rows)---``no recent inquiry,'' often a \emph{favourable} signal. The monotone region never serves this thin-file population and box certificates do not change that (they are dropped before training). We state this as a measured fairness limitation, not a footnote.
+
+\section{Threats to Validity}
+\textbf{Internal:} cutoffs are constructed (though the regime ablation bounds their influence); contestation distributions are simulated even on real data; the greedy/robust comparison depends on the ambiguity-set construction. \textbf{External:} no production deployment; load is single-host; Kaggle-gated datasets and CatBoost absent. \textbf{Construct:} contestability is measured by escalation/soundness/verifiability proxies; the pre-registered expert panel (E7) is \emph{not run}---no human evidence is claimed. \textbf{Statistical:} 10 seeds; paired tests only for witness-vs-certificate contrasts.
+
+\section{Reproducibility}
+All code, seeds, dataset downloaders (licensed data never redistributed), the box-bound verifier with its controls, Docker image and one-command \texttt{reproduce.sh} regenerating every number and figure accompany submission.
+
+\section{Limitations and Future Work}
+Box certificates cover neighbourhoods of the decision point, not the whole space, and Sec.~\ref{sec:box} shows the global alternative is exponentially expensive rather than merely unimplemented; their decisive-set geometry leaks a bounded side channel (Remark~\ref{rem:geom}). Mechanisation covers Thm.~\ref{thm:box} over $\mathbb{Z}$ only. The expert panel is pre-registered and unrun; zero-knowledge certificate verification is designed but not built; there is no bank pilot; CatBoost and the Kaggle-gated datasets are unevaluated. None of these are claimed.
+
+\section{Conclusion}
+Contestability-by-construction now stands on four legs: exact box bounds that free the sound region from monotonicity; artifacts that provably disclose nothing beyond their own answers, with the coverage--disclosure trade-off measured as a frontier; placement with optimality and robustness guarantees; and 309{,}600 adversarially sampled evaluations on four datasets, three products and two model families without a single unsound automatic decision. A bank can hand every rejected customer a signed, drift-guarded, machine-checkable promise---and now it can price, in bits, exactly what that promise discloses.
+
+\section*{Acknowledgment}
+This work was carried out as the M.Tech (Data Science) project of the first author at PES University with Great Learning, Bengaluru.
+
+\begin{thebibliography}{40}
+\bibitem{sudjianto2026} L.~Szpruch, A.~Sudjianto, T.~Bhatti, and G.~Ang, ``Scalable runtime governance for agentic AI in financial services,'' SSRN working paper 6567199, Apr.\ 2026.
+\bibitem{wang2025mi9} C.~L. Wang, T.~Singhal, A.~Kelkar, and J.~Tuo, ``MI9: An integrated runtime governance framework for agentic AI,'' arXiv:2508.03858, 2025.
+\bibitem{gaurav2025gaas} S.~Gaurav, J.~Heikkonen, and J.~Chaudhary, ``Governance-as-a-service: A multi-agent framework for AI system compliance and policy enforcement,'' arXiv:2508.18765, 2025.
+\bibitem{mavracic2025policy} J.~Mavra\v{c}i\'c, ``Policy cards: Machine-readable runtime governance for autonomous AI agents,'' arXiv:2510.24383, 2025.
+\bibitem{sr117} Board of Governors of the Federal Reserve System \& OCC, ``Supervisory guidance on model risk management,'' SR Letter 11-7, 2011.
+\bibitem{cas2025} C.~Moreira \emph{et al.}, ``Explainable AI systems must be contestable: Here's how to make it happen,'' arXiv:2506.01662, 2025.
+\bibitem{leofante2024} F.~Leofante \emph{et al.}, ``Contestable AI needs computational argumentation,'' arXiv:2405.10729, 2024.
+\bibitem{schmude2025} T.~Schmude, M.~Yurrita, K.~Alfrink, T.~Le~Goff, and S.~Tschiatschek, ``Two means to an end goal: Connecting explainability and contestability in the regulation of public sector AI,'' arXiv:2504.18236, 2025.
+\bibitem{detoni2024} G.~De~Toni, S.~Teso, B.~Lepri, and A.~Passerini, ``Time can invalidate algorithmic recourse,'' arXiv:2410.08007, 2024.
+\bibitem{wachter2017} S.~Wachter, B.~Mittelstadt, and C.~Russell, ``Counterfactual explanations without opening the black box: Automated decisions and the GDPR,'' \emph{Harvard J.\ Law \& Technology}, vol.~31, no.~2, pp.~841--887, 2018.
+\bibitem{ustun2019} B.~Ustun, A.~Spangher, and Y.~Liu, ``Actionable recourse in linear classification,'' in \emph{Proc.\ ACM FAT*}, 2019, pp.~10--19.
+\bibitem{mothilal2020dice} R.~K. Mothilal, A.~Sharma, and C.~Tan, ``Explaining machine learning classifiers through diverse counterfactual explanations,'' in \emph{Proc.\ ACM FAT*}, 2020, pp.~607--617.
+\bibitem{karimi2022survey} A.-H. Karimi, G.~Barthe, B.~Sch\"olkopf, and I.~Valera, ``A survey of algorithmic recourse,'' \emph{ACM Computing Surveys}, vol.~55, no.~5, 2022.
+\bibitem{upadhyay2021} S.~Upadhyay, S.~Joshi, and H.~Lakkaraju, ``Towards robust and reliable algorithmic recourse,'' in \emph{Proc.\ NeurIPS}, 2021.
+\bibitem{rawal2020} K.~Rawal, E.~Kamar, and H.~Lakkaraju, ``Algorithmic recourse in the wild: Understanding the impact of data and model shifts,'' arXiv:2012.11788, 2020.
+\bibitem{tramer2016} F.~Tram\`er, F.~Zhang, A.~Juels, M.~K. Reiter, and T.~Ristenpart, ``Stealing machine learning models via prediction APIs,'' in \emph{Proc.\ USENIX Security}, 2016, pp.~601--618.
+\bibitem{milli2019} S.~Milli, L.~Schmidt, A.~D. Dragan, and M.~Hardt, ``Model reconstruction from model explanations,'' in \emph{Proc.\ ACM FAT*}, 2019, pp.~1--9.
+\bibitem{aivodji2020} U.~A\"ivodji, A.~Bolot, and S.~Gambs, ``Model extraction from counterfactual explanations,'' arXiv:2009.01884, 2020.
+\bibitem{daniels2010} H.~Daniels and M.~Velikova, ``Monotone and partially monotone neural networks,'' \emph{IEEE Trans.\ Neural Networks}, vol.~21, no.~6, pp.~906--917, 2010.
+\bibitem{sivaraman2020} A.~Sivaraman, G.~Farnadi, T.~Millstein, and G.~Van~den~Broeck, ``Counterexample-guided learning of monotonic neural networks,'' in \emph{Proc.\ NeurIPS}, 2020.
+\bibitem{chen2016xgboost} T.~Chen and C.~Guestrin, ``XGBoost: A scalable tree boosting system,'' in \emph{Proc.\ ACM SIGKDD}, 2016, pp.~785--794.
+\bibitem{nemhauser1978} G.~L. Nemhauser, L.~A. Wolsey, and M.~L. Fisher, ``An analysis of approximations for maximizing submodular set functions---I,'' \emph{Mathematical Programming}, vol.~14, pp.~265--294, 1978.
+\bibitem{krause2008} A.~Krause, H.~B. McMahan, C.~Guestrin, and A.~Gupta, ``Robust submodular observation selection,'' \emph{J.\ Machine Learning Research}, vol.~9, pp.~2761--2801, 2008.
+\bibitem{wachter2017gdpr} S.~Wachter, B.~Mittelstadt, and L.~Floridi, ``Why a right to explanation of automated decision-making does not exist in the General Data Protection Regulation,'' \emph{Int.\ Data Privacy Law}, vol.~7, no.~2, pp.~76--99, 2017.
+\bibitem{selbst2017} A.~D. Selbst and J.~Powles, ``Meaningful information and the right to explanation,'' \emph{Int.\ Data Privacy Law}, vol.~7, no.~4, pp.~233--242, 2017.
+\bibitem{kaminski2019} M.~E. Kaminski, ``The right to explanation, explained,'' \emph{Berkeley Technology Law Journal}, vol.~34, no.~1, pp.~189--218, 2019.
+\bibitem{cfpb2022} Consumer Financial Protection Bureau, ``Circular 2022-03: Adverse action notification requirements in connection with credit decisions based on complex algorithms,'' May 2022.
+\bibitem{rbi2022} Reserve Bank of India, ``Guidelines on digital lending,'' Sep.\ 2022 (updated 2024--25), Section~6.
+\bibitem{euaiact2024} European Parliament and Council, ``Regulation (EU) 2024/1689 (Artificial Intelligence Act),'' 2024, Articles 14 and 86.
+\bibitem{fcra} ``Fair Credit Reporting Act,'' 15 U.S.C. \S1681 \emph{et seq.}; ``Equal Credit Opportunity Act,'' Regulation~B, 12 C.F.R. \S1002.9.
+\bibitem{fico2018} FICO, ``Explainable machine learning challenge (HELOC dataset),'' 2018.
+\bibitem{uci} H.~Hofmann, ``Statlog (German credit data),'' UCI Machine Learning Repository, 1994.
+\bibitem{yeh2009} I.-C. Yeh and C.-h. Lien, ``The comparisons of data mining techniques for the predictive accuracy of probability of default of credit card clients,'' \emph{Expert Systems with Applications}, vol.~36, no.~2, pp.~2473--2480, 2009.
+\end{thebibliography}
+
+\end{document}

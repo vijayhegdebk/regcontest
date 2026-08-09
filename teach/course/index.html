@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RegContest Deep Course — syllabus</title>
+<style>
+  :root { color-scheme: light;
+    --page:#f9f9f7; --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --muted:#898781;
+    --grid:#e1e0d9; --baseline:#c3c2b7; --border:rgba(11,11,11,.10);
+    --blue:#2a78d6; --orange:#eb6834; --good:#006300; --goodfill:#0ca30c; --crit:#d03b3b;
+    --tint-blue:rgba(42,120,214,.07); --tint-orange:rgba(235,104,52,.08);
+    --tint-good:rgba(12,163,12,.08); --tint-crit:rgba(208,59,59,.08); --code-bg:#f2f1ed; }
+  @media (prefers-color-scheme: dark) { :root { color-scheme: dark;
+    --page:#0d0d0d; --surface:#1a1a19; --ink:#fff; --ink2:#c3c2b7; --muted:#898781;
+    --grid:#2c2c2a; --baseline:#383835; --border:rgba(255,255,255,.10);
+    --blue:#3987e5; --orange:#d95926; --good:#0ca30c; --goodfill:#0ca30c; --crit:#e66767;
+    --tint-blue:rgba(57,135,229,.12); --tint-orange:rgba(217,89,38,.12);
+    --tint-good:rgba(12,163,12,.12); --tint-crit:rgba(230,103,103,.12); --code-bg:#232321; } }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--page); color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",sans-serif; line-height:1.6; font-size:17px }
+  main { max-width:960px; margin:0 auto; padding:40px 20px 80px }
+  h1 { font-size:2.05rem; line-height:1.2; margin:0 0 6px }
+  h2 { font-size:1.4rem; margin:0 0 14px }
+  h3 { font-size:1.1rem; margin:22px 0 8px }
+  p { margin:0 0 14px }
+  .kicker { color:var(--ink2); font-size:.95rem; letter-spacing:.04em; text-transform:uppercase; font-weight:600; margin-bottom:10px }
+  .lede { font-size:1.13rem; color:var(--ink2); max-width:47em }
+  .slide { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:30px 34px; margin:26px 0 }
+  .chip { display:inline-block; background:var(--tint-blue); color:var(--blue); border-radius:999px; padding:2px 12px; font-weight:700; font-size:.85rem; margin-bottom:12px }
+  table { border-collapse:collapse; width:100%; margin:14px 0; font-size:.94rem }
+  th,td { text-align:left; padding:8px 12px; border-bottom:1px solid var(--grid); vertical-align:top }
+  th { color:var(--ink2); font-weight:600 }
+  .num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap }
+  .overflow { overflow-x:auto }
+  ul,ol { padding-left:22px } li { margin-bottom:6px }
+  a { color:var(--blue) }
+  .honesty { background:var(--tint-good); border-left:4px solid var(--goodfill); border-radius:0 10px 10px 0; padding:14px 20px; margin:18px 0 }
+  .honesty::before { content:"Honesty rule — "; font-weight:700; color:var(--good) }
+  .tag { display:inline-block; border-radius:999px; padding:1px 10px; font-size:.78rem; font-weight:700; white-space:nowrap }
+  .tag.meas { background:var(--tint-good); color:var(--good) }
+  .tag.reas { background:var(--tint-orange); color:var(--orange) }
+  .tag.plan { background:var(--code-bg); color:var(--ink2) }
+  .tag.fail { background:var(--tint-crit); color:var(--crit) }
+  .tag.chosen { background:var(--tint-blue); color:var(--blue) }
+  .ucard { display:block; border:1px solid var(--border); border-radius:12px; padding:16px 20px; margin:12px 0; text-decoration:none; color:inherit; background:var(--surface) }
+  .ucard:hover { border-color:var(--blue) }
+  .ucard .un { font-weight:800; color:var(--blue) }
+  .ucard .ut { font-weight:700 }
+  .ucard .ud { color:var(--ink2); font-size:.95rem; margin-top:4px }
+  .ucard .time { float:right; color:var(--muted); font-size:.88rem; font-variant-numeric:tabular-nums }
+  .footer { color:var(--muted); font-size:.9rem; margin-top:40px; border-top:1px solid var(--grid); padding-top:16px }
+</style>
+</head>
+<body>
+<main>
+
+  <p class="kicker"><a href="../index.html">← Teach home</a> · The Deep Course</p>
+  <h1>RegContest: The Decision Course</h1>
+  <p class="lede">A long-form course on one question, asked about forty-eight times:
+  <strong>“Why was it built <em>this</em> way — and what would have happened if we had chosen
+  differently?”</strong> Written for a smart 10th-grade student who is willing to work.
+  Estimated engagement: <strong>18–22 hours</strong> including the labs and quizzes.</p>
+
+  <div class="slide">
+    <span class="chip">Read me first</span>
+    <h2>What this course is, and how it works</h2>
+    <p>The two overview decks (<a href="../mtech.html">Part 1 — Build it</a> and
+    <a href="../ieee.html">Part 2 — Prove it</a>, ~2 hours total) tell you <em>what</em>
+    RegContest is. This course teaches something rarer and more transferable:
+    <strong>engineering and research judgment</strong> — the discipline of choosing between
+    alternatives when every option costs something.</p>
+    <p>The unit of study is the <strong>Decision File</strong>. Every design or research choice
+    in the project gets one, with the same seven parts every time:</p>
+    <ol>
+      <li><strong>Context</strong> — the situation that forced a choice.</li>
+      <li><strong>The options on the table</strong> — every alternative seriously available.</li>
+      <li><strong>What happens if you pick it</strong> — a consequence analysis <em>per
+      alternative</em>: play the movie forward and watch it end.</li>
+      <li><strong>The choice, and why</strong> — the winning option and the actual reasons.</li>
+      <li><strong>Evidence</strong> — what the committed experiments say, where they exist.</li>
+      <li><strong>Reversal test</strong> — what future fact would make us revisit the decision.
+      (A decision you can't imagine reversing is a belief, not a decision.)</li>
+      <li><strong>Lab</strong> — an exercise that makes you make the decision yourself.</li>
+    </ol>
+    <h3>The three evidence tags — learn these before anything else</h3>
+    <div class="overflow">
+    <table>
+      <tr><th>Tag</th><th>Meaning</th></tr>
+      <tr><td><span class="tag meas">MEASURED</span></td><td>A committed, seeded experiment in this repository produced this number. You could re-run it.</td></tr>
+      <tr><td><span class="tag reas">REASONED</span></td><td>Engineering judgment: a consequence argued from principles, not measured. Stated as reasoning, never dressed up as data.</td></tr>
+      <tr><td><span class="tag plan">PLANNED / NOT RUN</span></td><td>Declared future work. The course never describes its outcome as if it happened.</td></tr>
+    </table>
+    </div>
+    <p>This tagging is not decoration — it <em>is</em> the project's most important habit,
+    applied to its own teaching material. Watch for the places where an alternative earned a
+    <span class="tag meas">MEASURED</span> tag: this project has an unusual property that many
+    of its rejected roads were <em>kept runnable</em> (the old witness mode, the un-defended
+    system, the rival baseline, the uniform placement), so “what if we had picked the
+    alternative?” often has a number instead of a guess. That is the deepest idea in the whole
+    course: <strong>turn your alternatives into experiments, and your opinions become
+    evidence.</strong></p>
+    <div class="honesty">every number in every unit traces to the Phase-1/2 reports or to
+    <code>ieee/experiments/results.json</code>. Consequences that were not measured are argued
+    and tagged <span class="tag reas">REASONED</span>. Work not done is tagged
+    <span class="tag plan">PLANNED / NOT RUN</span> — including twice where the honest story is
+    “the measurement surprised us and a better experiment is scheduled.”</div>
+  </div>
+
+  <div class="slide">
+    <span class="chip">Syllabus</span>
+    <h2>Nine units</h2>
+
+    <a class="ucard" href="unit1.html"><span class="time">≈ 2 h</span>
+      <span class="un">Unit 1</span> · <span class="ut">Choosing the battlefield</span>
+      <div class="ud">Why contestability, why banking, why India's RBI as the anchor, why the customer's side of the fence, and why a vertical slice. Decision files D1–D5.</div></a>
+
+    <a class="ucard" href="unit2.html"><span class="time">≈ 2 h</span>
+      <span class="un">Unit 2</span> · <span class="ut">The artifact — anatomy of a promise</span>
+      <div class="ud">Self-contained file vs portal; the four parts and what dies if you drop one; version pinning; privacy of the subject reference; schema evolution; Ed25519 vs the alternatives; atomic generation and the 100 ms budget. D6–D12.</div></a>
+
+    <a class="ucard" href="unit3.html"><span class="time">≈ 2.5 h</span>
+      <span class="un">Unit 3</span> · <span class="ut">The re-decision engine</span>
+      <div class="ud">The central bet: never re-invoke the model. Monotone models vs the alternatives; soundness-first vs coverage-first; the witness rule as a deliberate first step; why policy is easy and the model is hard; the millisecond economics. D13–D18.</div></a>
+
+    <a class="ucard" href="unit4.html"><span class="time">≈ 2.5 h</span>
+      <span class="un">Unit 4</span> · <span class="ut">Phase-2 — growing the region</span>
+      <div class="ud">Six ways to fight 72.9% escalation and why certificates won; drift and the expiry of promises; Merkle vs zero-knowledge; multi-agent provenance; the second manifest. D19–D24.</div></a>
+
+    <a class="ucard" href="unit5.html"><span class="time">≈ 2 h</span>
+      <span class="un">Unit 5</span> · <span class="ut">Engineering honestly</span>
+      <div class="ud">Synthetic data as a disclosed method; zero-dependency demos; the “not the research question” rule for infrastructure; the honesty guardrail as a designed system; how the E-series evaluation was constructed. D25–D29.</div></a>
+
+    <a class="ucard" href="unit6.html"><span class="time">≈ 2 h</span>
+      <span class="un">Unit 6</span> · <span class="ut">Going scientific</span>
+      <div class="ud">The two-track split; choosing datasets under licence gates; ten seeds and confidence intervals as a standing law; picking DiCE as the rival; why lower AUC was a strategy. D30–D34.</div></a>
+
+    <a class="ucard" href="unit7.html"><span class="time">≈ 2.5 h</span>
+      <span class="un">Unit 7</span> · <span class="ut">The theory decisions</span>
+      <div class="ud">Raw scores vs one-bit bands and the extraction experiment's surprise; cutoff-free artifacts; placement theory and the day uniform beat greedy; the exact verifier; box bounds beyond monotonicity. D35–D39.</div></a>
+
+    <a class="ucard" href="unit8.html"><span class="time">≈ 2.5 h</span>
+      <span class="un">Unit 8</span> · <span class="ut">Adversaries and integrity</span>
+      <div class="ud">A threat model you fire, not describe; adversarial contest distributions; the fabricated-PDF incident as a full case study; pre-registration and the recruiting clocks. D40–D43.</div></a>
+
+    <a class="ucard" href="unit9.html"><span class="time">≈ 2–3 h</span>
+      <span class="un">Unit 9</span> · <span class="ut">The meta-game &amp; capstone</span>
+      <div class="ud">Hostile self-review; designing the 7H hardening programme; calibration as an ethical duty; venue strategy; the four-paper horizon; final exam and your own capstone project. D44–D48 + capstone.</div></a>
+  </div>
+
+  <div class="slide">
+    <span class="chip">Master ledger</span>
+    <h2>All forty-eight decision files at a glance</h2>
+    <div class="overflow">
+    <table>
+      <tr><th>ID</th><th>Decision</th><th>Rejected alternatives (headline)</th><th>Unit</th></tr>
+      <tr><td>D1</td><td>Attack the contestability gap itself</td><td>better explanations; faster grievance tooling; policy-only paper</td><td><a href="unit1.html#d1">1</a></td></tr>
+      <tr><td>D2</td><td>Domain: regulated banking</td><td>healthcare; hiring; insurance; content moderation</td><td><a href="unit1.html#d2">1</a></td></tr>
+      <tr><td>D3</td><td>Anchor: RBI Digital Lending §6</td><td>GDPR Art. 22; ECOA/FCRA; no anchor</td><td><a href="unit1.html#d3">1</a></td></tr>
+      <tr><td>D4</td><td>Stand on the customer's side</td><td>extend bank-side governance (Sudjianto, MI9, Policy Cards, GaaS)</td><td><a href="unit1.html#d4">1</a></td></tr>
+      <tr><td>D5</td><td>Scope: one vertical slice</td><td>full platform; theory-only</td><td><a href="unit1.html#d5">1</a></td></tr>
+      <tr><td>D6</td><td>Artifact = self-contained signed file</td><td>bank portal lookup; audit log; PDF letter</td><td><a href="unit2.html#d6">2</a></td></tr>
+      <tr><td>D7</td><td>Four mandatory parts</td><td>drop any one — each drop analyzed</td><td><a href="unit2.html#d7">2</a></td></tr>
+      <tr><td>D8</td><td>Pin model/policy/manifest versions</td><td>“current versions” lookup</td><td><a href="unit2.html#d8">2</a></td></tr>
+      <tr><td>D9</td><td>Hashed subject reference</td><td>raw customer ID; fully anonymous</td><td><a href="unit2.html#d9">2</a></td></tr>
+      <tr><td>D10</td><td>Versioned, lockable schema</td><td>schemaless JSON; break-the-world upgrades</td><td><a href="unit2.html#d10">2</a></td></tr>
+      <tr><td>D11</td><td>Ed25519 signatures (HMAC fallback)</td><td>no signature; RSA; blockchain anchoring</td><td><a href="unit2.html#d11">2</a></td></tr>
+      <tr><td>D12</td><td>Atomic artifact generation, &lt;100 ms budget</td><td>async/background generation; on-request generation</td><td><a href="unit2.html#d12">2</a></td></tr>
+      <tr><td>D13</td><td>Never re-invoke the model on appeal</td><td>re-run the model; fresh human decision; cached score lookup</td><td><a href="unit3.html#d13">3</a></td></tr>
+      <tr><td>D14</td><td>Constrained monotone gradient-boosted model</td><td>unconstrained model + explanations; linear scorecard; deep net</td><td><a href="unit3.html#d14">3</a></td></tr>
+      <tr><td>D15</td><td>Soundness-first: escalate when unsure</td><td>coverage-first thresholds; confidence heuristics</td><td><a href="unit3.html#d15">3</a></td></tr>
+      <tr><td>D16</td><td>Ship the witness rule first, upgrade later</td><td>wait for certificates; ship nothing sound</td><td><a href="unit3.html#d16">3</a></td></tr>
+      <tr><td>D17</td><td>Re-check policy analytically</td><td>treat policy like the model (escalate everything)</td><td><a href="unit3.html#d17">3</a></td></tr>
+      <tr><td>D18</td><td>Report p95 latencies against explicit budgets</td><td>report means; report nothing</td><td><a href="unit3.html#d18">3</a></td></tr>
+      <tr><td>D19</td><td>Score certificates for region enlargement</td><td>surrogate model; conformal prediction; more witnesses; relax soundness</td><td><a href="unit4.html#d19">4</a></td></tr>
+      <tr><td>D20</td><td>Certificates verified at generation time</td><td>lazy/on-demand certification</td><td><a href="unit4.html#d20">4</a></td></tr>
+      <tr><td>D21</td><td>Drift closes validity windows loudly</td><td>ignore drift; silently re-judge; never expire</td><td><a href="unit4.html#d21">4</a></td></tr>
+      <tr><td>D22</td><td>Merkle selective disclosure now, ZKP later</td><td>full ZKP immediately; no privacy layer</td><td><a href="unit4.html#d22">4</a></td></tr>
+      <tr><td>D23</td><td>Per-agent provenance trace</td><td>end-to-end trace only</td><td><a href="unit4.html#d23">4</a></td></tr>
+      <tr><td>D24</td><td>Second use case via manifest</td><td>go deeper on one; a third use case</td><td><a href="unit4.html#d24">4</a></td></tr>
+      <tr><td>D25</td><td>Disclosed synthetic data generator</td><td>real data only; undisclosed synthetic</td><td><a href="unit5.html#d25">5</a></td></tr>
+      <tr><td>D26</td><td>Zero-mandatory-ML-dependency demo</td><td>require the full ML stack</td><td><a href="unit5.html#d26">5</a></td></tr>
+      <tr><td>D27</td><td>Simple stand-ins for infrastructure</td><td>OPA/Rego, Postgres/WORM, MLflow from day 1</td><td><a href="unit5.html#d27">5</a></td></tr>
+      <tr><td>D28</td><td>The honesty guardrail as a system</td><td>normal academic optimism</td><td><a href="unit5.html#d28">5</a></td></tr>
+      <tr><td>D29</td><td>Named E-series experiments with counts</td><td>ad-hoc “it works” demos</td><td><a href="unit5.html#d29">5</a></td></tr>
+      <tr><td>D30</td><td>Two-track isolation, fork don't move</td><td>keep working in place; branch in git only</td><td><a href="unit6.html#d30">6</a></td></tr>
+      <tr><td>D31</td><td>German + HELOC (+ Taiwan later); skip Kaggle-gated</td><td>redistribute licensed data; gate reproduction; synthetic only</td><td><a href="unit6.html#d31">6</a></td></tr>
+      <tr><td>D32</td><td>10 seeds + 95% CIs as standing law</td><td>single best run; three seeds when convenient</td><td><a href="unit6.html#d32">6</a></td></tr>
+      <tr><td>D33</td><td>DiCE as the baseline, scored both ways</td><td>no baseline; strawman baseline; full CARLA suite now</td><td><a href="unit6.html#d33">6</a></td></tr>
+      <tr><td>D34</td><td>Seek realistic (lower) AUC on purpose</td><td>tune for impressive accuracy</td><td><a href="unit6.html#d34">6</a></td></tr>
+      <tr><td>D35</td><td>C1: one-bit band certificates</td><td>keep raw scores; add noise; hide everything</td><td><a href="unit7.html#d35">7</a></td></tr>
+      <tr><td>D36</td><td>Cutoff-free band artifacts (A1)</td><td>keep numeric cutoffs and soften the theorem</td><td><a href="unit7.html#d36">7</a></td></tr>
+      <tr><td>D37</td><td>C2: greedy placement with proof</td><td>uniform; hand-tuned; exact optimal</td><td><a href="unit7.html#d37">7</a></td></tr>
+      <tr><td>D38</td><td>Exact static monotonicity verifier</td><td>sampled grid checks</td><td><a href="unit7.html#d38">7</a></td></tr>
+      <tr><td>D39</td><td>Pull box-bounds theory forward (B2)</td><td>leave it to the future theory paper</td><td><a href="unit7.html#d39">7</a></td></tr>
+      <tr><td>D40</td><td>Fire the threat model (ablate defences)</td><td>describe-only threat model</td><td><a href="unit8.html#d40">8</a></td></tr>
+      <tr><td>D41</td><td>Adversarial contest distributions</td><td>random-only evaluation</td><td><a href="unit8.html#d41">8</a></td></tr>
+      <tr><td>D42</td><td>Reject the fabricated PDF, log it forever</td><td>submit it; quietly delete it</td><td><a href="unit8.html#d42">8</a></td></tr>
+      <tr><td>D43</td><td>Pre-register E7; start clocks week 1</td><td>run study ad-hoc; leave recruiting for later</td><td><a href="unit8.html#d43">8</a></td></tr>
+      <tr><td>D44</td><td>Commission hostile reviews of yourself</td><td>submit and pray</td><td><a href="unit9.html#d44">9</a></td></tr>
+      <tr><td>D45</td><td>7H: three parallel tracks against K1–K3</td><td>sequential fixing; feature creep</td><td><a href="unit9.html#d45">9</a></td></tr>
+      <tr><td>D46</td><td>Calibration: quote only the calibrated column</td><td>quote the target; quote nothing</td><td><a href="unit9.html#d46">9</a></td></tr>
+      <tr><td>D47</td><td>Venue ladder with rejection-recycling</td><td>one-shot at the top; settle for a workshop</td><td><a href="unit9.html#d47">9</a></td></tr>
+      <tr><td>D48</td><td>The four-paper programme with gates</td><td>one giant paper; stop after P1</td><td><a href="unit9.html#d48">9</a></td></tr>
+    </table>
+    </div>
+  </div>
+
+  <div class="slide">
+    <span class="chip">Method</span>
+    <h2>How to study (seriously, do it this way)</h2>
+    <ul>
+      <li><strong>One unit per sitting.</strong> Each is 2–2.5 hours with labs. Cramming decision
+      files is like cramming chess games — the moves blur.</li>
+      <li><strong>Predict before you read.</strong> At each decision file, cover the “choice”
+      section and write down what <em>you</em> would pick and why. Being wrong here is the
+      productive part.</li>
+      <li><strong>Do the labs on paper.</strong> They're calibrated to need no computer (a few
+      offer an optional runnable path via the repository).</li>
+      <li><strong>Track the two threads.</strong> Thread one: <em>soundness</em> — watch how
+      “never wrong on autopilot” shapes every choice from Unit 2 to Unit 8. Thread two:
+      <em>honesty</em> — watch how “no untraceable numbers” starts as a habit in Unit 5 and
+      saves the project in Unit 8.</li>
+      <li><strong>Finish with the capstone.</strong> Unit 9 ends by making you design a
+      contestable system for a different domain, decision file by decision file.</li>
+    </ul>
+  </div>
+
+  <p class="footer">RegContest Deep Course · nine units · self-contained HTML ·
+  <a href="unit1.html">Begin Unit 1 →</a></p>
+
+</main>
+</body>
+</html>

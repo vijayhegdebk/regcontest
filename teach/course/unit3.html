@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit 3 — The re-decision engine</title>
+<style>
+  :root { color-scheme: light;
+    --page:#f9f9f7; --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --muted:#898781;
+    --grid:#e1e0d9; --baseline:#c3c2b7; --border:rgba(11,11,11,.10);
+    --blue:#2a78d6; --orange:#eb6834; --good:#006300; --goodfill:#0ca30c; --crit:#d03b3b;
+    --tint-blue:rgba(42,120,214,.07); --tint-orange:rgba(235,104,52,.08);
+    --tint-good:rgba(12,163,12,.08); --tint-crit:rgba(208,59,59,.08); --code-bg:#f2f1ed; }
+  @media (prefers-color-scheme: dark) { :root { color-scheme: dark;
+    --page:#0d0d0d; --surface:#1a1a19; --ink:#fff; --ink2:#c3c2b7; --muted:#898781;
+    --grid:#2c2c2a; --baseline:#383835; --border:rgba(255,255,255,.10);
+    --blue:#3987e5; --orange:#d95926; --good:#0ca30c; --goodfill:#0ca30c; --crit:#e66767;
+    --tint-blue:rgba(57,135,229,.12); --tint-orange:rgba(217,89,38,.12);
+    --tint-good:rgba(12,163,12,.12); --tint-crit:rgba(230,103,103,.12); --code-bg:#232321; } }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--page); color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",sans-serif; line-height:1.65; font-size:17px }
+  main { max-width:960px; margin:0 auto; padding:40px 20px 80px }
+  h1 { font-size:1.95rem; line-height:1.2; margin:0 0 6px }
+  h2 { font-size:1.35rem; margin:0 }
+  h3 { font-size:1.08rem; margin:22px 0 8px }
+  h4 { font-size:.95rem; margin:20px 0 8px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink2) }
+  p { margin:0 0 14px }
+  .kicker { color:var(--ink2); font-size:.95rem; letter-spacing:.04em; text-transform:uppercase; font-weight:600; margin-bottom:10px }
+  .lede { font-size:1.12rem; color:var(--ink2); max-width:47em }
+  table { border-collapse:collapse; width:100%; margin:14px 0; font-size:.94rem }
+  th,td { text-align:left; padding:8px 12px; border-bottom:1px solid var(--grid); vertical-align:top }
+  th { color:var(--ink2); font-weight:600 }
+  .num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap }
+  .overflow { overflow-x:auto }
+  ul,ol { padding-left:22px } li { margin-bottom:6px }
+  a { color:var(--blue) }
+  code, pre { font-family:ui-monospace,Consolas,"Cascadia Mono",monospace; font-size:.88em }
+  pre { background:var(--code-bg); border:1px solid var(--border); border-radius:10px; padding:16px 18px; overflow-x:auto; line-height:1.5 }
+  .dfile { background:var(--surface); border:1px solid var(--border); border-radius:14px; margin:28px 0; overflow:hidden }
+  .dfile > header { padding:16px 26px; background:var(--tint-blue); display:flex; gap:12px; align-items:baseline; flex-wrap:wrap }
+  .dfile .did { font-weight:800; color:var(--blue); white-space:nowrap }
+  .dbody { padding:10px 26px 24px }
+  .tag { display:inline-block; border-radius:999px; padding:1px 10px; font-size:.78rem; font-weight:700; white-space:nowrap; vertical-align:1px }
+  .tag.meas { background:var(--tint-good); color:var(--good) }
+  .tag.reas { background:var(--tint-orange); color:var(--orange) }
+  .tag.plan { background:var(--code-bg); color:var(--ink2) }
+  .tag.fail { background:var(--tint-crit); color:var(--crit) }
+  .tag.viable { background:var(--tint-orange); color:var(--orange) }
+  .tag.chosen { background:var(--tint-blue); color:var(--blue) }
+  .whatif { border:1px solid var(--border); border-left:4px solid var(--orange); border-radius:0 8px 8px 0; padding:12px 18px; margin:12px 0 }
+  .whatif .alt { font-weight:700 }
+  .whatif p { margin:8px 0 0 }
+  .analogy { background:var(--tint-orange); border-left:4px solid var(--orange); border-radius:0 10px 10px 0; padding:14px 20px; margin:18px 0 }
+  .analogy::before { content:"Think of it like this — "; font-weight:700 }
+  .story { background:var(--tint-blue); border-left:4px solid var(--blue); border-radius:0 10px 10px 0; padding:14px 20px; margin:18px 0 }
+  .evidence { background:var(--tint-good); border-left:4px solid var(--goodfill); border-radius:0 10px 10px 0; padding:14px 20px; margin:18px 0 }
+  .evidence::before { content:"Evidence — "; font-weight:700; color:var(--good) }
+  .warn { background:var(--tint-crit); border-left:4px solid var(--crit); border-radius:0 10px 10px 0; padding:14px 20px; margin:18px 0 }
+  .warn::before { content:"Careful — "; font-weight:700; color:var(--crit) }
+  .reversal { border-top:1px dashed var(--grid); margin-top:16px; padding-top:12px; color:var(--ink2); font-size:.96rem }
+  .reversal::before { content:"Reversal test — "; font-weight:700; color:var(--ink) }
+  .lab { border:1px dashed var(--blue); background:var(--tint-blue); border-radius:10px; padding:14px 20px; margin:16px 0 }
+  .lab::before { content:"Lab — "; font-weight:700; color:var(--blue) }
+  details { border:1px solid var(--border); border-radius:10px; padding:12px 16px; margin-bottom:10px; background:var(--surface) }
+  summary { cursor:pointer; font-weight:600 }
+  details p { margin:10px 0 2px; color:var(--ink2) }
+  .navrow { display:flex; justify-content:space-between; gap:12px; margin-top:30px }
+  .navrow a { font-weight:700; text-decoration:none }
+  .footer { color:var(--muted); font-size:.9rem; margin-top:40px; border-top:1px solid var(--grid); padding-top:16px }
+  .intro { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:26px 30px; margin:26px 0 }
+</style>
+</head>
+<body>
+<main>
+
+  <p class="kicker"><a href="index.html">← Syllabus</a> · Unit 3 of 9 · ≈ 2.5 hours</p>
+  <h1>The re-decision engine</h1>
+  <p class="lede">The bet the whole thesis rides on: appeals are settled <em>against the
+  artifact</em>, never by asking the model again. This unit works through why that bet was
+  placed, what property of the model makes it winnable, what “sound” costs, and why the
+  engine's first version was deliberately timid.</p>
+
+  <div class="intro">
+    <p><strong>Orientation.</strong> Recall the engine's three-step ladder from Part 1: region
+    test (are only monotone features touched?) → policy side (recheck hard clauses
+    arithmetically) → model side (prove the outcome from artifact contents, else escalate).
+    Each decision file below fixes one rung of that ladder in place. As you read, keep asking
+    the unit's master question: <em>at every fork, the engine chooses between knowing and
+    guessing — what would each alternative have let it get away with?</em></p>
+  </div>
+
+  <!-- D13 -->
+  <section class="dfile" id="d13">
+    <header><span class="did">Decision file D13</span><h2>Never re-invoke the model on appeal</h2></header>
+    <div class="dbody">
+      <h4>Context</h4>
+      <p>Meera appeals with improved numbers. The obvious implementation is one line: call the
+      model with the new inputs. The project's refusal of that one line is its central
+      architectural decision — everything else in this unit is machinery made necessary by the
+      refusal, so the refusal had better be justified.</p>
+      <h4>The options on the table</h4>
+      <div class="whatif"><span class="alt">Re-run the model with updated inputs.</span> <span class="tag fail">FAILS FOUR WAYS — ONE OF THEM MEASURED</span>
+        <p><em>Play it forward, slowly, because this is the crux.</em>
+        (1) <strong>Identity:</strong> models retrain; by appeal time the deciding model may be
+        gone (D8's judge-swap). The appeal silently becomes a fresh application — losing, among
+        other things, the original decision's date, which matters legally.
+        (2) <strong>Verifiability:</strong> a re-run happens inside the bank's black box; no
+        outsider can confirm it occurred, on which model, with which inputs.
+        (3) <strong>Bindingness:</strong> a fresh prediction is an opinion; the artifact was a
+        signed promise. Settling appeals by opinion re-opens the door the signature closed.
+        (4) <strong>Staleness in the wild is not rare:</strong> the DiCE baseline measured what
+        happens to model-dependent recourse under drift — 44–48% of its valid counterfactuals
+        on real datasets are invalidated when the model shifts <span class="tag meas">MEASURED</span>.
+        “Just re-run it” builds the customer's rights on exactly that quicksand.</p></div>
+      <div class="whatif"><span class="alt">Route all appeals to humans (no engine).</span> <span class="tag viable">VIABLE — IT'S THE STATUS QUO</span>
+        <p><em>Play it forward:</em> this is today's 14 days, with the artifact at least making
+        the human's job easier. Defensible as a product; as research it abandons the question
+        (can contesting be automated <em>safely</em>?) rather than answering it. Note the
+        engine's design still contains this option as its <em>fallback arm</em> — escalation is
+        precisely “route to a human,” applied selectively where proof runs out. The choice is
+        not engine-vs-humans; it's <em>where to draw the line between them</em>, provably.
+        <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Cache the original scores and interpolate (“the score at a nearby point is probably…”).</span> <span class="tag fail">FAILS ON “PROBABLY”</span>
+        <p><em>Play it forward:</em> interpolation between cached scores gives an <em>estimate</em>
+        of what the model would say. Estimates are sometimes wrong; a wrong estimate
+        auto-issued is exactly the unsound decision the project defines as its cardinal failure.
+        You'd rebuild the black box's vagueness out of cached parts. (Preview: Phase-2's
+        certificates look superficially like this option but differ in the one way that matters —
+        monotonicity turns “nearby point” into a <em>bound</em>, not an estimate. Knowing vs
+        guessing again.) <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Deterministic re-decision against the artifact, escalate what can't be proven.</span> <span class="tag chosen">CHOSEN</span></div>
+      <h4>The choice, and why</h4>
+      <p>Because it's the only option where the appeal's outcome is <em>checkable by everyone
+      and guaranteed by mathematics</em>: the inputs are in the signed artifact, the rules are
+      pinned, the inference (domination, bounds) is reproducible by any verifier — Meera's
+      laptop, the regulator's script. The appeal stops being a second opinion and becomes a
+      <em>derivation</em>. The price is that some appeals can't be derived and must go to
+      humans; Units 4 and 7 are the multi-year campaign to shrink that pile without ever
+      guessing.</p>
+      <div class="evidence">re-decision latency 0.9513 ms p95 (Phase-1 slice); 0 unsound
+      auto-decisions across every battery in both tracks — 142,200 evaluations in the IEEE
+      harness alone. The “never call the model” constraint is enforced structurally: the
+      re-decision module has no reference to the model object at all. <span class="tag meas">MEASURED</span></div>
+      <p class="reversal">If banks froze models for the lifetime of every issued artifact
+      (eliminating identity drift) <em>and</em> exposed audited, replayable inference to
+      third parties, re-running would regain legitimacy. Both are organizationally fantastical;
+      the artifact route requires neither.</p>
+      <div class="lab">Debate prep: write the strongest three-sentence case <em>for</em>
+      re-running the model (steelman!). Then answer it in three sentences using only: pinned
+      versions, outside verifiability, and the DiCE drift numbers. You've just rehearsed the
+      paper's core related-work argument.</div>
+    </div>
+  </section>
+
+  <!-- D14 -->
+  <section class="dfile" id="d14">
+    <header><span class="did">Decision file D14</span><h2>A monotonicity-constrained gradient-boosted model</h2></header>
+    <div class="dbody">
+      <h4>Context</h4>
+      <p>D13 needs the model to have a property the artifact can <em>reason from</em>. The
+      chosen property is monotonicity on declared features (income ↑ never hurts, existing EMI ↓
+      never hurts, CIBIL ↑ never hurts, tenure ↑ never hurts) — imposed as a constraint when
+      training an XGBoost model. Model choice is where accuracy, provability, and banking
+      reality collide.</p>
+      <h4>The options on the table</h4>
+      <div class="whatif"><span class="alt">Unconstrained model + post-hoc explanations.</span> <span class="tag fail">FAILS THE ENGINE</span>
+        <p><em>Play it forward:</em> maximum accuracy freedom, and SHAP charts for the artifact.
+        But an unconstrained model gives the engine <em>nothing to stand on</em>: without a
+        direction of certainty, a better-looking applicant can score worse (real unconstrained
+        models do this — small non-monotone wiggles are common), so no appeal outcome can ever
+        be derived; everything escalates; the engine is decorative. You keep the 14 days and
+        gain a nicer letter. <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">A linear scorecard (the classic bank model).</span> <span class="tag viable">VIABLE — THE HONOURABLE CONSERVATIVE</span>
+        <p><em>Play it forward:</em> banks ran on scorecards for decades; they're monotone by
+        construction (positive weights), interpretable, regulator-beloved. Two costs. Accuracy:
+        boosted trees typically beat scorecards on tabular credit data — a bank won't accept a
+        contestability tax paid in default risk. Research honesty: proving soundness against a
+        linear model is too easy to be interesting; the thesis question is whether
+        contestability survives contact with the <em>models banks actually deploy now</em>.
+        Choosing the easy model would quietly shrink the claim. <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">A deep neural network.</span> <span class="tag fail">FAILS ON EVERY AXIS AT ONCE</span>
+        <p><em>Play it forward:</em> on tabular credit data, deep nets rarely beat boosted trees;
+        monotonicity constraints for them are research-grade fragile; verification is an open
+        problem; banks distrust them for credit decisions. You'd import three open problems to
+        solve one. <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Monotone-constrained XGBoost (plus a transparent monotone fallback scorer for the demo).</span> <span class="tag chosen">CHOSEN</span></div>
+      <h4>The choice, and why</h4>
+      <p>This is the “sweet spot” pattern: gradient boosting is what the industry actually uses
+      on this data (realism ✓, accuracy ✓); the monotone constraint is a <em>native feature</em>
+      of XGBoost/LightGBM, not a bolt-on (practicality ✓); and constrained trees are simple
+      enough to verify exactly (Unit 7's verifier walks them interval by interval — provability
+      ✓). Crucially, the constraint encodes <em>domain truth</em>, not convenience: a model that
+      punished higher income would be indefensible to any credit committee; the constraint costs
+      little accuracy precisely because reality is close to monotone in these features. And
+      note the tiering: features are not <em>all</em> claimed monotone — only the declared set
+      F<sub>μ</sub>; everything else is honest about being outside the provable region (that
+      boundary's cost is measured in Unit 7, D39).</p>
+      <div class="analogy">rules of chess vs rules of poker. The engine wants to prove things,
+      so it needs a game with fixed, visible rules (monotone model) rather than hidden hands
+      (arbitrary black box). The clever part is noticing the bank's game was already
+      <em>almost</em> chess: credit sense is directional. The constraint doesn't force an alien
+      structure onto the domain; it writes down the structure the domain already believed.</div>
+      <div class="evidence">the constrained models reach realistic accuracy — AUC 0.988
+      (synthetic), 0.797 (HELOC), 0.736 (German), and a LightGBM replication at 0.795/0.743/0.988 —
+      while the exact verifier later <em>proves</em> monotonicity for every trained model, every
+      seed, both families (<code>monotone_proven_all_seeds: true</code>). Constraint honoured,
+      accuracy kept, provability real. <span class="tag meas">MEASURED</span></div>
+      <p class="reversal">If the deployment target were image- or text-based decisions (no
+      monotone features), this entire branch dies — which is exactly why the box-bounds
+      generalization (D39) and the conformal-certificates line (future theory paper) exist:
+      they are pre-planned escapes from monotonicity, graded by how much guarantee each
+      preserves.</p>
+      <div class="lab">For a college-admission model with features [board-exam %, entrance
+      score, extracurricular count, essay quality], mark each feature monotone / non-monotone /
+      arguable, and write one sentence per “arguable” on what the admissions committee would
+      have to <em>decide</em> before the engine could reason about it. You've just experienced
+      manifest design (D24).</div>
+    </div>
+  </section>
+
+  <!-- D15 -->
+  <section class="dfile" id="d15">
+    <header><span class="did">Decision file D15</span><h2>Soundness-first: when unsure, escalate</h2></header>
+    <div class="dbody">
+      <h4>Context</h4>
+      <p>Any appeal engine has three possible outputs: correct answer, wrong answer, or “I
+      don't know — human, please.” Design fixes their trade-off. RegContest's choice: the wrong
+      answer rate must be <em>provably zero</em>, and “I don't know” absorbs all uncertainty.
+      This is the project's defining trade, so we treat the alternatives with respect.</p>
+      <h4>The options on the table</h4>
+      <div class="whatif"><span class="alt">Coverage-first: auto-answer everything, accept some error (“99% accurate!”).</span> <span class="tag fail">FAILS THE DOMAIN — AND THE POINT</span>
+        <p><em>Play it forward:</em> 1% error on a million decisions is 10,000 wrongly settled
+        appeals a year — each one a person, silently. Silently is the key word: a wrong
+        auto-answer looks exactly like a right one, so victims can't even know to complain. The
+        project exists because opaque wrongness at scale is the disease; a 99%-right appeal
+        engine is the disease with better marketing. There's also a regulatory asymmetry: a
+        slow correct process is compliant; a fast sometimes-wrong one is a lawsuit generator.
+        <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Confidence-threshold heuristics (auto-answer when the model “feels sure”).</span> <span class="tag fail">FAILS ON WHAT “SURE” MEANS</span>
+        <p><em>Play it forward:</em> model confidence scores are notoriously miscalibrated —
+        deep in the tails (exactly where contested cases live) a “99% confident” model can be
+        wrong far more than 1% of the time. You'd be drawing the auto/escalate line with an
+        instrument that lies where it matters most. And the guarantee you could state —
+        “usually right, per our confidence estimate” — is unfalsifiable hand-waving next to a
+        theorem. <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Soundness-first: auto-answer only what is provable; escalate the rest.</span> <span class="tag chosen">CHOSEN</span></div>
+      <h4>The choice, and why</h4>
+      <p>Three reasons, in ascending order of importance. <strong>Domain:</strong> in banking,
+      the cost of a wrong automatic answer (mis-settled rights, regulatory exposure) dwarfs the
+      cost of an escalation (minutes of a reviewer's queue). When error costs are that
+      asymmetric, put the error budget at zero and pay in coverage.
+      <strong>Verifiability:</strong> “zero unsound” is a claim an outsider can test (and Unit
+      6's harness does, 142,200 times); “rarely wrong” isn't.
+      <strong>Strategy:</strong> a hard guarantee converts the coverage problem into a clean,
+      measurable research frontier — the escalation rate becomes the project's <em>score</em>,
+      driven down release by release (72.9% → 17.9% → the certificate/placement work of Unit 7)
+      with the guarantee never loosened. A weaker promise would have dissolved that frontier
+      into tuning.</p>
+      <div class="analogy">a medical lab that reports “inconclusive — retest” rather than
+      guessing a diagnosis. Annoying? Sometimes. But you can <em>build a hospital</em> on a lab
+      that never fabricates a result, because every report it does issue is bankable. Nobody
+      builds anything on a lab that's “almost always right.”</div>
+      <div class="evidence">0 unsound automatic decisions across: Phase-1 E4 (654 contests),
+      every Phase-2 battery, and the IEEE harness's 142,200 evaluations, all modes, all
+      datasets, all seeds — including under the adversarial contest distributions of Unit 8.
+      The paid price is equally documented: escalation 72.9% (Phase-1) → 17.9% (Phase-2
+      synthetic) and 34.5–43.4% on real datasets in certificate mode. <span class="tag meas">MEASURED</span></div>
+      <p class="reversal">In a domain where escalation is impossible (no humans available) and
+      decisions are low-stakes (music recommendations), coverage-first is correct. The decision
+      is domain-shaped; part of the thesis's care is refusing to claim it for all domains.</p>
+      <div class="lab">Cost model: reviewers cost ₹500/appeal-hour, average 20 min/appeal;
+      wrongly settled appeals cost ₹50,000 each (compensation + penalties, conservative).
+      For 10,000 appeals/year, compute annual cost at (a) Phase-1: 72.9% escalated, 0 wrong;
+      (b) Phase-2: 17.9% escalated, 0 wrong; (c) hypothetical coverage-first: 0% escalated,
+      1% wrong. Then re-do (c) at ₹5,00,000 per wrong appeal. Watch the ranking flip — the
+      lesson is that the right design depends on the error-cost ratio, and banking's ratio is
+      extreme.</div>
+    </div>
+  </section>
+
+  <!-- D16 -->
+  <section class="dfile" id="d16">
+    <header><span class="did">Decision file D16</span><h2>Ship the timid witness rule first — on purpose</h2></header>
+    <div class="dbody">
+      <h4>Context</h4>
+      <p>Phase-1's model-side logic was the witness rule alone: auto-decide only when the
+      contested point dominates a stored, verified witness. It escalated 72.9% of contests —
+      and the team knew it would be timid before measuring exactly how timid. Why ship the weak
+      version at all?</p>
+      <h4>The options on the table</h4>
+      <div class="whatif"><span class="alt">Wait and ship certificates (the strong mechanism) in Phase-1.</span> <span class="tag fail">FAILS THE SCHEDULE, RISKS THE THEOREM</span>
+        <p><em>Play it forward:</em> certificates need a lattice construction, band logic, more
+        theory, more tests — months more work before <em>any</em> end-to-end result exists. If
+        the certificate design had a flaw, you'd discover it with no fallback and no Phase-1
+        deliverable. Meanwhile the actually-novel claim (sound, model-free re-decision exists
+        at all) would sit unproven. <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Ship witness rule, keep it forever.</span> <span class="tag fail">FAILS ON USEFULNESS</span>
+        <p><em>Play it forward:</em> at 72.9% escalation, humans still handle three of four
+        appeals; banks yawn. Sound but weak is a lemma, not a system. <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Ship witness first, design for its replacement, keep it as fallback.</span> <span class="tag chosen">CHOSEN</span></div>
+      <h4>The choice, and why</h4>
+      <p>This is the <em>simplest-sound-thing-first</em> strategy, and it's worth internalizing
+      as a general research move. The witness rule is a two-line proof (domination +
+      monotonicity) — nearly impossible to get wrong — so Phase-1 could establish the headline
+      claim (“sound model-free re-decision exists, at ~1 ms, under real regulation mapping”)
+      with minimal theorem risk. The measured 72.9% then did double duty: honest limitation in
+      the Phase-1 report <em>and</em> the quantified motivation for Phase-2 (“here is exactly
+      the gap certificates must close”). Weakness, measured and published, became the roadmap.
+      And per D10, the witness mode was never deleted: it remains the fallback for v0.1
+      artifacts and the baseline arm in every later comparison — which is why the course can
+      keep tagging the “what if we'd stayed timid” alternative as
+      <span class="tag meas">MEASURED</span> instead of guessed.</p>
+      <div class="evidence">Phase-1 E4: 654 contests → 176 auto / 478 escalated / 0 unsound.
+      IEEE harness, witness mode on random contests: 88.9% / 96.8% / 100% escalation on
+      synthetic / German / HELOC — versus 34.5% / 39.3% / 43.4% in certificate mode. The timid
+      first version is still running in every experiment as the comparison floor.
+      <span class="tag meas">MEASURED</span></div>
+      <p class="reversal">If the certificate mechanism had been discovered to be unsound in some
+      corner, the system would degrade to witness mode globally — the fallback <em>is</em> the
+      reversal plan, already deployed.</p>
+      <div class="lab">Your science-fair project has a “safe but weak” version (works, boring)
+      and a “strong but risky” version (impressive, might collapse). Write the two-phase plan à
+      la D16: what does phase one <em>prove</em>, what number does it publish that phase two
+      must beat, and what does phase one become after phase two ships (fallback? baseline?
+      deleted?). If your answer is “deleted,” reconsider — you just gave up your measured
+      alternative.</div>
+    </div>
+  </section>
+
+  <!-- D17 -->
+  <section class="dfile" id="d17">
+    <header><span class="did">Decision file D17</span><h2>Re-check policy analytically — the free lunch half of the engine</h2></header>
+    <div class="dbody">
+      <h4>Context</h4>
+      <p>A decision has two components: policy (explicit rules like the FOIR cap) and model
+      (learned score). The engine treats them asymmetrically — policy clauses are simply
+      <em>recomputed</em> during an appeal, exactly, in microseconds. Why does this deserve a
+      decision file? Because noticing an asymmetry and exploiting it is a design act, and the
+      alternative (treating the whole decision as one opaque blob) is what naive designs do.</p>
+      <h4>The options on the table</h4>
+      <div class="whatif"><span class="alt">Treat the decision as one blob (policy + model inseparable).</span> <span class="tag fail">FAILS — THROWS AWAY THE EASY HALF</span>
+        <p><em>Play it forward:</em> if the artifact only records “rejected, score 0.43,” then
+        even an appeal that plainly clears the FOIR cap can't be settled without the model —
+        because you can't tell how much of the rejection was the cap. Every appeal escalates or
+        re-invokes. You've paid the black-box price on the half of the decision that was never
+        black. <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Decompose: policy clauses recorded and re-checkable; model contribution bounded separately.</span> <span class="tag chosen">CHOSEN</span>
+        <p>The artifact's bound clauses carry predicate, threshold, and actual value — so the
+        engine re-evaluates <code>foir ≤ 0.50</code> against Meera's new EMI as plain
+        arithmetic. Hard-clause violations settle the appeal outright (a rejection on a still-
+        breached hard clause is provably correct regardless of any model score). Only what
+        remains — the model's contribution — needs the witness/certificate machinery at all.</p></div>
+      <h4>The choice, and why</h4>
+      <p>The decomposition mirrors how the decision was actually made (banks really do run
+      rules and score separately), so recording it costs nothing — and it shrinks the hard
+      problem: the exotic Unit 4/7 machinery only has to cover the <em>model residue</em>, not
+      the whole decision. A large fraction of real appeals (“my EMI changed,” “my income was
+      recorded wrong”) touch policy-decidable territory and settle by arithmetic. This is a
+      recurring engineering lesson: before building clever machinery, split off everything that
+      plain machinery settles.</p>
+      <div class="evidence">the FOIR-style hard-clause re-checks are part of every E4/battery
+      run; policy-side determinations contribute to the auto-decided fraction at zero unsound
+      throughout. (The reports do not publish a separate policy-only/model-only split of the
+      auto pile — a fair “what exactly did each side contribute” question for a future ablation.)
+      <span class="tag meas">MEASURED</span> for the combined behaviour; the split itself
+      <span class="tag plan">NOT SEPARATELY REPORTED</span>.</div>
+      <p class="reversal">If policy itself became learned (a “policy model” — some banks flirt
+      with this), the analytic half would shrink and this asymmetry would need re-litigating.
+      The manifest records policy as declarative clauses precisely to resist that slide.</p>
+      <div class="lab">Meera's numbers again (income ₹60,000; existing EMI ₹18,500 → claims
+      ₹15,500 now; requested EMI ₹14,000; cap 0.50). Settle the policy side by hand. Then
+      construct the variant where policy passes but the appeal still can't be auto-decided —
+      what information would the artifact need for the model side? You've just re-invented
+      score certificates; check yourself against Unit 4, D19.</div>
+    </div>
+  </section>
+
+  <!-- D18 -->
+  <section class="dfile" id="d18">
+    <header><span class="did">Decision file D18</span><h2>p95 latencies against pre-declared budgets</h2></header>
+    <div class="dbody">
+      <h4>Context</h4>
+      <p>Small decision, big habit. The project reports timing as p95 percentiles (79.795 ms
+      assembly; 0.9513 ms re-decision) against budgets declared in advance (&lt;100 ms;
+      interactive-speed re-decision). How you report is a decision like any other.</p>
+      <h4>The options on the table</h4>
+      <div class="whatif"><span class="alt">Report means.</span> <span class="tag fail">FAILS THE UNLUCKY</span>
+        <p><em>Play it forward:</em> a 40 ms mean is compatible with 5% of customers waiting
+        900 ms — the mean hides the tail, and the tail is where real users live (and where
+        reviewers poke). Latency distributions are skewed; means launder them.
+        <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Report “fast” with a demo.</span> <span class="tag fail">FAILS THE GUARDRAIL</span>
+        <p><em>Play it forward:</em> unfalsifiable adjectives are exactly what the claims-status
+        discipline (Unit 5, D28) exists to purge. If it isn't a number with a method, it isn't
+        a claim. <span class="tag reas">REASONED</span></p></div>
+        <div class="whatif"><span class="alt">p95 against a pre-declared budget.</span> <span class="tag chosen">CHOSEN</span></div>
+      <h4>The choice, and why</h4>
+      <p>p95 says: 95 of 100 requests are at least this fast — a promise about <em>almost
+      everyone</em>, robust to the outliers that make means flatter and maxes noisier. Budgets
+      declared before measurement (D12) make the numbers pass/fail rather than
+      spin-interpretable. One more habit: the two latencies are always published <em>as a
+      pair</em> — the 80 ms is paid once by the bank at decision time; the 1 ms is what the
+      customer's appeal costs forever after. The pair is the economic argument of the whole
+      system in two numbers, which is why the reports never separate them.</p>
+      <div class="evidence">79.795 ms p95 assembly (budget &lt;100 ms, met with headroom);
+      0.9513 ms p95 re-decision (Phase-1 slice); IEEE fork re-decision p95: 0.61 / 0.64 / 0.65 ms
+      across the three datasets — the model-free property keeps appeal latency flat regardless
+      of dataset complexity. <span class="tag meas">MEASURED</span></div>
+      <p class="reversal">Under production load claims, p95 alone stops sufficing — p99 and
+      saturation curves are the standard, which is exactly what the planned load-test item
+      specifies (100→10,000 simulated users, reported as a single-host saturation curve, p95
+      <em>and</em> p99). <span class="tag plan">PLANNED / NOT RUN</span> — and no throughput
+      claim appears anywhere until it runs.</p>
+      <div class="lab">Ten appeal timings, in ms: 1,1,1,1,1,1,1,1,2,400. Compute mean and p95.
+      Which number would a marketing deck quote? Which would you want if you were customer #10?
+      Now write the sentence the honesty guardrail would require if the 400 were real.</div>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <div class="intro">
+    <h3>Unit 3 self-check</h3>
+    <details><summary>1 · Recite D13's four reasons against re-running the model, and name which one the DiCE experiment quantifies.</summary>
+      <p>Identity (the judge may have been swapped), verifiability (black-box re-runs can't be audited), bindingness (opinions vs signed promises), and drift-fragility — the last one measured: 44–48% of DiCE's valid counterfactuals on real data are invalidated under model shift.</p></details>
+    <details><summary>2 · Why is monotone-constrained XGBoost the “sweet spot” across realism, accuracy, and provability?</summary>
+      <p>It's the model family banks actually deploy on tabular credit (realism), the constraint costs little accuracy because credit reality is nearly monotone (accuracy — AUCs 0.736–0.988 with constraint on), and constrained trees admit exact static verification (provability — proven for all seeds, both families).</p></details>
+    <details><summary>3 · What single fact about confidence scores kills the confidence-threshold alternative?</summary>
+      <p>Miscalibration concentrates exactly where contested cases live — in the tails — so “99% confident” is least trustworthy precisely when the engine would rely on it. A threshold on a lying instrument can't ground a guarantee.</p></details>
+    <details><summary>4 · Defend shipping the witness rule first, in the language of risk.</summary>
+      <p>It minimized theorem risk (two-line proof) while establishing the novel claim end-to-end; its measured weakness (72.9%) became Phase-2's quantified target; and keeping it as fallback/baseline converted the “what if we'd stayed simple” question from speculation into a measured comparison arm.</p></details>
+    <details><summary>5 · Why does the policy/model decomposition make the research problem smaller?</summary>
+      <p>Policy clauses are transparent arithmetic — recording predicate/threshold/value makes them re-checkable exactly, settling many appeals outright. The expensive machinery (witnesses, certificates, placement theory) then only needs to cover the model's residual contribution.</p></details>
+    <details><summary>6 · Your friend's app reports “average response 45 ms.” Ask the two questions this unit trained you to ask.</summary>
+      <p>“What's the p95 (what do the unlucky see)?” and “What budget was declared before you measured (or is 45 ms just what happened)?”</p></details>
+  </div>
+
+  <div class="navrow">
+    <a href="unit2.html">← Unit 2 — The artifact</a>
+    <a href="unit4.html">Unit 4 — Phase-2: growing the region →</a>
+  </div>
+  <p class="footer">RegContest Deep Course · Unit 3 · Decisions D13–D18</p>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,111 @@
+{
+  "model": "xgboost-monotone",
+  "decision_distribution": {
+    "approved": 132,
+    "rejected": 218,
+    "manual_review": 11,
+    "refused": 39
+  },
+  "E1_overhead": {
+    "n": 361,
+    "model_only_p50_ms": 0.951,
+    "model_only_p95_ms": 1.641,
+    "full_p50_ms": 16.679,
+    "full_p95_ms": 23.894,
+    "overhead_p50_ms": 15.728,
+    "overhead_p95_ms": 22.253,
+    "target_overhead_p95_ms": 100
+  },
+  "E1b_per_stage_ms": {
+    "derive_features": {
+      "n": 120,
+      "p50": 0.011,
+      "p95": 0.017
+    },
+    "policy": {
+      "n": 120,
+      "p50": 0.017,
+      "p95": 0.021
+    },
+    "model_score": {
+      "n": 120,
+      "p50": 0.906,
+      "p95": 1.733
+    },
+    "derivation_tree": {
+      "n": 120,
+      "p50": 0.023,
+      "p95": 0.037
+    },
+    "counterfactuals": {
+      "n": 82,
+      "p50": 7.241,
+      "p95": 11.098
+    },
+    "certificates": {
+      "n": 82,
+      "p50": 8.683,
+      "p95": 9.949
+    },
+    "evidence+regulation": {
+      "n": 120,
+      "p50": 0.031,
+      "p95": 0.042
+    },
+    "sign": {
+      "n": 120,
+      "p50": 0.213,
+      "p95": 0.253
+    }
+  },
+  "E5_rbi6_coverage": {
+    "artifacts": 361,
+    "fully_covered": 361,
+    "coverage_pct": 100.0,
+    "target_pct": 100
+  },
+  "E3_inside_region_soundness": {
+    "contestations": 453,
+    "agree_with_oracle": 453,
+    "agreement_pct": 100.0,
+    "target_pct": 100
+  },
+  "E4_escalation_completeness": {
+    "witness": {
+      "random_contestations": 654,
+      "auto_decided": 161,
+      "escalated": 493,
+      "escalation_rate_pct": 75.38,
+      "unsound_auto_decisions": 0,
+      "target_unsound": 0
+    },
+    "certificates": {
+      "random_contestations": 654,
+      "auto_decided": 535,
+      "escalated": 119,
+      "escalation_rate_pct": 18.2,
+      "unsound_auto_decisions": 0,
+      "target_unsound": 0
+    }
+  },
+  "E4_region_enlargement": {
+    "escalation_rate_witness_pct": 75.38,
+    "escalation_rate_certificates_pct": 18.2,
+    "escalation_reduction_pts": 57.18
+  },
+  "E2_redecision_vs_rerun": {
+    "n": 453,
+    "redecision_p50_ms": 0.9337,
+    "redecision_p95_ms": 1.2001,
+    "full_rerun_p50_ms": 1.0269,
+    "full_rerun_p95_ms": 1.7469,
+    "speedup_p50_x": 1.1,
+    "model_invoked": false
+  },
+  "redecision_latency": {
+    "n": 453,
+    "p50_ms": 0.9337,
+    "p95_ms": 1.2001,
+    "model_invoked": false
+  }
+}

@@ -1,0 +1,152 @@
+"""Re-Decisioning Runtime (Algorithm 6) — the soundness-critical module.
+
+DESIGN INVARIANT: this module never imports or calls the scoring model.
+A decision is auto-emitted only where monotonicity makes it provably correct.
+
+Phase-1 (mode="witness"): auto-APPROVE only when the contested inputs dominate
+a pre-computed counterfactual witness; adverse-direction changes escalate.
+
+Phase-2 (mode="certificates", default — ESA item 1, region enlargement): the
+artifact carries a lattice of score certificates (points with generation-time
+verified scores). Monotonicity turns every comparable certificate into a bound:
+
+    x' dominates cert  =>  score(x') >= cert.score      (lower bound)
+    cert dominates x'  =>  score(x') <= cert.score      (upper bound)
+
+If the bounds pin the decision band, the runtime auto-decides — approve,
+manual_review or reject — still without the model, in either direction of
+change. Everything unprovable escalates, so Theorem 2 (escalation
+completeness) is preserved; the region R(A) is strictly enlarged.
+
+Drift guard (ESA item 2): when the caller supplies the current deployment
+context, a stale artifact (policy/threshold/model drift) escalates instead of
+being replayed — recourse that time invalidated is never silently honoured.
+"""
+
+from __future__ import annotations
+import time
+from typing import Dict, List, Optional
+
+from . import drift as drift_mod
+from .certificates import score_bounds
+from .manifests import Manifest, PERSONAL_LOAN, REGISTRY
+from .policy import reeval_hard_clauses, hard_violated
+from .signing import SIGNER
+
+ESCALATE = "escalated"
+
+
+def _apply(inputs: Dict[str, float], changes: List[Dict]) -> Dict[str, float]:
+    x = dict(inputs)
+    for ch in changes:
+        x[ch["feature"]] = float(ch["to"])
+    return x
+
+
+def _dominates_witness(x_prime: Dict[str, float], cf: Dict, dirs: Dict[str, int]) -> bool:
+    """Phase-1 test: x' at least as favourable as the CF witness on every CF feature."""
+    for ch in cf["changes"]:
+        f = ch["feature"]
+        d = dirs[f]
+        if x_prime[f] * d < float(ch["to"]) * d - 1e-9:
+            return False
+    return True
+
+
+def redecide(artifact, changes: List[Dict], mode: str = "certificates",
+             current: Optional[Dict] = None) -> Dict:
+    """artifact: a schema.Artifact (or dict). changes: [{feature, to}, ...].
+
+    mode: "certificates" (Phase-2 region) or "witness" (Phase-1 region, kept
+    for the E4 region-size comparison).
+    current: optional {"manifest": Manifest, "model_kind": str} deployment
+    context; when given, a drift-stale artifact escalates.
+    """
+    t0 = time.perf_counter()
+    a = artifact if isinstance(artifact, dict) else artifact.model_dump()
+
+    # 0. Integrity
+    payload = {k: v for k, v in a.items() if k != "signature"}
+    if not (a.get("signature") and SIGNER.verify(payload, a["signature"])):
+        return _out(ESCALATE, "artifact signature invalid", t0)
+
+    # 0b. Drift guard — stale promises are never replayed.
+    if current is not None:
+        report = drift_mod.check(a, current.get("manifest"), current.get("model_kind"))
+        if report["status"] == "stale":
+            kinds = sorted({f["kind"] for f in report["findings"]})
+            return _out(ESCALATE, f"artifact is stale under current deployment: {kinds}",
+                        t0, drift=report)
+
+    manifest = REGISTRY.get(a["manifest_version"], PERSONAL_LOAN)
+    dirs = a.get("monotone_features") or manifest.monotone_directions
+    inputs = a["inputs"]
+
+    # 1. Region test — every changed feature must be monotone (in F_mu).
+    for ch in changes:
+        f = ch["feature"]
+        if f not in dirs:
+            return _out(ESCALATE, f"feature '{f}' is outside the re-decidable region", t0)
+        if mode == "witness":  # Phase-1 also required the approval direction
+            delta = float(ch["to"]) - float(inputs[f])
+            if delta * dirs[f] < 0:
+                return _out(ESCALATE, f"change to '{f}' is in the adverse direction", t0)
+
+    x_prime = _apply(inputs, changes)
+
+    # 2. Policy side — re-evaluate hard monotone clauses analytically (no model).
+    clauses2 = reeval_hard_clauses(a["bound_policy_clauses"], x_prime, manifest)
+    if hard_violated(clauses2):
+        return _out("rejected", "hard policy constraint still violated", t0,
+                    metrics=_metrics(clauses2))
+
+    # 3. Model side — bound the score without invoking the model.
+    if mode != "witness" and a.get("score_certificates"):
+        cutoffs = a.get("decision_cutoffs") or {"approve": manifest.approve_cutoff,
+                                                "review": manifest.review_cutoff}
+        lower, upper = score_bounds(x_prime, a["score_certificates"], dirs)
+        if lower is not None and lower >= cutoffs["approve"]:
+            return _out("approved",
+                        f"certificate lower bound {lower} clears the approve cutoff "
+                        f"{cutoffs['approve']}; monotonicity guarantees approval "
+                        f"without re-invoking the model",
+                        t0, score_bounds=[lower, upper], metrics=_metrics(clauses2))
+        if upper is not None and upper < cutoffs["review"]:
+            return _out("rejected",
+                        f"certificate upper bound {upper} is below the review cutoff "
+                        f"{cutoffs['review']}; monotonicity guarantees rejection "
+                        f"without re-invoking the model",
+                        t0, score_bounds=[lower, upper], metrics=_metrics(clauses2))
+        if (lower is not None and upper is not None
+                and lower >= cutoffs["review"] and upper < cutoffs["approve"]):
+            return _out("manual_review",
+                        f"score provably inside the manual-review band "
+                        f"[{cutoffs['review']}, {cutoffs['approve']})",
+                        t0, score_bounds=[lower, upper], metrics=_metrics(clauses2))
+        return _out(ESCALATE,
+                    "policy satisfied but certificate bounds do not pin the decision "
+                    "band — approval not provable without the model",
+                    t0, score_bounds=[lower, upper], metrics=_metrics(clauses2))
+
+    # 3'. Phase-1 fallback — witness domination (also used for v0.1 artifacts).
+    for cf in a.get("minimal_counterfactuals", []):
+        if _dominates_witness(x_prime, cf, dirs):
+            return _out("approved",
+                        f"contested inputs dominate witness {cf['cf_id']}; "
+                        f"monotonicity guarantees approval without re-invoking the model",
+                        t0, witness=cf["cf_id"], metrics=_metrics(clauses2))
+
+    return _out(ESCALATE,
+                "policy satisfied but no counterfactual witness is dominated — "
+                "approval not provable without the model", t0, metrics=_metrics(clauses2))
+
+
+def _metrics(clauses: List[Dict]) -> Dict[str, float]:
+    return {c.get("metric_id") or c["clause_id"]: c["actual_value"] for c in clauses}
+
+
+def _out(result, reason, t0, **extra):
+    out = {"result": result, "reason": reason, "model_invoked": False,
+           "latency_ms": round((time.perf_counter() - t0) * 1000, 3)}
+    out.update(extra)
+    return out

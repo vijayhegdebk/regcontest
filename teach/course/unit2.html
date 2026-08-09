@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit 2 — The artifact: anatomy of a promise</title>
+<style>
+  :root { color-scheme: light;
+    --page:#f9f9f7; --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --muted:#898781;
+    --grid:#e1e0d9; --baseline:#c3c2b7; --border:rgba(11,11,11,.10);
+    --blue:#2a78d6; --orange:#eb6834; --good:#006300; --goodfill:#0ca30c; --crit:#d03b3b;
+    --tint-blue:rgba(42,120,214,.07); --tint-orange:rgba(235,104,52,.08);
+    --tint-good:rgba(12,163,12,.08); --tint-crit:rgba(208,59,59,.08); --code-bg:#f2f1ed; }
+  @media (prefers-color-scheme: dark) { :root { color-scheme: dark;
+    --page:#0d0d0d; --surface:#1a1a19; --ink:#fff; --ink2:#c3c2b7; --muted:#898781;
+    --grid:#2c2c2a; --baseline:#383835; --border:rgba(255,255,255,.10);
+    --blue:#3987e5; --orange:#d95926; --good:#0ca30c; --goodfill:#0ca30c; --crit:#e66767;
+    --tint-blue:rgba(57,135,229,.12); --tint-orange:rgba(217,89,38,.12);
+    --tint-good:rgba(12,163,12,.12); --tint-crit:rgba(230,103,103,.12); --code-bg:#232321; } }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--page); color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",sans-serif; line-height:1.65; font-size:17px }
+  main { max-width:960px; margin:0 auto; padding:40px 20px 80px }
+  h1 { font-size:1.95rem; line-height:1.2; margin:0 0 6px }
+  h2 { font-size:1.35rem; margin:0 }
+  h3 { font-size:1.08rem; margin:22px 0 8px }
+  h4 { font-size:.95rem; margin:20px 0 8px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink2) }
+  p { margin:0 0 14px }
+  .kicker { color:var(--ink2); font-size:.95rem; letter-spacing:.04em; text-transform:uppercase; font-weight:600; margin-bottom:10px }
+  .lede { font-size:1.12rem; color:var(--ink2); max-width:47em }
+  table { border-collapse:collapse; width:100%; margin:14px 0; font-size:.94rem }
+  th,td { text-align:left; padding:8px 12px; border-bottom:1px solid var(--grid); vertical-align:top }
+  th { color:var(--ink2); font-weight:600 }
+  .num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap }
+  .overflow { overflow-x:auto }
+  ul,ol { padding-left:22px } li { margin-bottom:6px }
+  a { color:var(--blue) }
+  code, pre { font-family:ui-monospace,Consolas,"Cascadia Mono",monospace; font-size:.88em }
+  pre { background:var(--code-bg); border:1px solid var(--border); border-radius:10px; padding:16px 18px; overflow-x:auto; line-height:1.5 }
+  .dfile { background:var(--surface); border:1px solid var(--border); border-radius:14px; margin:28px 0; overflow:hidden }
+  .dfile > header { padding:16px 26px; background:var(--tint-blue); display:flex; gap:12px; align-items:baseline; flex-wrap:wrap }
+  .dfile .did { font-weight:800; color:var(--blue); white-space:nowrap }
+  .dbody { padding:10px 26px 24px }
+  .tag { display:inline-block; border-radius:999px; padding:1px 10px; font-size:.78rem; font-weight:700; white-space:nowrap; vertical-align:1px }
+  .tag.meas { background:var(--tint-good); color:var(--good) }
+  .tag.reas { background:var(--tint-orange); color:var(--orange) }
+  .tag.plan { background:var(--code-bg); color:var(--ink2) }
+  .tag.fail { background:var(--tint-crit); color:var(--crit) }
+  .tag.viable { background:var(--tint-orange); color:var(--orange) }
+  .tag.chosen { background:var(--tint-blue); color:var(--blue) }
+  .whatif { border:1px solid var(--border); border-left:4px solid var(--orange); border-radius:0 8px 8px 0; padding:12px 18px; margin:12px 0 }
+  .whatif .alt { font-weight:700 }
+  .whatif p { margin:8px 0 0 }
+  .analogy { background:var(--tint-orange); border-left:4px solid var(--orange); border-radius:0 10px 10px 0; padding:14px 20px; margin:18px 0 }
+  .analogy::before { content:"Think of it like this — "; font-weight:700 }
+  .story { background:var(--tint-blue); border-left:4px solid var(--blue); border-radius:0 10px 10px 0; padding:14px 20px; margin:18px 0 }
+  .evidence { background:var(--tint-good); border-left:4px solid var(--goodfill); border-radius:0 10px 10px 0; padding:14px 20px; margin:18px 0 }
+  .evidence::before { content:"Evidence — "; font-weight:700; color:var(--good) }
+  .warn { background:var(--tint-crit); border-left:4px solid var(--crit); border-radius:0 10px 10px 0; padding:14px 20px; margin:18px 0 }
+  .warn::before { content:"Careful — "; font-weight:700; color:var(--crit) }
+  .reversal { border-top:1px dashed var(--grid); margin-top:16px; padding-top:12px; color:var(--ink2); font-size:.96rem }
+  .reversal::before { content:"Reversal test — "; font-weight:700; color:var(--ink) }
+  .lab { border:1px dashed var(--blue); background:var(--tint-blue); border-radius:10px; padding:14px 20px; margin:16px 0 }
+  .lab::before { content:"Lab — "; font-weight:700; color:var(--blue) }
+  details { border:1px solid var(--border); border-radius:10px; padding:12px 16px; margin-bottom:10px; background:var(--surface) }
+  summary { cursor:pointer; font-weight:600 }
+  details p { margin:10px 0 2px; color:var(--ink2) }
+  .navrow { display:flex; justify-content:space-between; gap:12px; margin-top:30px }
+  .navrow a { font-weight:700; text-decoration:none }
+  .footer { color:var(--muted); font-size:.9rem; margin-top:40px; border-top:1px solid var(--grid); padding-top:16px }
+  .intro { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:26px 30px; margin:26px 0 }
+</style>
+</head>
+<body>
+<main>
+
+  <p class="kicker"><a href="index.html">← Syllabus</a> · Unit 2 of 9 · ≈ 2 hours</p>
+  <h1>The artifact — anatomy of a promise</h1>
+  <p class="lede">Everything in RegContest flows through one data structure. This unit takes the
+  contestability artifact apart bolt by bolt: why it's a file and not a webpage, why each of its
+  four parts is load-bearing, why versions are pinned, how privacy is engineered, and why the
+  signature scheme was chosen — with the tampering numbers that vindicate it.</p>
+
+  <div class="intro">
+    <p><strong>The design stance to watch:</strong> the artifact is a <em>promise object</em>.
+    Every choice below can be re-derived from one question — “does this keep the promise
+    checkable by the weakest party in the room (Meera, offline, years later, against a bank that
+    may have changed everything since)?” When you're unsure why a decision went a certain way,
+    re-ask that question.</p>
+  </div>
+
+  <!-- D6 -->
+  <section class="dfile" id="d6">
+    <header><span class="did">Decision file D6</span><h2>A self-contained signed file — not a portal, not a log</h2></header>
+    <div class="dbody">
+      <h4>Context</h4>
+      <p>The decision's justification must reach the customer somehow. The delivery mechanism
+      determines who controls the evidence afterwards — which is the whole game.</p>
+      <h4>The options on the table</h4>
+      <div class="whatif"><span class="alt">A bank portal (“log in to see why”).</span> <span class="tag fail">FAILS THE WEAKEST-PARTY TEST</span>
+        <p><em>Play it forward:</em> the reasons live on the bank's servers, rendered by the
+        bank's code, changeable by the bank at any time. When Meera's appeal hardens into a
+        dispute two years later, she holds… a memory of a webpage. The bank can (even
+        innocently, via a redesign) alter what's shown. Regulators auditing thousands of
+        decisions must scrape a UI. Every downstream guarantee dies at “trust the portal.”
+        <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">An internal audit log (bank keeps everything, produces on demand).</span> <span class="tag fail">FAILS ON ASYMMETRY</span>
+        <p><em>Play it forward:</em> this is roughly today's status quo, and the bank-side
+        governance systems of Unit 1 already do it well. The customer must <em>request</em>
+        evidence from the party she is disputing with — discovery through the adversary. Slow by
+        construction, and unverifiable when it arrives (how would she know the log wasn't
+        edited?). <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">A human-readable letter (PDF of reasons).</span> <span class="tag viable">VIABLE AS A VIEW, NOT AS THE OBJECT</span>
+        <p><em>Play it forward:</em> better than nothing — US adverse-action notices are this —
+        but a prose letter cannot be <em>machine-processed</em>: no engine can settle an appeal
+        against a paragraph, no verifier can check a sentence's signature covers its meaning.
+        The project's answer: the letter is a <em>rendering</em> of the artifact (step 3 of
+        Meera's journey), never the artifact itself. Keep both layers; know which is
+        authoritative. <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">A self-contained, signed, machine-verifiable file handed to the customer.</span> <span class="tag chosen">CHOSEN</span></div>
+      <h4>The choice, and why</h4>
+      <p>Self-containment moves custody of the evidence to the weakest party. With only the file
+      and the bank's public key, anyone — Meera, her lawyer, a regulator, a journalist's script —
+      can verify what was decided, why, and how to contest, <em>with no further cooperation from
+      the bank</em>. That single property is what makes the re-decision engine, the E3
+      verification experiment, the Merkle disclosure scheme, and the regulator-as-adversary
+      story (Unit 8) possible. Notice how many later decisions are really this one echoing.</p>
+      <div class="analogy">the difference between “your marks are in the school office, come
+      look through the window” and “here is your marksheet, stamped and signed — any college can
+      check the stamp.” Portable, verifiable custody is what makes a document a <em>credential</em>
+      instead of a claim.</div>
+      <div class="evidence">E3: 453/453 artifacts pass independent verification — the “anyone
+      can check the stamp” property, exercised mechanically. <span class="tag meas">MEASURED</span></div>
+      <p class="reversal">If a trusted third-party escrow for decision records existed (a
+      regulator-run store banks must write to), the self-containment requirement could relax —
+      custody would sit with the referee instead of the customer. No such infrastructure exists
+      in any market today.</p>
+      <div class="lab">Take Meera's artifact from Part 1 (Slide 3). List which of its fields a
+      <em>portal</em> could silently change after the fact, and what each change would do to her
+      appeal. That list is the threat model D11 will answer.</div>
+    </div>
+  </section>
+
+  <!-- D7 -->
+  <section class="dfile" id="d7">
+    <header><span class="did">Decision file D7</span><h2>Four mandatory parts — a drop-one analysis</h2></header>
+    <div class="dbody">
+      <h4>Context</h4>
+      <p>The artifact carries bound policy clauses, minimal counterfactuals, a pre-computed
+      appeal path, and a causal derivation tree. Four parts is a lot of engineering. The
+      cleanest way to justify each is destructive: remove one and watch which promise dies.
+      (This drop-one habit returns, industrialized, as the ablation experiments of Unit 8.)</p>
+      <h4>What happens if you drop each part</h4>
+      <div class="whatif"><span class="alt">Drop the bound policy clauses.</span> <span class="tag fail">KILLS “WHY”</span>
+        <p>Meera is back to “does not meet our criteria.” The re-decision engine also loses its
+        easiest wins: hard clauses are re-checked analytically (Unit 3, D17), and that requires
+        the clause, its threshold, and the actual value to be <em>in hand</em>. And E5's
+        regulation mapping has nothing to map — the RBI-compliance story evaporates.
+        <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Drop the minimal counterfactuals.</span> <span class="tag fail">KILLS “WHAT WOULD CHANGE IT”</span>
+        <p>The artifact explains but doesn't guide: Meera knows she failed the FOIR cap, not
+        what the smallest sufficient fix is. Recourse becomes guesswork; the appeal path loses
+        its targets (each evidence option points at the counterfactual it satisfies). The
+        “14 days” doesn't return, but the “no path” problem from Unit 1 does.
+        <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Drop the appeal path.</span> <span class="tag fail">KILLS “THE REFEREE”</span>
+        <p>Reasons and fixes with no procedure: Meera knows exactly why and exactly what — and
+        still has to phone a call centre. SLA promises disappear, and with them the thing RBI §6
+        actually regulates. The artifact becomes explainable-AI output with a signature.
+        <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Drop the causal derivation tree.</span> <span class="tag fail">KILLS AUDITABILITY (SLOWLY)</span>
+        <p>The subtlest loss. Meera's immediate appeal still works — but a regulator
+        reconstructing <em>how</em> inputs became a decision (which clause fired first? what did
+        the model contribute vs. the policy?) has only endpoints, no chain. Disputes about
+        process (“the bank applied the policy in the wrong order”) become unresolvable. This is
+        the part you never miss until the audit. <span class="tag reas">REASONED</span></p></div>
+      <h4>The choice, and why</h4>
+      <p>Keep all four — because they answer four <em>different</em> questions (“why?”, “what
+      would change it?”, “how do I proceed?”, “how exactly did this happen?”) asked by three
+      different audiences (customer, engine, auditor). The temptation to trim is real: each part
+      costs assembly time inside the 100 ms budget (D12). The measured 79.795 ms p95 with all
+      four aboard is what makes “keep everything” affordable rather than noble.</p>
+      <div class="evidence">assembly with all four parts + signing lands at 79.795 ms p95,
+      inside the &lt;100 ms budget <span class="tag meas">MEASURED</span>. The Phase-2 completeness
+      check on derivation trees is part of the assembler's validation gates.
+      <span class="tag meas">MEASURED</span></div>
+      <p class="reversal">If a product's manifest genuinely had no model component (a pure
+      rules product), the derivation tree could collapse to the clause list — and the manifest
+      mechanism (D24) is exactly where such a variation would be declared, rather than by
+      weakening the base schema.</p>
+      <div class="lab">Write the four questions as column headers. For a college-admission
+      rejection, fill one row: the concrete content each part would hold. Which part was hardest
+      to fill? That's where that domain's contestability research problem lives.</div>
+    </div>
+  </section>
+
+  <!-- D8 -->
+  <section class="dfile" id="d8">
+    <header><span class="did">Decision file D8</span><h2>Pin the versions of everything that decided</h2></header>
+    <div class="dbody">
+      <h4>Context</h4>
+      <p>Every artifact records <code>model_version</code>, <code>policy_bundle_version</code>,
+      and <code>manifest_version</code> — the exact identities of the three things that, with
+      the inputs, determined the outcome. Three string fields; disproportionate consequences.</p>
+      <h4>The options on the table</h4>
+      <div class="whatif"><span class="alt">Don't pin — appeals use “current” versions.</span> <span class="tag fail">FAILS — THE SILENT JUDGE-SWAP</span>
+        <p><em>Play it forward:</em> Meera appeals in July against an April decision. The bank
+        retrained in June. Under “current versions,” her appeal is evaluated by a judge that
+        never saw her case — perhaps stricter, perhaps just different. If she's now rejected,
+        was the original decision wrong, or did the rules move? Nobody can say; the question has
+        become meaningless. Worse: a bank could <em>strategically</em> retrain before processing
+        a batch of appeals. The whole notion of “appeal” presumes a fixed thing being appealed.
+        <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Pin implicitly (timestamps + a deployment log).</span> <span class="tag viable">VIABLE, FRAGILE</span>
+        <p><em>Play it forward:</em> reconstruct which model was live at 14:32:18 UTC from ops
+        records… which live with the bank (see D6's asymmetry), get pruned, and get disputed.
+        Pinning by reference to someone's log is custody by the adversary again.
+        <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Pin explicitly inside the signed artifact.</span> <span class="tag chosen">CHOSEN</span></div>
+      <h4>The choice, and why</h4>
+      <p>Once the versions are <em>inside the signature</em>, the promise's identity is frozen:
+      this decision, by this model, under these rules. Three later mechanisms are built directly
+      on this field trio: the soundness theorem quantifies over a fixed model version;
+      the drift detector (Unit 4, D21) defines “stale” as “version no longer live” and closes
+      validity windows against it; and the replay attack of Unit 8 is <em>defined</em> as
+      presenting an artifact whose pinned version has been superseded — caught 3,600/3,600 times
+      precisely because the pin makes staleness checkable.</p>
+      <div class="evidence">replay experiments: with version-pin + drift guard, 3,600/3,600
+      stale replays escalate; with the guard ablated, 35 unsound answers are served across
+      datasets. The pin is what those 35 disasters bounce off in the defended system.
+      <span class="tag meas">MEASURED</span></div>
+      <p class="reversal">None foreseeable — pinning costs three strings and buys the identity
+      of the promise. This is the closest thing in the course to a free lunch; the reversal test
+      exists to notice there isn't one.</p>
+      <div class="lab">Meera's April artifact promises “EMI ≤ ₹16,000 → approved.” In June the
+      bank retrains stricter. Walk both worlds for her July appeal (pinned vs. unpinned) to
+      their endings — who bears the retraining risk in each world? Notice pinning doesn't
+      eliminate the risk; it <em>assigns</em> it to the party who chose to retrain, and D21 is
+      the machinery of that assignment.</div>
+    </div>
+  </section>
+
+  <!-- D9 -->
+  <section class="dfile" id="d9">
+    <header><span class="did">Decision file D9</span><h2>A hashed subject reference — privacy by construction</h2></header>
+    <div class="dbody">
+      <h4>Context</h4>
+      <p>Artifacts must be retrievable by their owner, and an artifact store will hold millions
+      of them. But an artifact is a dossier: income, EMIs, credit score. Whose name sits on it?</p>
+      <h4>The options on the table</h4>
+      <div class="whatif"><span class="alt">Raw customer ID on every artifact.</span> <span class="tag fail">FAILS PRIVACY LAW &amp; PRUDENCE</span>
+        <p><em>Play it forward:</em> the store becomes a PII honeypot — one breach leaks a
+        queryable database of financial lives keyed by identity. Data-protection law (GDPR;
+        India's DPDP Act) treats such stores harshly; every insider with store access can look
+        up any customer. The threat model of Unit 8 would gain an actor it cannot mitigate.
+        <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Fully anonymous artifacts.</span> <span class="tag fail">FAILS RETRIEVAL</span>
+        <p><em>Play it forward:</em> Meera cannot fetch her own artifact; the bank cannot link an
+        appeal to its decision without rebuilding the identity linkage elsewhere (and now
+        <em>that</em> linkage is the honeypot, unregulated by the schema). Anonymity that breaks
+        the core function just relocates the problem. <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">A hashed subject reference (<code>subject_ref</code>).</span> <span class="tag chosen">CHOSEN</span>
+        <p>A one-way fingerprint of the customer's identity: Meera (who knows her own identity)
+        can derive her hash and retrieve her artifacts; a store-reader sees only
+        <code>cust_hash_a91f4…</code>, which cannot be walked backwards to a person.</p></div>
+      <h4>The choice, and why</h4>
+      <p>The hash gives asymmetric capability: the owner can prove “this is mine”; a browser of
+      the store learns nothing about who is who. It keeps the store PII-light (breach blast
+      radius shrinks; insider browsing yields pseudonyms), while retrieval — the actual
+      requirement — survives. This is the smallest instance of a pattern the course meets twice
+      more (Merkle disclosure in Unit 4, one-bit bands in Unit 7): <strong>reveal the minimum
+      that keeps the function alive.</strong> Notice the trio forms a ladder: field-level
+      privacy (D9), document-level privacy (D22), model-level privacy (D35).</p>
+      <p class="reversal">A regulator could mandate stronger unlinkability (e.g., per-artifact
+      salted references so even two artifacts of the same customer can't be linked). That
+      strengthens privacy but complicates “show me all my decisions” — a manifest-level policy
+      choice, which is where it would live.</p>
+      <div class="lab">The store leaks tomorrow. Write the two-sentence breach notification in
+      the raw-ID world, then in the hashed world. The difference between those sentences is what
+      “privacy by construction” buys, in prose a 10th-grader's parent would understand.</div>
+    </div>
+  </section>
+
+  <!-- D10 -->
+  <section class="dfile" id="d10">
+    <header><span class="did">Decision file D10</span><h2>A versioned, lockable schema</h2></header>
+    <div class="dbody">
+      <h4>Context</h4>
+      <p>The artifact's shape will evolve — Phase-2 proved it (certificates, Merkle roots, and
+      flow traces all arrived in v0.2). But artifacts are <em>long-lived promises</em>: a v0.1
+      artifact issued in May must still verify and still support appeals after the world moves
+      to v0.2. Schema evolution for promise objects is harder than for ordinary data.</p>
+      <h4>The options on the table</h4>
+      <div class="whatif"><span class="alt">Schemaless JSON (“we'll be careful”).</span> <span class="tag fail">FAILS SLOWLY, THEN SUDDENLY</span>
+        <p><em>Play it forward:</em> for weeks, nothing bad happens — that's the trap. Then a
+        field gets renamed, and every stored artifact becomes ambiguous: old verifiers reject
+        new artifacts, new engines misread old ones, and nobody can say which readings are
+        <em>correct</em> because correctness was never pinned. For a promise object this is
+        fatal: the promise's meaning must not depend on which week you read it.
+        <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Free evolution with migrations (rewrite old artifacts to the new shape).</span> <span class="tag fail">FAILS — YOU MAY NOT TOUCH SIGNED HISTORY</span>
+        <p><em>Play it forward:</em> migration means <em>editing signed documents</em> — the
+        signature breaks by design (that's what signatures are for). Re-signing rewritten
+        history is indistinguishable from tampering. Databases migrate; promises don't.
+        <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Versioned schema, locked at a date, extended via new versions + manifest-declared extensions.</span> <span class="tag chosen">CHOSEN</span>
+        <p>v0.1 was drafted, locked at a declared week, and never edited after; Phase-2's
+        additions became v0.2, a separate document. Every artifact declares its
+        <code>artifact_version</code>; runtimes handle each version they know.</p></div>
+      <h4>The choice, and why</h4>
+      <p>The payoff is concrete and visible in the code: the Phase-2 engine keeps the Phase-1
+      witness logic as <code>mode="witness"</code> and uses it as <strong>the fallback for v0.1
+      artifacts</strong> — old promises are honoured by the old rules, forever, while new
+      artifacts get the stronger machinery. That's what “schema-evolvable” means operationally:
+      not that change is easy, but that <em>change never orphans a promise</em>. The lock-date
+      discipline also forced early design care (you write a schema differently when you know
+      editing it later is forbidden).</p>
+      <div class="evidence">v0.1 → v0.2 happened for real under this policy, with the witness
+      fallback shipped and tested (24 Phase-2 tests green, and Phase-1's own 10-test battery
+      retained). The policy survived contact with actual evolution. <span class="tag meas">MEASURED</span></div>
+      <p class="reversal">If artifacts were short-lived (expired in days), migration pressure
+      would vanish and versioning could be looser. The 60-day validity windows and multi-year
+      audit horizons are what make the strict policy necessary.</p>
+      <div class="lab">Your school changes its marksheet format. Write the one rule that
+      guarantees a 2015 marksheet is still readable and still trusted in 2030. Compare with
+      your phone's inability to open a document from ten years ago — what did the phone's
+      ecosystem choose instead, and why is that intolerable here?</div>
+    </div>
+  </section>
+
+  <!-- D11 -->
+  <section class="dfile" id="d11">
+    <header><span class="did">Decision file D11</span><h2>Ed25519 signatures, with an honest HMAC fallback</h2></header>
+    <div class="dbody">
+      <h4>Context</h4>
+      <p>Everything above assumed “signed.” Now choose the machinery. Constraints: verification
+      must be possible by <em>outsiders</em> (Meera, regulators) without secrets; signing must
+      fit inside the 100 ms assembly budget; the implementation must be boring (crypto is the
+      one place novelty is a defect).</p>
+      <h4>The options on the table</h4>
+      <div class="whatif"><span class="alt">No signature (“the store is access-controlled”).</span> <span class="tag fail">FAILS — MEASURED</span>
+        <p><em>Play it forward:</em> integrity now rests on the store's honesty — the exact party
+        the dispute is <em>with</em>. Any insider edit is invisible; any customer-side forgery
+        claim is unresolvable (“your file differs from ours” — whose is real?). This alternative
+        was effectively measured: with verification disabled, 285 of 900 tampered artifacts
+        would be accepted by the engine. <span class="tag meas">MEASURED</span></p></div>
+      <div class="whatif"><span class="alt">HMAC (symmetric authentication).</span> <span class="tag viable">VIABLE ONLY AS A DEGRADED MODE</span>
+        <p><em>Play it forward:</em> HMAC needs the <em>same secret key</em> to create and to
+        verify. So outsiders can't verify (no public key exists), or the bank hands out the
+        secret — with which anyone can also <em>forge</em>. The customer-verifiability promise
+        dies. The slice keeps HMAC only as an explicit fallback so the demo runs where the
+        crypto library is unavailable — a dependency-availability decision, documented as such,
+        never presented as equivalent. <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">RSA signatures.</span> <span class="tag viable">VIABLE, STRICTLY WORSE HERE</span>
+        <p><em>Play it forward:</em> it would work. But RSA keys and signatures are an order of
+        magnitude larger (bloating every artifact), signing is slower (pressuring the latency
+        budget), and safe parameterization has more foot-guns. Nothing RSA offers is needed
+        here. <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Blockchain anchoring.</span> <span class="tag fail">FAILS ON FIT AND COST</span>
+        <p><em>Play it forward:</em> the fashionable option. But a public chain adds: per-decision
+        transaction cost and latency (goodbye 100 ms), a public record of decision <em>existence</em>
+        (a privacy leak D9 just worked to prevent), governance questions (which chain? who runs
+        it?), and — decisively — nothing the use case needs: the trust problem is “did the
+        <em>bank</em> say this?”, which one signer's key answers. Blockchains solve multi-party
+        consensus, which is not the problem. A private “WORM store” (write-once read-many) in
+        the full design covers the immutability need without any of this. <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Ed25519 (modern elliptic-curve signatures).</span> <span class="tag chosen">CHOSEN</span></div>
+      <h4>The choice, and why</h4>
+      <p>Ed25519 is the current boring-excellent default: tiny keys (32 bytes) and signatures
+      (64 bytes), microsecond-scale operations (invisible inside the 80 ms assembly), no
+      parameter choices to get wrong, first-class support in the standard Python
+      <code>cryptography</code> library. “Boring-excellent” is the crypto ideal: the decision
+      note is short precisely because the option is good.</p>
+      <div class="evidence">tamper battery: 900/900 tampered artifacts caught with verification
+      on; 285/900 would be accepted with it off. E3's 453/453 verifications are this signature
+      doing its everyday job. <span class="tag meas">MEASURED</span></div>
+      <p class="reversal">Two named futures: key rotation and custody hardening are scheduled
+      in the deployment phase (P4); and if quantum-resistant signatures become mandated for
+      financial infrastructure, the <code>signature</code> field's scheme-prefix
+      (<code>"ed25519:…"</code>) is the seam where a new scheme slots in — the prefix exists
+      <em>because</em> this reversal was foreseen.</p>
+      <div class="lab">Explain to a friend why “the bank checks its own HMAC” protects the bank
+      but not Meera, in three sentences, without the word “key.” (Hint: who can create, who can
+      check, and what does that let the creator later deny?)</div>
+    </div>
+  </section>
+
+  <!-- D12 -->
+  <section class="dfile" id="d12">
+    <header><span class="did">Decision file D12</span><h2>Atomic generation, under an explicit 100 ms budget</h2></header>
+    <div class="dbody">
+      <h4>Context</h4>
+      <p>When is the artifact built? The schema's answer: <em>atomically</em> with the decision —
+      one cannot exist without the other, and the pair returns together. That's a strong
+      constraint, and it's what the entire 100 ms performance story exists to protect.</p>
+      <h4>The options on the table</h4>
+      <div class="whatif"><span class="alt">Async generation (decide now, build the artifact in the background).</span> <span class="tag fail">FAILS ON THE GAP</span>
+        <p><em>Play it forward:</em> there is now a window — milliseconds to minutes — in which a
+        decision exists without its justification. Windows never stay small: queues back up,
+        workers die, and some fraction of decisions end up permanently artifact-less (exactly
+        the customers with the worst luck, i.e., the ones who most need to appeal). “Every
+        decision has an artifact” degrades to “most decisions, usually, eventually.” A
+        guarantee with a gap is a statistic. <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">On-request generation (build it when the customer asks).</span> <span class="tag fail">FAILS ON RECONSTRUCTION</span>
+        <p><em>Play it forward:</em> to build Meera's artifact in July for an April decision you
+        must re-create April: that model version, that policy bundle, those exact inputs. But
+        D8/D21 taught us the world drifts — the April model may be archived, the policy
+        superseded. Reconstruction after drift is somewhere between expensive and impossible,
+        and unverifiable either way (“trust us, this is what April would have said”). The
+        counterfactuals and certificates <em>must</em> be computed while the deciding model is
+        alive and in hand. <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Atomic, synchronous, budgeted.</span> <span class="tag chosen">CHOSEN</span></div>
+      <h4>The choice, and why</h4>
+      <p>Atomicity is what entitles the project to say “contestability-<em>by-construction</em>”:
+      the property holds because the construction makes the alternative unrepresentable, not
+      because a process promises to catch up. The cost is honest and explicit: artifact assembly
+      sits on the decision's critical path, so it must be <em>fast</em>, hence the pre-declared
+      &lt;100 ms p95 budget — chosen because sub-100 ms is imperceptible inside a seconds-scale
+      loan decision. Declaring the budget <em>before</em> measuring is the small-scale version
+      of pre-registration (Unit 8, D43): it prevents “whatever we got” from being re-labeled as
+      “what we aimed for.”</p>
+      <div class="evidence">assembly + signing: 79.795 ms p95 — inside budget with ~20% headroom;
+      re-decision stays off the model and lands at 0.9513 ms p95. <span class="tag meas">MEASURED</span></div>
+      <p class="reversal">If a product's decision were itself real-time-critical (say, card
+      authorization at ~10 ms), the 100 ms budget would be unaffordable and a redesign would be
+      forced (pre-computed artifact templates per decision band, filled at authorization time).
+      That would be a genuinely different paper — the reversal test names the frontier where
+      this architecture stops.</p>
+      <div class="lab">Estimate: a mid-size bank makes 1 million retail credit decisions a
+      year. At 80 ms artifact overhead each, how much total compute time per year does
+      contestability cost? (≈ 22 hours of one core.) Now price 14-day manual grievances for even
+      1% of those decisions at one human-hour each (≈ 10,000 human-hours). Write the one-line
+      argument to a bank CFO.</div>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <div class="intro">
+    <h3>Unit 2 self-check</h3>
+    <details><summary>1 · State the “weakest-party test” and show it deciding D6.</summary>
+      <p>Does the design keep the promise checkable by the least powerful actor — the customer, offline, later, without the bank's cooperation? Portals and audit logs fail (custody stays with the bank); a self-contained signed file passes, which is why it won.</p></details>
+    <details><summary>2 · Which artifact part could you drop with the least <em>immediate</em> harm, and why is dropping it still wrong?</summary>
+      <p>The causal derivation tree — Meera's appeal works without it. But process-level disputes and audits become unresolvable, and that harm arrives exactly when stakes are highest. Parts can be load-bearing for different audiences on different timescales.</p></details>
+    <details><summary>3 · Why is version pinning described as <em>assigning</em> retraining risk rather than eliminating it?</summary>
+      <p>Someone must bear the risk that the model changes between decision and appeal. Unpinned, it silently falls on the customer (judged by a stranger). Pinned, it falls on the bank that chose to retrain — made operational by drift closing validity windows and triggering re-notification (D21).</p></details>
+    <details><summary>4 · Your teammate says “HMAC is fine, it's cryptographic.” What single question exposes the problem?</summary>
+      <p>“Who verifies, and what do they need to hold?” HMAC verification requires the signing secret, so either outsiders can't verify or they can forge. Customer-verifiability needs the create/check asymmetry only public-key signatures provide.</p></details>
+    <details><summary>5 · Connect D12's pre-declared latency budget to the honesty guardrail.</summary>
+      <p>Declaring &lt;100 ms before measuring makes the later 79.795 ms a result against a commitment, not a number retro-fitted into a story. Same principle as pre-registration: fix the goalposts before the ball is kicked.</p></details>
+    <details><summary>6 · The unit claims D9, D22 and D35 form a ladder. Name the rungs.</summary>
+      <p>Reveal the minimum that keeps the function alive, at three scales: field level (hashed subject reference), document level (Merkle selective disclosure of artifact fields), model level (one-bit band certificates instead of raw scores).</p></details>
+  </div>
+
+  <div class="navrow">
+    <a href="unit1.html">← Unit 1 — Choosing the battlefield</a>
+    <a href="unit3.html">Unit 3 — The re-decision engine →</a>
+  </div>
+  <p class="footer">RegContest Deep Course · Unit 2 · Decisions D6–D12</p>
+
+</main>
+</body>
+</html>

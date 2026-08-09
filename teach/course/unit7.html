@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit 7 — The theory decisions</title>
+<style>
+  :root { color-scheme: light;
+    --page:#f9f9f7; --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --muted:#898781;
+    --grid:#e1e0d9; --baseline:#c3c2b7; --border:rgba(11,11,11,.10);
+    --blue:#2a78d6; --orange:#eb6834; --good:#006300; --goodfill:#0ca30c; --crit:#d03b3b;
+    --tint-blue:rgba(42,120,214,.07); --tint-orange:rgba(235,104,52,.08);
+    --tint-good:rgba(12,163,12,.08); --tint-crit:rgba(208,59,59,.08); --code-bg:#f2f1ed; }
+  @media (prefers-color-scheme: dark) { :root { color-scheme: dark;
+    --page:#0d0d0d; --surface:#1a1a19; --ink:#fff; --ink2:#c3c2b7; --muted:#898781;
+    --grid:#2c2c2a; --baseline:#383835; --border:rgba(255,255,255,.10);
+    --blue:#3987e5; --orange:#d95926; --good:#0ca30c; --goodfill:#0ca30c; --crit:#e66767;
+    --tint-blue:rgba(57,135,229,.12); --tint-orange:rgba(217,89,38,.12);
+    --tint-good:rgba(12,163,12,.12); --tint-crit:rgba(230,103,103,.12); --code-bg:#232321; } }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--page); color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",sans-serif; line-height:1.65; font-size:17px }
+  main { max-width:960px; margin:0 auto; padding:40px 20px 80px }
+  h1 { font-size:1.95rem; line-height:1.2; margin:0 0 6px }
+  h2 { font-size:1.35rem; margin:0 }
+  h3 { font-size:1.08rem; margin:22px 0 8px }
+  h4 { font-size:.95rem; margin:20px 0 8px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink2) }
+  p { margin:0 0 14px }
+  .kicker { color:var(--ink2); font-size:.95rem; letter-spacing:.04em; text-transform:uppercase; font-weight:600; margin-bottom:10px }
+  .lede { font-size:1.12rem; color:var(--ink2); max-width:47em }
+  table { border-collapse:collapse; width:100%; margin:14px 0; font-size:.94rem }
+  th,td { text-align:left; padding:8px 12px; border-bottom:1px solid var(--grid); vertical-align:top }
+  th { color:var(--ink2); font-weight:600 }
+  .num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap }
+  .overflow { overflow-x:auto }
+  ul,ol { padding-left:22px } li { margin-bottom:6px }
+  a { color:var(--blue) }
+  code, pre { font-family:ui-monospace,Consolas,"Cascadia Mono",monospace; font-size:.88em }
+  pre { background:var(--code-bg); border:1px solid var(--border); border-radius:10px; padding:16px 18px; overflow-x:auto; line-height:1.5 }
+  .dfile { background:var(--surface); border:1px solid var(--border); border-radius:14px; margin:28px 0; overflow:hidden }
+  .dfile > header { padding:16px 26px; background:var(--tint-blue); display:flex; gap:12px; align-items:baseline; flex-wrap:wrap }
+  .dfile .did { font-weight:800; color:var(--blue); white-space:nowrap }
+  .dbody { padding:10px 26px 24px }
+  .tag { display:inline-block; border-radius:999px; padding:1px 10px; font-size:.78rem; font-weight:700; white-space:nowrap; vertical-align:1px }
+  .tag.meas { background:var(--tint-good); color:var(--good) }
+  .tag.reas { background:var(--tint-orange); color:var(--orange) }
+  .tag.plan { background:var(--code-bg); color:var(--ink2) }
+  .tag.fail { background:var(--tint-crit); color:var(--crit) }
+  .tag.viable { background:var(--tint-orange); color:var(--orange) }
+  .tag.chosen { background:var(--tint-blue); color:var(--blue) }
+  .tag.surprise { background:var(--tint-crit); color:var(--crit) }
+  .whatif { border:1px solid var(--border); border-left:4px solid var(--orange); border-radius:0 8px 8px 0; padding:12px 18px; margin:12px 0 }
+  .whatif .alt { font-weight:700 }
+  .whatif p { margin:8px 0 0 }
+  .analogy { background:var(--tint-orange); border-left:4px solid var(--orange); border-radius:0 10px 10px 0; padding:14px 20px; margin:18px 0 }
+  .analogy::before { content:"Think of it like this — "; font-weight:700 }
+  .story { background:var(--tint-blue); border-left:4px solid var(--blue); border-radius:0 10px 10px 0; padding:14px 20px; margin:18px 0 }
+  .evidence { background:var(--tint-good); border-left:4px solid var(--goodfill); border-radius:0 10px 10px 0; padding:14px 20px; margin:18px 0 }
+  .evidence::before { content:"Evidence — "; font-weight:700; color:var(--good) }
+  .warn { background:var(--tint-crit); border-left:4px solid var(--crit); border-radius:0 10px 10px 0; padding:14px 20px; margin:18px 0 }
+  .warn::before { content:"Careful — "; font-weight:700; color:var(--crit) }
+  .surprisebox { background:var(--tint-crit); border-left:4px solid var(--crit); border-radius:0 10px 10px 0; padding:14px 20px; margin:18px 0 }
+  .surprisebox::before { content:"The measurement disagreed — "; font-weight:700; color:var(--crit) }
+  .reversal { border-top:1px dashed var(--grid); margin-top:16px; padding-top:12px; color:var(--ink2); font-size:.96rem }
+  .reversal::before { content:"Reversal test — "; font-weight:700; color:var(--ink) }
+  .lab { border:1px dashed var(--blue); background:var(--tint-blue); border-radius:10px; padding:14px 20px; margin:16px 0 }
+  .lab::before { content:"Lab — "; font-weight:700; color:var(--blue) }
+  details { border:1px solid var(--border); border-radius:10px; padding:12px 16px; margin-bottom:10px; background:var(--surface) }
+  summary { cursor:pointer; font-weight:600 }
+  details p { margin:10px 0 2px; color:var(--ink2) }
+  .navrow { display:flex; justify-content:space-between; gap:12px; margin-top:30px }
+  .navrow a { font-weight:700; text-decoration:none }
+  .footer { color:var(--muted); font-size:.9rem; margin-top:40px; border-top:1px solid var(--grid); padding-top:16px }
+  .intro { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:26px 30px; margin:26px 0 }
+  /* small chart */
+  .crow { display:grid; grid-template-columns:190px 1fr 86px; gap:10px; align-items:center; margin-bottom:7px }
+  .crow .rlabel { font-size:.9rem; color:var(--ink2); text-align:right }
+  .crow .rvalue { font-size:.9rem; font-variant-numeric:tabular-nums }
+  .track { border-left:2px solid var(--baseline); padding:2px 0 }
+  .bar { position:relative; height:16px; border-radius:0 4px 4px 0; background:var(--blue); min-width:2px }
+  .bar.s2 { background:var(--orange) }
+  .bar:hover::after { content:attr(data-tip); position:absolute; left:8px; top:-32px; white-space:nowrap;
+    background:var(--ink); color:var(--page); font-size:.78rem; padding:3px 10px; border-radius:6px; z-index:2 }
+  .legend { display:flex; gap:18px; margin:6px 0 12px; font-size:.88rem; color:var(--ink2) }
+  .legend .sw { display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:6px; vertical-align:-1px; background:var(--blue) }
+  .legend .sw.s2 { background:var(--orange) }
+  @media (max-width:620px){ .crow { grid-template-columns:110px 1fr 74px } }
+</style>
+</head>
+<body>
+<main>
+
+  <p class="kicker"><a href="index.html">← Syllabus</a> · Unit 7 of 9 · ≈ 2.5 hours</p>
+  <h1>The theory decisions</h1>
+  <p class="lede">The unit where the project stops being an architecture and starts being
+  mathematics — and where, twice, the experiments refused to agree with the theory's story.
+  How those disagreements were handled is the most valuable thing in this course.</p>
+
+  <div class="intro">
+    <p><strong>Why theory at all?</strong> The hostile review's diagnosis was that novelty was
+    “architectural” — a good arrangement of known parts. Architectural novelty ages badly:
+    someone rearranges the parts differently and your contribution evaporates. Algorithmic and
+    theoretical novelty — a named problem, a theorem, a guaranteed algorithm — is durable
+    property. So Phase 2 of the IEEE track set out to convert the two biggest <em>attacks</em>
+    on the paper into the two biggest <em>contributions</em>. That conversion move (C1 from the
+    extraction attack, C2 from “where do certificates go?”) is worth stealing.</p>
+    <p><strong>Read this unit with your guard up.</strong> Two decision files below contain
+    results that did <em>not</em> come out as hoped. They are labeled
+    <span class="tag surprise">SURPRISE</span>, and they are the reason to trust everything
+    else.</p>
+  </div>
+
+  <!-- D35 -->
+  <section class="dfile" id="d35">
+    <header><span class="did">Decision file D35</span><h2>C1 — one-bit band certificates instead of raw scores</h2></header>
+    <div class="dbody">
+      <h4>Context</h4>
+      <p>Phase-2's certificates carried raw model scores (0.63, 0.71…), signed. A reviewer's
+      attack: a determined customer, or a coalition, files many contests, harvests many signed
+      (point, score) pairs, and trains a copycat of the bank's model — <strong>model
+      extraction</strong>. Transparency for one becomes theft for another. This is a real
+      tension with a real name, and the project decided to formalize rather than dodge it:
+      the <strong>contestability–confidentiality frontier</strong>.</p>
+      <h4>The options on the table</h4>
+      <div class="whatif"><span class="alt">Keep raw scores (simplest; strongest bounds).</span> <span class="tag fail">FAILS THE REVIEW</span>
+        <p><em>Play it forward:</em> raw scores give the tightest possible bracketing (real
+        numbers, not intervals), so coverage is maximal — and you hand an attacker labeled
+        training data with every artifact. Worse for the paper: a theorem claiming artifacts
+        reveal little is <em>false on its face</em> when the artifact contains scores. You
+        cannot argue your way past a document's own contents. <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Add noise to the scores (differential-privacy flavour).</span> <span class="tag fail">FAILS SOUNDNESS — FATALLY</span>
+        <p><em>Play it forward:</em> noisy scores mean the bracket bounds are no longer
+        guaranteed: a certificate might claim 0.63 when the truth is 0.61, and the “proof” it
+        supports becomes a probabilistic claim. The system's one non-negotiable (zero unsound)
+        dies to protect a secondary property. Whenever a privacy fix threatens the core
+        guarantee, the fix is wrong — find another. <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Reveal nothing (customer just gets a decision).</span> <span class="tag fail">FAILS THE PROJECT'S PURPOSE</span>
+        <p><em>Play it forward:</em> perfect confidentiality, zero contestability — the status
+        quo of Unit 1. Note this is the frontier's other endpoint: naming both endpoints is
+        what makes it a <em>frontier</em> rather than a slogan. <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">One-bit band labels: certificates say which side of a decision boundary a certified point falls on.</span> <span class="tag chosen">CHOSEN</span>
+        <p>Replace “this point scores 0.63” with “this point is in the approve band.”
+        Monotone bracketing still works — dominance plus band labels still pins outcomes —
+        while each certificate leaks a single bit rather than a real number.</p></div>
+      <h4>The choice, and why</h4>
+      <p>Band certificates keep the soundness theorems <em>unchanged</em> (the argument was
+      always about order, and a band label is an order statement), preserve most coverage, and
+      shrink per-certificate leakage to the theoretical minimum for a useful answer — hence the
+      claimed <em>leakage-minimality among sound artifact-only responders</em>, with a declared
+      fallback (a one-directional simulation bound) if the full minimality proof resisted. Note
+      the guardrail operating inside the mathematics: the theorem is stated with its fallback
+      pre-declared, so a partial result gets published as a partial result rather than
+      quietly overclaimed.</p>
+
+      <h4>Evidence — and the part that did not go to plan</h4>
+      <p>The empirical companion is an <strong>extraction experiment</strong>: train a surrogate
+      (copycat) model from (a) leaked raw-score certificates, (b) leaked band certificates,
+      (c) decision answers only, (d) direct model queries — and measure each surrogate's
+      fidelity (how often it agrees with the real model). Expected story: (a) leaks most,
+      (b) less, (c) least.</p>
+      <div class="overflow">
+      <table>
+        <tr><th>Attacker's information</th><th class="num">Synthetic</th><th class="num">German</th><th class="num">HELOC</th></tr>
+        <tr><td>Raw-score certificates</td><td class="num">68.7%</td><td class="num">52.9%</td><td class="num">43.2%</td></tr>
+        <tr><td>Band certificates (C1)</td><td class="num">76.2%</td><td class="num">55.2%</td><td class="num">51.9%</td></tr>
+        <tr><td>Decision answers only</td><td class="num">70.0%</td><td class="num">52.2%</td><td class="num">51.1%</td></tr>
+        <tr><td><strong>Direct model queries</strong> (no artifacts needed)</td><td class="num"><strong>71.1%</strong></td><td class="num"><strong>76.1%</strong></td><td class="num"><strong>85.0%</strong></td></tr>
+      </table>
+      </div>
+      <p style="margin-top:-4px"><span class="tag meas">MEASURED</span> — surrogate fidelity,
+      mean of 10 seeds, ~270–320 leaked certificates per run.</p>
+      <div class="surprisebox">the band-certificate row is <em>not</em> lower than the
+      raw-score row — on all three datasets it is slightly higher. On this metric, C1's
+      leakage-reduction story is unsupported. A reviewer caught the reason: <strong>global
+      surrogate fidelity is not the attacker's actual objective</strong>. A model thief cares
+      about faithfully reproducing behaviour <em>near the leaked points</em> (that's where the
+      decisions worth stealing live), not about average agreement across the whole input space —
+      and averaged over everything, coarse band labels can regularize a surrogate into looking
+      <em>more</em> agreeable than noisy real-valued targets do. The fix is a
+      <strong>local extraction metric</strong> measured on perturbation neighbourhoods of the
+      leaked artifacts, alongside the global one. It is item A3 of the hardening programme:
+      <span class="tag plan">PLANNED / NOT RUN</span>. Until it runs, the honest statement is
+      “C1's leakage advantage is argued theoretically and <em>not yet demonstrated
+      empirically</em>” — and the course states it that way because the project does.</div>
+      <p>One row <em>does</em> carry good news, and it's the row people forget to look at:
+      direct model queries beat every artifact-based attack on both real datasets (76.1% and
+      85.0% vs 43–56%). Anyone who can query the bank's scoring API learns far more than any
+      artifact leaks. That reframes the whole worry: artifacts are not the weak link, and the
+      paper can say so with numbers. <span class="tag meas">MEASURED</span></p>
+      <p class="reversal">If the local metric (A3) also shows no advantage for bands, the
+      honest outcome is to keep C1 for its <em>theoretical</em> property (a one-bit channel is
+      provably narrower than a real-valued one) while reporting that measured extraction did
+      not distinguish them — and to say plainly that the empirical case rests on the
+      query-access comparison. A theory whose experiment disagrees is not automatically wrong;
+      it is automatically <em>reportable</em>.</p>
+      <div class="lab">Design the local metric yourself before reading A3's description again.
+      You have 300 leaked artifacts. Write the three-step procedure: what points do you sample,
+      what do you compare, what number do you report? Then say why your metric is closer to
+      what a thief wants than “agreement over random inputs.”</div>
+    </div>
+  </section>
+
+  <!-- D36 -->
+  <section class="dfile" id="d36">
+    <header><span class="did">Decision file D36</span><h2>Cutoff-free artifacts — closing a gap a reviewer found in a theorem</h2></header>
+    <div class="dbody">
+      <h4>Context</h4>
+      <p>A theorem in the paper (call it Thm. 3) bounded what an artifact reveals. A reviewer
+      read the artifact schema instead of the theorem's assumptions and found the mismatch:
+      artifacts carried a <code>decision_cutoffs</code> field — the numeric thresholds
+      separating bands (e.g., approve at ≥ 0.60). Numeric cutoffs are exactly the kind of
+      internal detail the theorem implied artifacts didn't contain. The proof wasn't
+      <em>wrong</em>; it was quantifying over less than the artifact actually held. That is
+      review killer K2.</p>
+      <h4>The options on the table</h4>
+      <div class="whatif"><span class="alt">Soften the theorem to match the artifact.</span> <span class="tag viable">VIABLE, WEAKENING</span>
+        <p><em>Play it forward:</em> restate the result as “reveals little <em>apart from the
+        cutoffs</em>.” Honest, immediately available — and it hands every future reviewer a
+        carve-out to poke at, and cedes the clean claim that made C1 interesting.
+        <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Argue cutoffs are harmless (“banks publish criteria anyway”).</span> <span class="tag fail">FAILS AS ARGUMENT</span>
+        <p><em>Play it forward:</em> maybe true in some markets, but it converts a mathematical
+        claim into a policy opinion — and reviewers correctly refuse to grade opinions as
+        theorems. <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Remove the cutoffs from the artifact entirely.</span> <span class="tag chosen">CHOSEN</span>
+        <p>The realization that makes it possible: <em>band-mode re-decisioning never needed the
+        numbers.</em> If certificates carry band labels (D35) and the engine reasons by
+        dominance between labeled points, the arithmetic thresholds are never consulted. They
+        were in the artifact by inheritance from raw-score mode, not by necessity. So: ship a
+        pure-band artifact variant containing only points, bands, and signatures; keep the
+        numeric-cutoff variant as an internal/audit mode. Thm. 3 is then restated over the
+        <em>entire</em> artifact contents — airtight, because there is nothing else in there.</p></div>
+      <h4>The choice, and why</h4>
+      <p>This is the unit's purest lesson in how to respond to a caught gap. The weak response
+      patches the <em>claim</em>; the strong response changes the <em>artifact</em> so the
+      strong claim becomes true. Ask always: “can I make the objection factually inapplicable
+      rather than rhetorically survivable?” The cost was small (the field was vestigial); the
+      gain is a theorem with no carve-out — and, incidentally, a smaller artifact.</p>
+      <div class="evidence">the enabling property is already measured: band-mode re-decisioning
+      agrees with score-mode everywhere it applies —
+      <code>band_mismatches_total = 0</code> on all three datasets, all seeds. The band path
+      isn't a downgrade; it's the same decisions by narrower means.
+      <span class="tag meas">MEASURED</span> · shipping the cutoff-free variant and re-running
+      the E4/band-equivalence batteries against it is hardening item A1:
+      <span class="tag plan">PLANNED / IN PROGRESS</span></div>
+      <p class="reversal">If a regulator required published numeric cutoffs (a transparency
+      mandate), the cutoff-carrying variant returns as the compliant mode — and Thm. 3 reverts
+      to its softened form for that mode, stated explicitly. Two modes, two honest claims, no
+      blurring.</p>
+      <div class="lab">Find a claim in your own writing with a hidden carve-out (“this works,
+      except when…”). Write both responses: (a) the softened claim, (b) the design change that
+      makes the exception impossible. Estimate the cost of (b). Most of the time it's cheaper
+      than you fear — that's why this move is underused.</div>
+    </div>
+  </section>
+
+  <!-- D37 -->
+  <section class="dfile" id="d37">
+    <header><span class="did">Decision file D37</span><h2>C2 — placement theory, and the day uniform beat greedy</h2></header>
+    <div class="dbody">
+      <h4>Context</h4>
+      <p>An artifact carries a budget of k certificates. Which points should they be? Phase-2
+      scattered them; the IEEE track set out to make placement a theory with a guarantee — the
+      second new contribution.</p>
+      <h4>The options on the table</h4>
+      <div class="whatif"><span class="alt">Uniform placement (spread certificates evenly over the feature lattice).</span> <span class="tag viable">VIABLE — AND THE EVENTUAL WINNER AT LARGE k</span>
+        <p><em>Play it forward:</em> simple, distribution-free, no assumptions about which
+        contests will arrive. Predicted weakness: it “wastes” certificates in regions nobody
+        contests. Hold that prediction — the data has opinions.</p></div>
+      <div class="whatif"><span class="alt">Hand-tuned placement by domain intuition.</span> <span class="tag fail">FAILS AS SCIENCE</span>
+        <p><em>Play it forward:</em> unprincipled, unpublishable, and unportable to a new
+        manifest — every product would need an expert. It also can't be beaten <em>or</em>
+        verified, which is the tell of a non-scientific method. <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Exact optimal placement (search all k-subsets).</span> <span class="tag fail">FAILS COMPUTATIONALLY</span>
+        <p><em>Play it forward:</em> combinatorially explosive — choosing 20 points from a
+        lattice of thousands is astronomically many subsets, per artifact, inside an 80 ms
+        budget. Optimality is not on the menu; a guarantee <em>relative</em> to it is.
+        <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Greedy placement with a proven approximation guarantee.</span> <span class="tag chosen">CHOSEN (as the theory contribution)</span>
+        <p>Prove the coverage objective is <strong>monotone submodular</strong> (diminishing
+        returns — each new certificate adds less than the last, because earlier ones already
+        cover the easy contests), which yields the classical result that greedy achieves
+        ≥ (1 − 1/e) ≈ 63% of optimal coverage. Bonus structure: the decision point itself is a
+        free, already-placed <em>anchor</em>, which is what makes the coverage function
+        well-behaved (the “anchored-coverage lemma”).</p></div>
+      <h4>The evidence — and the second surprise</h4>
+      <p>The sensitivity grid runs both arms at k ∈ {5, 10, 20, 40, 80}, ten seeds, three
+      datasets. Escalation (lower is better):</p>
+      <div style="margin:14px 0">
+        <div style="font-weight:700;margin-bottom:2px">HELOC — escalation vs certificate budget k</div>
+        <div class="chart-sub" style="color:var(--ink2);font-size:.88rem;margin-bottom:10px">mean of 10 seeds; 0 unsound at every k in both arms</div>
+        <div class="crow"><span class="rlabel">k=5 · uniform</span><div class="track"><div class="bar" style="width:51.5%" data-tip="51.47% escalated"></div></div><span class="rvalue">51.5%</span></div>
+        <div class="crow"><span class="rlabel">k=5 · greedy</span><div class="track"><div class="bar s2" style="width:40.9%" data-tip="40.92% escalated — greedy wins"></div></div><span class="rvalue">40.9%</span></div>
+        <div class="crow"><span class="rlabel">k=20 · uniform</span><div class="track"><div class="bar" style="width:41.1%" data-tip="41.06% escalated"></div></div><span class="rvalue">41.1%</span></div>
+        <div class="crow"><span class="rlabel">k=20 · greedy</span><div class="track"><div class="bar s2" style="width:40.9%" data-tip="40.92% escalated — dead heat"></div></div><span class="rvalue">40.9%</span></div>
+        <div class="crow"><span class="rlabel">k=80 · uniform</span><div class="track"><div class="bar" style="width:33.2%" data-tip="33.19% escalated — uniform wins"></div></div><span class="rvalue">33.2%</span></div>
+        <div class="crow"><span class="rlabel">k=80 · greedy</span><div class="track"><div class="bar s2" style="width:40.9%" data-tip="40.92% escalated — greedy has stopped improving"></div></div><span class="rvalue">40.9%</span></div>
+        <div class="legend"><span><span class="sw"></span>uniform placement</span><span><span class="sw s2"></span>greedy placement (C2)</span></div>
+      </div>
+      <div class="surprisebox">greedy wins decisively at small budgets (HELOC k=5: 40.9% vs
+      51.5%; German 52.0% vs 59.3%; synthetic 58.3% vs 62.8%) — then <strong>stops improving
+      entirely</strong> while uniform keeps getting better and overtakes it (HELOC k=80: 33.2%
+      vs 40.9%; German 33.7% vs 52.0%). Greedy's escalation is <em>identical at every k</em>,
+      which is the fingerprint of an arm that has saturated: it keeps re-selecting from a
+      small pool of candidates that look best on the <strong>sample of contests it was shown</strong>,
+      and adding budget buys nothing. The diagnosis is <em>distribution shift</em> — greedy
+      optimizes coverage for the contest distribution it was given, and when the real contests
+      differ, its extra certificates land where nobody argues. The (1 − 1/e) guarantee is not
+      violated: it promises ≥63% of optimal <em>for the objective you specified</em>, and the
+      objective was specified from too small a sample (the harness used a handful of contests
+      per artifact). <span class="tag meas">MEASURED</span></div>
+      <h4>What was done about it</h4>
+      <p>Not quiet deletion of the greedy arm; not quoting only k=5. The hardening programme's
+      item A2 is a <strong>properly powered rerun</strong>: raise the placement sample by ≥10×
+      (120+ contests per artifact) and publish <em>both</em> curves either way. The pre-declared
+      readings are written down before the run —
+      <span class="tag plan">PLANNED / NOT RUN</span>:</p>
+      <ul>
+        <li>If powered greedy beats uniform at all k → the submodularity story completes and C2
+        stands as designed.</li>
+        <li>If it still doesn't → the finding is published as a <em>distribution-shift result</em>:
+        greedy placement overfits sampled contest distributions, and uniform is the robust
+        default at large budgets. That is a genuinely useful negative result — and arguably
+        more interesting than the expected one.</li>
+      </ul>
+      <p>Notice the structure: the fallback was declared before the data, so neither outcome
+      can be spun. This is D28's guardrail operating <em>inside</em> a theory contribution, and
+      it is why a reader can trust the k=5 win rather than suspecting it was cherry-picked.</p>
+      <div class="analogy">streetlights again, with the flaw exposed. Greedy places lamps where
+      last month's accident reports cluster. If that report sample is small and unrepresentative,
+      you light three corners brilliantly and leave the road dark — while a dumb even spacing,
+      given enough lamps, lights everything adequately. Optimization is only as good as the
+      demand model you feed it; “optimal for the wrong objective” is a permanent hazard of
+      applied algorithms.</div>
+      <p class="reversal">If real contestation traffic (from a pilot, or the planned 25k-portfolio
+      workflow simulation) showed contests genuinely concentrate near decision boundaries,
+      greedy's premise would be vindicated and the sample-size fix would suffice. Absent that
+      evidence, uniform's robustness is the safer default — which is exactly why measuring
+      real contestation distributions is on the roadmap.</p>
+      <div class="lab">You must place 5 water stations along a marathon route. Design (a) the
+      uniform plan, (b) the greedy plan using a sample of last year's 20 collapse locations.
+      Now suppose this year's weather is different. Write the two-sentence argument for the
+      uniform plan — and then the one experiment that would settle it. You have re-derived A2.</div>
+    </div>
+  </section>
+
+  <!-- D38 -->
+  <section class="dfile" id="d38">
+    <header><span class="did">Decision file D38</span><h2>Exact static verification instead of sampled grid checks</h2></header>
+    <div class="dbody">
+      <h4>Context</h4>
+      <p>Every guarantee in the system rests on the model actually being monotone. Phase-1/2
+      checked this by sampling: generate many input pairs, confirm none violates the ordering.
+      Sampling establishes “no violation found,” which is not “no violation exists” — and the
+      gap between those two sentences is where a soundness theorem could quietly die.</p>
+      <h4>The options on the table</h4>
+      <div class="whatif"><span class="alt">Denser sampling (more pairs, finer grid).</span> <span class="tag fail">FAILS IN PRINCIPLE, NOT JUST IN PRACTICE</span>
+        <p><em>Play it forward:</em> a million samples still leaves uncountably many unchecked
+        points, and violations in tree ensembles are typically <em>localized</em> — thin slabs
+        between split thresholds, exactly what random sampling misses. You can spend unbounded
+        compute and never upgrade the sentence from “not found” to “none.”
+        <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Trust the library's constraint flag.</span> <span class="tag viable">VIABLE, UNVERIFIED</span>
+        <p><em>Play it forward:</em> XGBoost's monotone constraints are well-implemented and
+        probably correct. But “probably, because the library says so” is a strange foundation
+        for a theorem, and it silently assumes the training pipeline applied the flag to the
+        right features (a real, common bug). Verify the artifact you actually shipped, not the
+        intention you had. <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Exact static verification by interval propagation over the dumped ensemble.</span> <span class="tag chosen">CHOSEN</span>
+        <p>Walk the trained trees structurally: for each tree, propagate <em>intervals</em> of
+        feature values through splits and compute sound bounds on the leaf contributions; if
+        every tree is monotone in the declared features, the ensemble's sum is too. No sampling;
+        the check covers the entire input space at once.</p></div>
+      <h4>The choice, and why</h4>
+      <p>It converts an assumption into a checked fact, cheaply, because the model family was
+      chosen (D14!) to make this possible — decision trees are finite, inspectable objects with
+      axis-aligned splits. This is the payoff of that earlier decision arriving three units
+      later, which is worth pausing on: <strong>D14's “provability” criterion looked like a
+      nice-to-have at the time; here it becomes a theorem-grade guarantee that a neural network
+      simply could not have supplied.</strong> Design decisions compound.</p>
+      <div class="evidence"><code>monotone_proven_all_seeds: true</code> — every trained model,
+      every seed, all three datasets, for <em>both</em> XGBoost and LightGBM. Not “no violations
+      sampled”: proven. <span class="tag meas">MEASURED</span></div>
+      <p class="reversal">Model families whose structure resists interval propagation (deep
+      nets, kernel methods) would force a return to sampling — or to the conformal/statistical
+      guarantee class, honestly labeled as weaker (D19's option C). The verifier's existence is
+      thus another argument for the tree-ensemble choice, not just a consequence of it.</p>
+      <div class="lab">Toy verification by hand. A one-tree model: if income &lt; 50k → 0.2;
+      else if EMI &gt; 20k → 0.5; else → 0.8. Is it monotone in income (↑ good) and EMI (↓ good)?
+      Prove it by reasoning over the three regions rather than by trying numbers. Then break it:
+      change one leaf so monotonicity fails, and identify the interval where sampling would
+      likely miss the violation.</div>
+    </div>
+  </section>
+
+  <!-- D39 -->
+  <section class="dfile" id="d39">
+    <header><span class="did">Decision file D39</span><h2>Pull box bounds forward — attacking the monotonicity ceiling early</h2></header>
+    <div class="dbody">
+      <h4>Context</h4>
+      <p>Everything provable so far lives inside F<sub>μ</sub>, the declared monotone feature
+      set. Contests touching anything else escalate by construction — honest, but it caps the
+      system. The mixed-battery numbers make the ceiling concrete: on German, 49.6% of mixed
+      contests fall outside F<sub>μ</sub> (escalation 69.2%); on HELOC, 56.3% (escalation 75.3%);
+      on synthetic, 0% (all features monotone by design — the lab condition flattering the
+      system again). <span class="tag meas">MEASURED</span></p>
+      <p>The generalization that removes the cap: <strong>box bounds</strong> — propagate
+      intervals over feature <em>boxes</em> through the ensemble (the D38 machinery, generalized)
+      to get sound score bounds with <strong>no monotonicity assumption at all</strong>. It was
+      originally scheduled for the future theory paper (P2), safely far away.</p>
+      <h4>The options on the table</h4>
+      <div class="whatif"><span class="alt">Leave it in P2 (the theory paper, months 7–12).</span> <span class="tag viable">VIABLE, SAFE, WEAKER NOW</span>
+        <p><em>Play it forward:</em> the Tier-1 paper ships with the monotone scope and the
+        coverage ceiling stated as a limitation. Reviewer killer K3 (“go deeper”) survives; the
+        paper's theory remains “nice properties of a restricted setting.” Safe, and priced at
+        30–50% acceptance rather than 50–70%. <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Pull it forward into the current paper's hardening phase.</span> <span class="tag chosen">CHOSEN</span>
+        <p>Box bounds subsume the exact verifier (D38 becomes a corollary), extend the
+        re-decidable region into non-monotone features, and upgrade two propositions into
+        consequences of one general theorem. Paired with it: turning the leakage <em>remark</em>
+        into a proven lower bound with a formal responder model — the theory half of C1's
+        story, which D35's measurement showed needs firmer ground.</p></div>
+      <h4>The choice, and why — and the gate</h4>
+      <p>Because K3 is one of the three named killers, and because the item is unusually
+      efficient: one piece of machinery answers a reviewer objection, raises coverage, and
+      simplifies the theorem structure. But — and this is the decision's real content — it was
+      pulled forward <strong>with a gate attached</strong>, not on optimism:</p>
+      <div class="warn"><strong>Gate G-7H (week 6):</strong> box bounds must be conclusive on
+      <strong>≥50%</strong> of the contests that certificates already decide. If the bounds come
+      out too loose to be useful, the declared response is <em>not</em> to quietly drop the item
+      or stretch the deadline: publish the <strong>tightness study</strong> honestly as a
+      finding, keep the monotone scope, and let the paper stand on the rest. Decided in advance,
+      in writing. <span class="tag plan">PLANNED / NOT RUN</span></div>
+      <p>Why the gate matters more than the item: interval propagation over boxes is
+      <em>sound but potentially loose</em> — bounds can be so wide they never pin a decision,
+      making the whole approach technically correct and practically useless. That risk is real
+      and known in advance, so the exit is designed in advance. Compare with the sunk-cost
+      disaster shape: three weeks in, bounds are loose, the author has invested, the deadline
+      looms, and the temptation is to report the few cases where it worked. A pre-declared gate
+      converts that temptation into a scheduled decision.</p>
+      <p class="reversal">The gate <em>is</em> the reversal test, which is what makes this
+      decision file unusual — most decisions need one written for them; this one shipped with
+      its own.</p>
+      <div class="lab">Write gates for the two <span class="tag plan">PLANNED</span> items in
+      this unit (A3's local extraction metric, A2's powered greedy rerun). Each needs: a
+      measurable success criterion, a date, and the exact sentence that gets published if it
+      fails. If you can't write the failure sentence, you haven't designed a gate — you've
+      written a hope.</div>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <div class="intro">
+    <h3>Unit 7 self-check</h3>
+    <details><summary>1 · Why does adding noise to certificate scores fail in a way that band labels don't?</summary>
+      <p>Noise breaks the bounds: a certificate might overstate or understate the true score, so the derived “proof” becomes probabilistic and zero-unsound dies. Band labels are order statements — exactly what the monotone argument already used — so soundness is untouched while the channel narrows to one bit.</p></details>
+    <details><summary>2 · State the extraction result honestly in two sentences, including what it does and does not support.</summary>
+      <p>Measured global surrogate fidelity did not favour band certificates over raw scores (it was slightly higher for bands on all three datasets), so C1's leakage advantage is currently theoretical and not empirically demonstrated; the planned local metric measures the attacker's real objective. What the data does support is that direct query access (76–85% fidelity on real data) leaks far more than any artifact-based route (43–56%).</p></details>
+    <details><summary>3 · D36 contrasts two ways to answer a caught gap. Name them and the general rule.</summary>
+      <p>Patch the claim (soften the theorem to admit cutoffs) versus change the artifact so the strong claim is simply true (remove cutoffs, since band mode never needed them). Rule: prefer making an objection factually inapplicable over making it rhetorically survivable.</p></details>
+    <details><summary>4 · Greedy lost at k=80. Was the (1 − 1/e) guarantee violated? Explain precisely.</summary>
+      <p>No. The guarantee promises ≥63% of optimal <em>for the specified objective</em> — coverage of the contest distribution it was shown. That sample was too small, so greedy optimized a misspecified objective and saturated; uniform, being distribution-free, kept improving with budget. The guarantee held; the objective was wrong.</p></details>
+    <details><summary>5 · What makes the A2 rerun trustworthy in advance?</summary>
+      <p>Both outcomes were written down before the run, with the publication text for each: greedy wins at all k → submodularity story completes; greedy still loses → publish the distribution-shift finding. Pre-declared readings make cherry-picking structurally impossible.</p></details>
+    <details><summary>6 · How does D38 vindicate D14, and what does that teach about design sequencing?</summary>
+      <p>Choosing monotone tree ensembles (D14) for realism, accuracy and “provability” looked like a soft third criterion; three units later it enables exact interval-propagation verification, upgrading a sampled assumption to a proven fact for every seed and both model families. Criteria that seem optional early are often the ones that make late guarantees possible — design decisions compound.</p></details>
+    <details><summary>7 · Why is the coverage ceiling (49.6% / 56.3% outside F<sub>μ</sub>) reported rather than hidden, and what does the synthetic 0% teach?</summary>
+      <p>It defines the frontier the next contribution attacks (box bounds) — a measured limitation is a research agenda. The synthetic 0% is a warning about lab conditions: an all-monotone dataset makes the ceiling invisible, which is precisely why real datasets were brought in (D31/D34).</p></details>
+  </div>
+
+  <div class="navrow">
+    <a href="unit6.html">← Unit 6 — Going scientific</a>
+    <a href="unit8.html">Unit 8 — Adversaries and integrity →</a>
+  </div>
+  <p class="footer">RegContest Deep Course · Unit 7 · Decisions D35–D39 · extraction, sensitivity
+  and verification numbers from <code>ieee/experiments/results.json</code></p>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit 6 — Going scientific</title>
+<style>
+  :root { color-scheme: light;
+    --page:#f9f9f7; --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --muted:#898781;
+    --grid:#e1e0d9; --baseline:#c3c2b7; --border:rgba(11,11,11,.10);
+    --blue:#2a78d6; --orange:#eb6834; --good:#006300; --goodfill:#0ca30c; --crit:#d03b3b;
+    --tint-blue:rgba(42,120,214,.07); --tint-orange:rgba(235,104,52,.08);
+    --tint-good:rgba(12,163,12,.08); --tint-crit:rgba(208,59,59,.08); --code-bg:#f2f1ed; }
+  @media (prefers-color-scheme: dark) { :root { color-scheme: dark;
+    --page:#0d0d0d; --surface:#1a1a19; --ink:#fff; --ink2:#c3c2b7; --muted:#898781;
+    --grid:#2c2c2a; --baseline:#383835; --border:rgba(255,255,255,.10);
+    --blue:#3987e5; --orange:#d95926; --good:#0ca30c; --goodfill:#0ca30c; --crit:#e66767;
+    --tint-blue:rgba(57,135,229,.12); --tint-orange:rgba(217,89,38,.12);
+    --tint-good:rgba(12,163,12,.12); --tint-crit:rgba(230,103,103,.12); --code-bg:#232321; } }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--page); color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",sans-serif; line-height:1.65; font-size:17px }
+  main { max-width:960px; margin:0 auto; padding:40px 20px 80px }
+  h1 { font-size:1.95rem; line-height:1.2; margin:0 0 6px }
+  h2 { font-size:1.35rem; margin:0 }
+  h3 { font-size:1.08rem; margin:22px 0 8px }
+  h4 { font-size:.95rem; margin:20px 0 8px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink2) }
+  p { margin:0 0 14px }
+  .kicker { color:var(--ink2); font-size:.95rem; letter-spacing:.04em; text-transform:uppercase; font-weight:600; margin-bottom:10px }
+  .lede { font-size:1.12rem; color:var(--ink2); max-width:47em }
+  table { border-collapse:collapse; width:100%; margin:14px 0; font-size:.94rem }
+  th,td { text-align:left; padding:8px 12px; border-bottom:1px solid var(--grid); vertical-align:top }
+  th { color:var(--ink2); font-weight:600 }
+  .num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap }
+  .overflow { overflow-x:auto }
+  ul,ol { padding-left:22px } li { margin-bottom:6px }
+  a { color:var(--blue) }
+  code, pre { font-family:ui-monospace,Consolas,"Cascadia Mono",monospace; font-size:.88em }
+  pre { background:var(--code-bg); border:1px solid var(--border); border-radius:10px; padding:16px 18px; overflow-x:auto; line-height:1.5 }
+  .dfile { background:var(--surface); border:1px solid var(--border); border-radius:14px; margin:28px 0; overflow:hidden }
+  .dfile > header { padding:16px 26px; background:var(--tint-blue); display:flex; gap:12px; align-items:baseline; flex-wrap:wrap }
+  .dfile .did { font-weight:800; color:var(--blue); white-space:nowrap }
+  .dbody { padding:10px 26px 24px }
+  .tag { display:inline-block; border-radius:999px; padding:1px 10px; font-size:.78rem; font-weight:700; white-space:nowrap; vertical-align:1px }
+  .tag.meas { background:var(--tint-good); color:var(--good) }
+  .tag.reas { background:var(--tint-orange); color:var(--orange) }
+  .tag.plan { background:var(--code-bg); color:var(--ink2) }
+  .tag.fail { background:var(--tint-crit); color:var(--crit) }
+  .tag.viable { background:var(--tint-orange); color:var(--orange) }
+  .tag.chosen { background:var(--tint-blue); color:var(--blue) }
+  .whatif { border:1px solid var(--border); border-left:4px solid var(--orange); border-radius:0 8px 8px 0; padding:12px 18px; margin:12px 0 }
+  .whatif .alt { font-weight:700 }
+  .whatif p { margin:8px 0 0 }
+  .analogy { background:var(--tint-orange); border-left:4px solid var(--orange); border-radius:0 10px 10px 0; padding:14px 20px; margin:18px 0 }
+  .analogy::before { content:"Think of it like this — "; font-weight:700 }
+  .story { background:var(--tint-blue); border-left:4px solid var(--blue); border-radius:0 10px 10px 0; padding:14px 20px; margin:18px 0 }
+  .evidence { background:var(--tint-good); border-left:4px solid var(--goodfill); border-radius:0 10px 10px 0; padding:14px 20px; margin:18px 0 }
+  .evidence::before { content:"Evidence — "; font-weight:700; color:var(--good) }
+  .warn { background:var(--tint-crit); border-left:4px solid var(--crit); border-radius:0 10px 10px 0; padding:14px 20px; margin:18px 0 }
+  .warn::before { content:"Careful — "; font-weight:700; color:var(--crit) }
+  .reversal { border-top:1px dashed var(--grid); margin-top:16px; padding-top:12px; color:var(--ink2); font-size:.96rem }
+  .reversal::before { content:"Reversal test — "; font-weight:700; color:var(--ink) }
+  .lab { border:1px dashed var(--blue); background:var(--tint-blue); border-radius:10px; padding:14px 20px; margin:16px 0 }
+  .lab::before { content:"Lab — "; font-weight:700; color:var(--blue) }
+  details { border:1px solid var(--border); border-radius:10px; padding:12px 16px; margin-bottom:10px; background:var(--surface) }
+  summary { cursor:pointer; font-weight:600 }
+  details p { margin:10px 0 2px; color:var(--ink2) }
+  .navrow { display:flex; justify-content:space-between; gap:12px; margin-top:30px }
+  .navrow a { font-weight:700; text-decoration:none }
+  .footer { color:var(--muted); font-size:.9rem; margin-top:40px; border-top:1px solid var(--grid); padding-top:16px }
+  .intro { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:26px 30px; margin:26px 0 }
+</style>
+</head>
+<body>
+<main>
+
+  <p class="kicker"><a href="index.html">← Syllabus</a> · Unit 6 of 9 · ≈ 2 hours</p>
+  <h1>Going scientific</h1>
+  <p class="lede">The M.Tech was graded; the hostile review said 6/10 and named why. This unit
+  covers the five decisions that rebuilt the <em>evidence</em> — where new work may live, which
+  real data enters, how much repetition is law, who the rival is, and why the project went
+  hunting for <em>worse</em> accuracy numbers on purpose.</p>
+
+  <div class="intro">
+    <p><strong>Context carried in from Part 2:</strong> the hostile review's harshest subscore
+    was Experiments: 4.5/10 — “synthetic only, task too easy, no baseline, one run.” Notice
+    that all four objections are about <em>evidence quality</em>, not about the system. Unit 6
+    is the systematic demolition of that list. Every decision here answers a named objection;
+    keep the list visible as you read.</p>
+  </div>
+
+  <!-- D30 -->
+  <section class="dfile" id="d30">
+    <header><span class="did">Decision file D30</span><h2>Two tracks, hard walls: fork, don't move</h2></header>
+    <div class="dbody">
+      <h4>Context</h4>
+      <p>New research must now coexist in one repository with a <em>graded academic record</em>
+      (submitted reports, decks, code — evidence of what was examined). The mechanical question
+      “where do new files go?” turns out to be an integrity question wearing overalls.</p>
+      <h4>The options on the table</h4>
+      <div class="whatif"><span class="alt">Keep improving in place (same folders, new commits).</span> <span class="tag fail">FAILS PROVENANCE — RETROACTIVELY</span>
+        <p><em>Play it forward:</em> six months of commits later, the graded artifact no longer
+        exists as an inspectable thing — the reports on disk have drifted from what examiners
+        saw; the slice contains post-submission fixes. If anyone (an examiner, a plagiarism
+        check, a future employer) asks “show me exactly what was graded,” the answer requires
+        git archaeology and trust. And subtly worse: new-paper results become entangled with
+        graded-work claims — which numbers belong to which story? The ambiguity taints both.
+        <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">A git branch for the new work.</span> <span class="tag viable">VIABLE, TOO CLEVER</span>
+        <p><em>Play it forward:</em> branches technically preserve history, but working across
+        two long-lived diverging branches in one working tree invites checkout accidents,
+        wrong-branch commits, and merge pressure (“just cherry-pick that fix back”). The
+        protection is one <code>git checkout</code> away from undone, and nothing in the
+        <em>filesystem</em> reminds you which world you're in. Protection that depends on
+        constant vigilance isn't protection (this course has made that argument three times
+        now — D6, D28…). <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Physical isolation: everything new inside <code>ieee/</code>; code copied, never moved; a standing track-check rule.</span> <span class="tag chosen">CHOSEN</span>
+        <p>The frozen track is everything outside <code>ieee/</code>; the fork
+        (<code>ieee/slice/</code>) evolves freely; reading from the frozen track is fine,
+        writing is forbidden; and every future request must declare its track before files are
+        touched — a rule wired into the repo's assistant instructions, i.e., into the tooling,
+        not the memory.</p></div>
+      <h4>The choice, and why</h4>
+      <p>Provenance by directory structure: the folder path <em>is</em> the answer to “which
+      track produced this?” — checkable at a glance, enforced by the dumbest possible
+      mechanism, visible in every file listing. The copy-not-move rule means the M.Tech record
+      remains complete and runnable forever (its 24 tests still pass in place), while the fork
+      is free to diverge without a single backward glance. Note the design taste: when an
+      integrity property matters, prefer the mechanism that requires <em>no cleverness</em> —
+      physical separation beats branch discipline beats good intentions, in exactly that
+      order.</p>
+      <div class="evidence">executed: fork at <code>ieee/slice/</code> with its own venv, 30
+      tests green independently; the isolation rules and track-check rule are written into the
+      repo's roadmap and working rules; zero modifications to M.Tech-track files during the
+      entire IEEE phase-0-through-7 execution. <span class="tag meas">MEASURED</span> (as
+      repository state)</div>
+      <p class="reversal">When the M.Tech degree is conferred and the record's evidentiary role
+      expires, the walls could soften (archive the old track, promote the fork). Until then
+      the reversal test's answer is “no conceivable benefit outweighs ambiguity about what was
+      graded.”</p>
+      <div class="lab">You're improving your board-exam project for a competition after
+      submission. Design your two-track layout: what freezes, what forks, what single sentence
+      goes at the top of the README so that a stranger — or you in two years — can't confuse
+      the tracks. Notice how weak “I'll remember” feels once you've written the sentence.</div>
+    </div>
+  </section>
+
+  <!-- D31 -->
+  <section class="dfile" id="d31">
+    <header><span class="did">Decision file D31</span><h2>Datasets: German + HELOC in, Kaggle-gated out, Taiwan queued</h2></header>
+    <div class="dbody">
+      <h4>Context</h4>
+      <p>“Synthetic only” tops the objection list. The candidate public credit datasets:
+      German Credit (1,000 rows, UCI, classic), HELOC/FICO (real home-equity applications),
+      Give Me Some Credit and LendingClub (larger, but behind Kaggle account gates), UCI
+      Taiwan credit-card default (30k rows, free). Which enter, and under what rules?</p>
+      <h4>The options on the table</h4>
+      <div class="whatif"><span class="alt">Bundle the datasets into the repo (“convenience”).</span> <span class="tag fail">FAILS LICENSING — AND THE ARTIFACT REVIEW</span>
+        <p><em>Play it forward:</em> redistributing licensed data (HELOC's terms are
+        download-only) is a violation that surfaces exactly when visibility peaks — during
+        artifact evaluation at a conference. The fix chosen instead: committed <em>downloader
+        scripts + data cards</em>, so reproduction is one command but the project never
+        redistributes what it doesn't own. <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Use the Kaggle-gated sets anyway (they're bigger).</span> <span class="tag viable">VIABLE, FRICTION-PRICED</span>
+        <p><em>Play it forward:</em> every reproducer now needs a Kaggle account and manual
+        download clicks — precisely the friction that makes “we could not reproduce” reviews.
+        The project's resolution is graded, not absolutist: GMSC/LendingClub are marked
+        Kaggle-gated and <em>disclosed as skipped</em> in the results; the free Taiwan set is
+        queued (7H track C) to add scale with zero gate. Friction is a cost you charge to
+        yourself, not to your verifiers. <span class="tag plan">TAIWAN: PLANNED</span></p></div>
+      <div class="whatif"><span class="alt">Drop synthetic now that real data exists.</span> <span class="tag fail">FAILS THE LAB</span>
+        <p><em>Play it forward:</em> real data has unknown ground truth and uncontrollable
+        conditions — you can't inject drift on schedule or score soundness with certainty
+        against a known generator. Deleting synthetic would trade away the controlled
+        condition that makes causal statements possible. Keep both; label both.
+        <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">German + HELOC via downloaders + data cards; synthetic retained as control; gated sets disclosed-skipped; Taiwan queued.</span> <span class="tag chosen">CHOSEN</span></div>
+      <h4>The choice, and why</h4>
+      <p>The pair covers the two failure directions of “too easy”: German is small and noisy
+      (hard because information-poor — AUC 0.736), HELOC is larger and real-world-messy
+      (hard because operationally real — AUC 0.797, plus a population of special-coded rows
+      whose handling the review flagged for deeper analysis; that fairness item is on the 7H
+      list <span class="tag plan">PLANNED</span>). Each dataset enters with a <em>data card</em> —
+      provenance, licence, preprocessing, known quirks — so the evidence base carries its own
+      documentation the way artifacts carry theirs. One decision, three habits: licence
+      hygiene, reproduction-friction accounting, and control-condition preservation.</p>
+      <div class="evidence">loaders + data cards committed; results per dataset with CIs (AUC
+      0.988 / 0.736 / 0.797); gated sets recorded as skipped in the results file itself.
+      <span class="tag meas">MEASURED</span></div>
+      <p class="reversal">A licensing change (HELOC opening up) or an artifact-evaluation norm
+      shift (venues hosting mirrored datasets) would relax the no-bundling rule. The downloader
+      architecture survives either way.</p>
+      <div class="lab">Write the data card for a dataset you'd collect from your class
+      (marks vs sleep hours, say): source, consent, licence you'd grant, preprocessing,
+      quirks, and the one analysis it must never be used for. The last row is the one nobody
+      writes and everybody needs.</div>
+    </div>
+  </section>
+
+  <!-- D32 -->
+  <section class="dfile" id="d32">
+    <header><span class="did">Decision file D32</span><h2>Ten seeds and confidence intervals — as standing law, not garnish</h2></header>
+    <div class="dbody">
+      <h4>Context</h4>
+      <p>“One run” was objection four. The remedy is mechanically simple (loop over seeds,
+      bootstrap the CI); the decision with content is <em>scope</em>: is multi-seed a thing you
+      do for headline results, or a law of the harness?</p>
+      <h4>The options on the table</h4>
+      <div class="whatif"><span class="alt">Single best run (the student default).</span> <span class="tag fail">FAILS — AND YOU CAN'T KNOW HOW BADLY</span>
+        <p><em>Play it forward:</em> your number is one draw from a distribution you never saw.
+        Maybe it's typical; maybe seed 7 was kind to you. Without repetition you cannot even
+        state your uncertainty — and a reviewer who re-runs with another seed and gets a
+        different number now doubts everything. The German dataset makes the danger concrete:
+        with 1,000 rows, DiCE's validity CI spans 6–22% across seeds — single-seed numbers
+        there are practically dice throws. <span class="tag meas">MEASURED</span> (that spread
+        is in the committed results)</p></div>
+      <div class="whatif"><span class="alt">Multi-seed for headliners only.</span> <span class="tag viable">VIABLE, LEAKY</span>
+        <p><em>Play it forward:</em> the un-repeated side results become the weak bricks —
+        and reviewers instinctively push on exactly the bricks without error bars. Worse, the
+        selective rigor invites a nasty question: did the side results stay single-seed because
+        repetition was expensive, or because repetition was unkind?
+        <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Standing law: every experiment, 10 seeds, 95% bootstrap CIs, effect sizes where applicable.</span> <span class="tag chosen">CHOSEN</span></div>
+      <h4>The choice, and why</h4>
+      <p>Making it a <em>law of the harness</em> (the seed loop is the harness's outer loop;
+      aggregation with CIs is automatic) removes the per-experiment temptation entirely — rigor
+      you don't have to re-decide is rigor that survives deadlines (D28's argument, again).
+      The cost is honest: roughly 10× compute (the full run is ~20 minutes — cheap here, but
+      the principle scales to expensive settings where you'd then <em>design</em> for fewer,
+      better-powered runs rather than quietly dropping repetition). The payoff compounds in
+      credibility: a results file where <em>every</em> number carries its interval reads as a
+      different genre of document.</p>
+      <div class="evidence">the committed results file carries mean + 95% CI + n_seeds on
+      every aggregate — AUCs, escalations, extraction fidelities, DiCE metrics, sensitivity
+      grids; 142,200 total re-decision evaluations across 10 seeds × 3 datasets; and the
+      statistical-upgrade item (paired tests with corrections, Cliff's δ, Wilson intervals on
+      the zero rows) is queued in 7H. <span class="tag meas">MEASURED</span> /
+      <span class="tag plan">UPGRADE PLANNED</span></div>
+      <p class="reversal">If a single experiment cost days of compute, the law would bend to
+      “power analysis decides n” — fewer seeds, justified explicitly. The invariant beneath is
+      “stated uncertainty, always,” not the number ten.</p>
+      <div class="lab">Roll a physical die 5 times and compute the mean. Repeat for 3 “seeds”
+      (three sets of 5). Watch your three means disagree. Now state the rule to your past
+      self: which of your school-project numbers were one roll of five dice? (All of them.
+      Everyone's were.)</div>
+    </div>
+  </section>
+
+  <!-- D33 -->
+  <section class="dfile" id="d33">
+    <header><span class="did">Decision file D33</span><h2>DiCE as the rival — scored on shared criteria, wins published</h2></header>
+    <div class="dbody">
+      <h4>Context</h4>
+      <p>“No baseline” was objection three. A baseline must be: genuinely used (not a
+      strawman), runnable at this scale, and fair — scored on criteria both systems can
+      attempt. Candidates: DiCE (the standard diverse-counterfactuals library), the CARLA
+      harness's methods (FACE, Growing Spheres, Actionable Recourse), or nothing.</p>
+      <h4>The options on the table</h4>
+      <div class="whatif"><span class="alt">No baseline (“nothing else does contestability”).</span> <span class="tag fail">FAILS — TRUE AND USELESS</span>
+        <p><em>Play it forward:</em> the claim is technically right (no rival offers sound
+        model-free re-decision) and rhetorically fatal: reviewers read “no comparable system”
+        as “didn't want to compare.” The correct move when your full system is unmatched:
+        compare the <em>components</em> that are matched — here, counterfactual quality —
+        on shared criteria, and let the unmatched parts (signatures, expiry, soundness) show
+        up as criteria the rival scores zero on <em>legitimately</em>.
+        <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">The full CARLA suite now.</span> <span class="tag viable">VIABLE, MIS-SEQUENCED</span>
+        <p><em>Play it forward:</em> three more baselines triple the integration and analysis
+        cost while answering the same objection once more. The sequencing chosen: DiCE now
+        (kills the objection), CARLA-suite breadth in the scale-and-domains paper (P3) where
+        baseline breadth <em>is</em> the contribution. Match evidence effort to the claim it
+        serves. <span class="tag plan">CARLA: PLANNED (P3)</span></p></div>
+      <div class="whatif"><span class="alt">DiCE, scored on shared criteria plus drift-validity and verifiability — with its wins printed.</span> <span class="tag chosen">CHOSEN</span></div>
+      <h4>The choice, and why</h4>
+      <p>DiCE is the field's default post-hoc counterfactual tool — beating a strawman would
+      convince nobody, so the comparison runs DiCE properly and prints the full table,
+      including the cell where DiCE is flawless (synthetic: 100% validity, 0% drift-
+      invalidation). The two added criteria — validity-under-drift and verifiability — are not
+      gerrymandering: they are the properties a <em>promised</em> counterfactual must have,
+      which is the paper's whole thesis. The result table then argues by itself: DiCE's
+      validity collapses on real data (14% on German, 66% on HELOC) and drift kills 44–48% of
+      what survives — while the artifact's counterfactuals are signed, expiring, and
+      engine-honoured. The lesson has a name in this course: <strong>choose the strongest
+      rival, add only criteria your thesis is <em>about</em>, and publish the cells you
+      lose.</strong></p>
+      <div class="evidence">committed DiCE block per dataset: validity 100/14/66%,
+      drift-invalidation 0/48.3/44.0%, n=100 per seed-dataset cell, CIs included (German's
+      validity CI [6.3, 21.7] — the small-data noise D32 warned about, printed rather than
+      hidden). <span class="tag meas">MEASURED</span></div>
+      <p class="reversal">If DiCE (or a successor) added signed, expiring, model-free-verifiable
+      counterfactuals, the comparison would need rebuilding — and the field would have adopted
+      the thesis, which is the best possible way to lose a baseline.</p>
+      <div class="lab">Your friend claims her study app beats flashcards. Design the fair
+      table: the shared criteria, the criterion her thesis adds (and why it's not
+      gerrymandering), and the cell she must publish if flashcards win it. Now find the row
+      where <em>her app</em> scores zero — if there isn't one, the table isn't honest yet.</div>
+    </div>
+  </section>
+
+  <!-- D34 -->
+  <section class="dfile" id="d34">
+    <header><span class="did">Decision file D34</span><h2>Hunting for worse numbers: realistic AUC as strategy</h2></header>
+    <div class="dbody">
+      <h4>Context</h4>
+      <p>Objection two: “task too easy” — synthetic AUC 0.988 means the model is nearly
+      perfect, and nearly-perfect models make every downstream property look better than it
+      is. The fix is emotionally counterintuitive: go find data where your model is
+      <em>mediocre</em>, and headline it.</p>
+      <h4>The options on the table</h4>
+      <div class="whatif"><span class="alt">Tune the real-data models hard for accuracy.</span> <span class="tag fail">FAILS THE POINT</span>
+        <p><em>Play it forward:</em> weeks of feature engineering to drag German from 0.736
+        toward 0.80 would <em>weaken</em> the paper: the claim under test is not “our model is
+        good” but “our appeal machinery never lies, whatever the model's quality.” Pushing
+        accuracy re-narrows the evidence toward easy regimes — and burns hardening weeks on
+        the wrong metric. The correct amount of tuning is “standard, documented, defensible,”
+        then stop. <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Accept the realistic AUCs; make difficulty part of the argument.</span> <span class="tag chosen">CHOSEN</span></div>
+      <h4>The choice, and why</h4>
+      <p>Soundness at AUC 0.988 is faint evidence — a near-perfect scorer leaves few hard
+      cases near the boundary where unsoundness could occur. Soundness at 0.736, with the same
+      zero over tens of thousands of evaluations, is strong evidence: German's noisy boundary
+      is exactly where a lurking flaw would surface. So the spread 0.736 / 0.797 / 0.988 is
+      not an embarrassment ribbon — it's the experimental design: hard, medium, and controlled
+      conditions, with the invariant (0 unsound) holding across all three. Where difficulty
+      <em>does</em> hurt (escalation rises to 39–43% on real data in certificate mode; the
+      mixed batteries hit the coverage ceiling that D39 attacks), the numbers are printed as
+      the frontier they define. And note the LightGBM replication (AUC 0.743/0.795/0.988,
+      monotonicity proven) — with its E4 batteries explicitly <em>not yet run</em> under
+      LightGBM, and the text softened accordingly until they are.
+      <span class="tag plan">A4 PLANNED</span></p>
+      <div class="analogy">testing a helmet. A helmet that survives being dropped on a pillow
+      (AUC 0.988's easy boundary) tells you little. You pay for the drop-tower (German's noisy
+      1,000 rows) precisely because it's brutal — and “survived the drop-tower, zero cracks”
+      is the sentence that sells helmets. The project went shopping for a drop-tower.</div>
+      <div class="evidence">AUC 0.736 [0.721, 0.751] / 0.797 [0.790, 0.804] / 0.988 [0.986,
+      0.990]; 0 unsound in 142,200 evaluations across all three; escalation and coverage costs
+      on real data printed in full. <span class="tag meas">MEASURED</span></div>
+      <p class="reversal">If the zero had broken on German — some unsound decision surfacing in
+      the noise — the strategy would have <em>succeeded</em>, not failed: finding the flaw is
+      the point of hard conditions, and the honest paper would have been the analysis of that
+      break. (Roadmap risk #4 says exactly this: “headline shrinks on real data → report it.”)</p>
+      <div class="lab">State, for your own project, the claim that should survive difficulty
+      (your “0 unsound”) versus the metric allowed to degrade (your “escalation rate”).
+      If you can't split your metrics into those two classes, you don't yet know what your
+      project promises. That split is this decision file in one sentence.</div>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <div class="intro">
+    <h3>Unit 6 self-check</h3>
+    <details><summary>1 · Rank the three isolation mechanisms of D30 and state the ranking principle.</summary>
+      <p>Physical separation &gt; branch discipline &gt; good intentions. Principle: for integrity properties, prefer the mechanism requiring the least ongoing cleverness — the folder path answers “which track?” at a glance, with nothing to remember and nothing to checkout wrong.</p></details>
+    <details><summary>2 · Why downloader scripts + data cards instead of committing the datasets?</summary>
+      <p>Licences (HELOC is download-only) forbid redistribution, and the violation would surface at maximum-visibility moments like artifact evaluation. Downloaders keep reproduction one command while respecting ownership; data cards carry provenance, licence, and quirks alongside.</p></details>
+    <details><summary>3 · Which committed number best demonstrates why single-seed results are dangerous, and why?</summary>
+      <p>DiCE validity on German: mean 14% with CI [6.3, 21.7] — on a 1,000-row dataset the metric swings enormously across seeds, so any single-seed value is close to a dice throw. Small data is exactly where repetition matters most.</p></details>
+    <details><summary>4 · Your system's full capability has no rival. What is the correct baseline move, per D33?</summary>
+      <p>Compare the matched components (counterfactual quality vs DiCE) on shared criteria; add only the criteria your thesis is about (drift-validity, verifiability); publish the rival's winning cells. “Nothing is comparable” is true and useless; component comparison is true and convincing.</p></details>
+    <details><summary>5 · Explain “soundness at 0.736 is stronger evidence than soundness at 0.988.”</summary>
+      <p>Unsoundness, if latent, would surface at the decision boundary among hard cases. A near-perfect model has few such cases (pillow drop); a noisy model has many (drop-tower). Zero unsound across 0.736/0.797/0.988 means the invariant held exactly where it was most likely to break.</p></details>
+    <details><summary>6 · Name the two metric classes of D34's lab, for RegContest itself.</summary>
+      <p>Must-survive-difficulty: unsound auto-decisions (held at 0 everywhere). Allowed-to-degrade-and-printed: escalation rate (17.9% synthetic → 34.5–43.4% real random contests; higher on adversarial/mixed) — the frontier the next unit's theory attacks.</p></details>
+  </div>
+
+  <div class="navrow">
+    <a href="unit5.html">← Unit 5 — Engineering honestly</a>
+    <a href="unit7.html">Unit 7 — The theory decisions →</a>
+  </div>
+  <p class="footer">RegContest Deep Course · Unit 6 · Decisions D30–D34</p>
+
+</main>
+</body>
+</html>

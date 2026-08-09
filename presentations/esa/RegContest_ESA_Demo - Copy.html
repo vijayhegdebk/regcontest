@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RegContest — Live Walkthrough (ESA)</title>
+<style>
+  :root{
+    --navy:#0F2447; --navy-deep:#081834; --ice:#CADCFC; --amber:#F2A341;
+    --red:#C84B4B; --green:#2F9E70; --text:#1A2540; --muted:#6B7280;
+    --card:#F4F6FB; --line:#D5DCEA; --bg:#FFFFFF;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;height:100%;}
+  body{
+    font-family:"Segoe UI",Calibri,system-ui,sans-serif; color:var(--text);
+    background:var(--bg); display:flex; flex-direction:column; height:100vh; overflow:hidden;
+  }
+  /* ---- top bar ---- */
+  .topbar{
+    background:var(--navy-deep); color:#fff; display:flex; align-items:center;
+    justify-content:space-between; padding:10px 22px; flex:0 0 auto;
+  }
+  .brand{display:flex; align-items:baseline; gap:12px;}
+  .brand .dot{width:12px;height:12px;background:var(--amber);display:inline-block;}
+  .brand b{font-size:18px; letter-spacing:.5px;}
+  .brand span{color:var(--ice); font-size:12.5px; letter-spacing:2px; text-transform:uppercase;}
+  .nav{display:flex; align-items:center; gap:14px;}
+  .nav .count{color:var(--ice); font-size:13px; min-width:96px; text-align:right;}
+  .nav button{
+    background:var(--navy); color:#fff; border:1px solid var(--amber); border-radius:6px;
+    padding:7px 14px; font-size:14px; cursor:pointer; font-weight:600;
+  }
+  .nav button:hover{background:var(--amber); color:var(--navy);}
+  /* ---- pipeline strip ---- */
+  .pipeline{
+    display:flex; align-items:stretch; gap:0; background:var(--navy); flex:0 0 auto;
+    padding:0 12px; overflow-x:auto;
+  }
+  .stage{
+    flex:1 1 0; text-align:center; padding:9px 6px; color:var(--ice); font-size:12px;
+    position:relative; opacity:.55; border-bottom:3px solid transparent; white-space:nowrap;
+  }
+  .stage b{display:block; font-size:12.5px; letter-spacing:.4px;}
+  .stage small{font-size:10px; color:#9db3d9;}
+  .stage.active{opacity:1; color:#fff; border-bottom-color:var(--amber); background:rgba(242,163,65,.10);}
+  .stage.active b{color:var(--amber);}
+  .stage:not(:last-child)::after{content:"›"; position:absolute; right:-2px; top:8px; color:#456; font-size:16px;}
+  /* ---- deck ---- */
+  .deck{flex:1 1 auto; overflow:hidden; position:relative;}
+  .page{display:none; height:100%; overflow-y:auto; padding:22px 30px 70px;}
+  .page.active{display:block; animation:fade .25s ease;}
+  @keyframes fade{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;}}
+  .page-head h2{margin:0; font-family:Georgia,serif; font-size:27px; color:var(--navy);}
+  .page-head .what{margin:4px 0 0; color:var(--muted); font-style:italic; font-size:14.5px;}
+  .page-head .whathappens{
+    margin:12px 0 0; background:var(--card); border:1px solid var(--line);
+    border-left:4px solid var(--amber); padding:9px 14px; font-size:13.5px; border-radius:4px;
+  }
+  /* ---- facet tabs ---- */
+  .tabs{display:flex; gap:8px; margin:18px 0 0; flex-wrap:wrap;}
+  .tab{
+    border:1px solid var(--line); background:#fff; border-radius:8px 8px 0 0; padding:9px 18px;
+    cursor:pointer; font-size:14px; font-weight:600; color:var(--muted); display:flex; align-items:center; gap:8px;
+  }
+  .tab .ic{width:22px;height:22px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:#fff;font-weight:700;}
+  .tab[data-f="problem"] .ic{background:var(--red);}
+  .tab[data-f="theory"] .ic{background:var(--navy);}
+  .tab[data-f="code"] .ic{background:#334155;}
+  .tab[data-f="demo"] .ic{background:var(--green);}
+  .tab.active{color:var(--navy); border-color:var(--line); border-bottom-color:#fff; background:#fff; box-shadow:0 -2px 0 var(--amber) inset;}
+  .panes{border:1px solid var(--line); border-radius:0 10px 10px 10px; padding:20px 22px; background:#fff; min-height:230px;}
+  .pane{display:none;}
+  .pane.active{display:block;}
+  .pane h3{margin:0 0 8px; font-family:Georgia,serif; font-size:17px; color:var(--navy);}
+  .pane p{font-size:14px; line-height:1.5; margin:8px 0;}
+  .pane ul{margin:8px 0; padding-left:20px;} .pane li{font-size:14px; line-height:1.5; margin:4px 0;}
+  .k{color:var(--navy); font-weight:600;}
+  .tag{display:inline-block; background:var(--card); border:1px solid var(--line); border-radius:20px; padding:2px 11px; font-size:12px; margin:3px 4px 3px 0; color:var(--navy); font-weight:600;}
+  .who{display:flex; gap:12px; flex-wrap:wrap; margin-top:10px;}
+  .who .w{flex:1 1 150px; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px 14px;}
+  .who .w b{color:var(--navy); display:block; margin-bottom:4px;}
+  .who .w span{font-size:12.5px; color:var(--text);}
+  /* code */
+  pre.code{
+    background:#0d1526; color:#dbe4f5; border-radius:8px; padding:0; margin:6px 0; font-size:12.7px;
+    line-height:1.5; overflow-x:auto; border:1px solid #1e2c47;
+  }
+  pre.code .fname{display:block; background:#16233d; color:#8fb0e8; padding:6px 12px; font-size:11.5px; letter-spacing:.5px; border-bottom:1px solid #1e2c47;}
+  pre.code code{display:block; padding:12px 14px; font-family:Consolas,"Courier New",monospace;}
+  .cm{color:#6b8ab5;} .kw{color:var(--amber);} .st{color:#7fc9a0;} .fn{color:#8fb0e8;} .nu{color:#e0a86b;}
+  /* demo widgets */
+  .demo-grid{display:grid; grid-template-columns:1fr 1fr; gap:18px;}
+  @media(max-width:900px){.demo-grid{grid-template-columns:1fr;}}
+  .form label{display:block; font-size:12px; color:var(--muted); margin:9px 0 3px; font-weight:600;}
+  .form input{width:100%; padding:7px 10px; border:1px solid var(--line); border-radius:6px; font-size:14px; color:var(--navy); font-weight:600;}
+  .btnrow{display:flex; gap:8px; flex-wrap:wrap; margin-top:14px;}
+  button.act{background:var(--navy); color:#fff; border:none; border-radius:7px; padding:9px 16px; font-size:13.5px; font-weight:600; cursor:pointer;}
+  button.act:hover{background:var(--amber); color:var(--navy);}
+  button.ghost{background:#fff; color:var(--navy); border:1px solid var(--line);}
+  button.ghost:hover{border-color:var(--amber); background:var(--card);}
+  .badge{display:inline-flex; align-items:center; gap:8px; font-weight:800; font-size:16px; padding:8px 16px; border-radius:8px; letter-spacing:1px;}
+  .b-approve{background:#e6f4ee; color:var(--green); border:1px solid var(--green);}
+  .b-reject{background:#fbeaea; color:var(--red); border:1px solid var(--red);}
+  .b-escalate{background:#fdf1e2; color:#b9791f; border:1px solid var(--amber);}
+  .foirbar{height:24px; background:var(--card); border:1px solid var(--line); border-radius:5px; position:relative; margin:12px 0 4px; overflow:hidden;}
+  .foirbar .fill{height:100%; background:linear-gradient(90deg,#2f9e70,#e0a86b,#c84b4b); width:0; transition:width .4s;}
+  .foirbar .cap{position:absolute; top:-4px; bottom:-4px; left:50%; width:2px; background:var(--navy);}
+  .foirbar .cap::after{content:"cap 0.50"; position:absolute; top:-16px; left:4px; font-size:10px; color:var(--navy); white-space:nowrap;}
+  .out{background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px; margin-top:12px;}
+  .kv{display:flex; justify-content:space-between; font-size:13px; padding:3px 0; border-bottom:1px dashed var(--line);}
+  .kv b{color:var(--navy);}
+  .reason{font-size:13.5px; margin-top:10px; padding:10px 12px; background:#fff; border:1px solid var(--line); border-left:4px solid var(--navy); border-radius:4px;}
+  pre.json{background:#0d1526; color:#dbe4f5; border-radius:8px; padding:12px 14px; font-size:12px; line-height:1.45; overflow:auto; max-height:340px; font-family:Consolas,monospace;}
+  pre.json .jk{color:#8fb0e8;} pre.json .js{color:#7fc9a0;} pre.json .jn{color:#e0a86b;} pre.json .jb{color:var(--amber);}
+  .checks div{font-size:13px; padding:4px 0;} .ok{color:var(--green); font-weight:700;} .no{color:var(--red); font-weight:700;}
+  .nomodel{display:inline-block; margin-top:10px; background:var(--navy); color:var(--amber); font-weight:700; font-size:12.5px; padding:6px 12px; border-radius:6px; letter-spacing:.5px;}
+  .presets{display:flex; flex-direction:column; gap:8px;}
+  .preset{text-align:left; border:1px solid var(--line); background:#fff; border-radius:8px; padding:10px 12px; cursor:pointer;}
+  .preset:hover{border-color:var(--amber); background:var(--card);}
+  .preset b{display:block; color:var(--navy); font-size:13.5px;}
+  .preset small{color:var(--muted); font-size:11.5px;}
+  .restable{width:100%; border-collapse:collapse; font-size:13px; margin-top:8px;}
+  .restable th,.restable td{border:1px solid var(--line); padding:7px 9px; text-align:left;}
+  .restable th{background:var(--navy); color:#fff; font-weight:600;}
+  .restable td.c{text-align:center;} .restable .good{color:var(--green); font-weight:700;}
+  .footnote{position:absolute; bottom:0; left:0; right:0; background:#fff; border-top:1px solid var(--line); padding:8px 30px; font-size:11.5px; color:var(--muted); display:flex; justify-content:space-between;}
+  .kbd{background:var(--card); border:1px solid var(--line); border-radius:4px; padding:1px 6px; font-size:11px; font-family:Consolas,monospace; color:var(--navy);}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand"><i class="dot"></i><b>RegContest</b><span>Live Walkthrough · Phase-1 ESA</span></div>
+  <div class="nav">
+    <span class="count"><b id="pnum">1</b> / 6</span>
+    <button id="prev">‹ Prev</button>
+    <button id="next">Next ›</button>
+  </div>
+</div>
+
+<div class="pipeline" id="pipeline"></div>
+
+<div class="deck" id="deck">
+
+  <!-- ============ PAGE 1 — WHY / WHAT / WHO ============ -->
+  <section class="page" data-stage="0">
+    <div class="page-head">
+      <h2>Why, What &amp; Who</h2>
+      <p class="what">The history behind RegContest — and everyone it touches</p>
+      <div class="whathappens"><b>Where we are in the pipeline:</b> before it starts. This page frames the problem the whole system exists to solve.</div>
+    </div>
+    <div class="tabs"></div>
+    <div class="panes">
+      <div class="pane" data-f="problem">
+        <h3>The problem — contestable in law, not in mechanism</h3>
+        <p>An ML model rejects a personal-loan application in <b>~8 seconds</b>. If the customer disagrees, the manual grievance loop takes <b>~14 days</b> — and even the bank cannot readily reconstruct <i>why</i> the model said no or <i>what</i> would change the answer.</p>
+        <p>The right to contest an automated decision is written into <span class="k">RBI Digital Lending §6</span>, <span class="k">EU AI Act Art. 86</span> and <span class="k">US FCRA</span>. The <b>right</b> exists; the <b>mechanism</b> to exercise it in real time does not.</p>
+      </div>
+      <div class="pane" data-f="theory">
+        <h3>What RegContest is — and who it is for</h3>
+        <p>With every decision, RegContest <b>co-emits a signed contestability artifact</b>; a separate runtime then <b>re-decides a contestation from that artifact alone — without re-invoking the model</b>, provably sound where it acts and cautious where it cannot be.</p>
+        <div class="who">
+          <div class="w"><b>Customer</b><span>Gets actionable recourse in ~1&nbsp;ms instead of a two-week black box.</span></div>
+          <div class="w"><b>Bank</b><span>Grievance handling becomes fast, reproducible and auditable.</span></div>
+          <div class="w"><b>Regulator</b><span>RBI §6 is enforced <i>in code</i> — coverage is measurable, not promised.</span></div>
+        </div>
+        <p style="margin-top:12px"><b>Research lineage:</b> builds on <span class="tag">CAS — measures contestability post-hoc</span><span class="tag">Sudjianto 2026 — bank-side governance</span>. Our delta: <b>enact</b> contestability by construction + a <b>soundness</b> guarantee.</p>
+      </div>
+      <div class="pane" data-f="code">
+        <h3>The codebase, at a glance</h3>
+        <pre class="code"><span class="fname">regcontest-vertical-slice/</span><code><span class="cm"># a runnable slice of the whole story — zero mandatory ML deps</span>
+regcontest/
+  config.py       <span class="cm"># the 5 monotone features + directions</span>
+  decision.py     <span class="cm"># /decide — score + hard FOIR policy</span>
+  assembler.py    <span class="cm"># build + sign + validate the artifact</span>
+  redecision.py   <span class="cm"># re-decide with NO model import</span>
+  service.py      <span class="cm"># FastAPI: /decide /contest /verify</span>
+scripts/demo.py   <span class="cm"># the end-to-end story on a terminal</span>
+tests/            <span class="cm"># 9 tests: assembler + soundness</span></code></pre>
+      </div>
+      <div class="pane" data-f="demo">
+        <h3>Meet the applicant</h3>
+        <p>Everything from here follows one real case — the same one <span class="k">scripts/demo.py</span> runs.</p>
+        <div class="out" style="max-width:460px">
+          <div class="kv"><span>Monthly income</span><b>₹45,000</b></div>
+          <div class="kv"><span>Existing EMI</span><b>₹18,500</b></div>
+          <div class="kv"><span>Requested EMI</span><b>₹9,000</b></div>
+          <div class="kv"><span>CIBIL score</span><b>720</b></div>
+          <div class="kv" style="border:none"><span>Job tenure</span><b>30 months</b></div>
+        </div>
+        <div class="btnrow"><button class="act" onclick="goto(2)">Follow this case through the pipeline ›</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PAGE 2 — DATA & MODEL (offline) ============ -->
+  <section class="page" data-stage="1">
+    <div class="page-head">
+      <h2>Offline — Data &amp; Model</h2>
+      <p class="what">What we train on, and the one constraint the whole proof depends on</p>
+      <div class="whathappens"><b>Stage 1:</b> synthetic data → feature engineering → train/test split → <b>monotone</b> XGBoost → pinned in a registry.</div>
+    </div>
+    <div class="tabs"></div>
+    <div class="panes">
+      <div class="pane" data-f="problem">
+        <h3>Two problems to solve before any decision is made</h3>
+        <ul>
+          <li>No bank hands a student real retail loan books; public datasets are US-centric (<b>CIBIL ≠ FICO</b>).</li>
+          <li>An accurate model that is <b>not monotone</b> cannot support a provable re-decision — the whole soundness argument would collapse.</li>
+        </ul>
+      </div>
+      <div class="pane" data-f="theory">
+        <h3>Synthetic-but-defensible data + a monotone model</h3>
+        <p><b>Data:</b> seeded, reproducible synthetic Indian retail credit. We do not <i>assert</i> realism — we <b>measure</b> fidelity against real Kaggle data (SMD, KS 2-sample, Wasserstein, KL/JS divergence) and disclose where the product regimes differ.</p>
+        <p><b>Model:</b> five monotone features fix the direction of causation, so more income or a higher CIBIL can never <i>lower</i> the chance of approval:</p>
+        <p>
+          <span class="tag">income ↑</span><span class="tag">existing EMI ↓</span><span class="tag">requested EMI ↓</span><span class="tag">CIBIL ↑</span><span class="tag">tenure ↑</span>
+        </p>
+      </div>
+      <div class="pane" data-f="code">
+        <h3>The constraint, in the code</h3>
+        <pre class="code"><span class="fname">regcontest/config.py</span><code><span class="cm"># monotone direction per feature: +1 helps, -1 hurts</span>
+<span class="kw">MONOTONE_DIRECTIONS</span> = {
+    <span class="st">"monthly_income"</span>: <span class="nu">+1</span>,
+    <span class="st">"existing_emi_monthly"</span>: <span class="nu">-1</span>,
+    <span class="st">"requested_emi"</span>: <span class="nu">-1</span>,
+    <span class="st">"cibil_score"</span>: <span class="nu">+1</span>,
+    <span class="st">"employment_tenure_months"</span>: <span class="nu">+1</span>,
+}</code></pre>
+        <pre class="code"><span class="fname">scripts/train_xgb.py</span><code>model = <span class="fn">XGBClassifier</span>(
+    <span class="kw">monotone_constraints</span>=tuple(MONOTONE_DIRECTIONS.values()),
+    max_depth=<span class="nu">4</span>, n_estimators=<span class="nu">300</span>,
+)  <span class="cm"># then grid-verified: no monotonicity violation</span></code></pre>
+      </div>
+      <div class="pane" data-f="demo">
+        <h3>Model comparison — the measured cost of soundness</h3>
+        <p style="font-size:13px">On <b>real Kaggle data</b> (n = 4,269 · 75/25 split · real <span class="k">loan_status</span> labels):</p>
+        <table class="restable">
+          <tr><th>Model (same 5 features)</th><th class="c">AUC</th><th class="c">KS</th><th class="c">Monotone?</th></tr>
+          <tr><td>Logistic Regression</td><td class="c">0.973</td><td class="c">0.898</td><td class="c" style="color:var(--muted)">n/a</td></tr>
+          <tr><td>XGBoost (unconstrained)</td><td class="c"><b>0.993</b></td><td class="c">0.935</td><td class="c" style="color:var(--red);font-weight:700">NO — violating</td></tr>
+          <tr><td><b>XGBoost (monotone) ← chosen</b></td><td class="c"><b>0.957</b></td><td class="c">0.920</td><td class="c good">YES — grid-verified</td></tr>
+        </table>
+        <p class="reason"><b>The headline:</b> monotonicity costs <b>≈ 3.6 AUC points</b> (0.993 → 0.957) — a real, measured price that buys a model which is <b>provably re-decidable</b>. The more accurate model is empirically non-monotone, so it cannot support the theorem.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PAGE 3 — THE DECISION (online) ============ -->
+  <section class="page" data-stage="2">
+    <div class="page-head">
+      <h2>Online — The Decision</h2>
+      <p class="what">A fast decision that also carries everything needed to contest it</p>
+      <div class="whathappens"><b>Stage 2 (hot path, target &lt; 250 ms):</b> ingress → model score → <b>hard FOIR policy</b> → counterfactuals → tree + appeal → sign + persist.</div>
+    </div>
+    <div class="tabs"></div>
+    <div class="panes">
+      <div class="pane" data-f="problem">
+        <h3>A yes/no is not enough</h3>
+        <p>A production decision must be <b>fast</b> and <b>consistent</b> — but a bare approve/reject leaves the customer with nothing to act on and the bank with nothing to audit. The decision has to emit its own justification.</p>
+      </div>
+      <div class="pane" data-f="theory">
+        <h3>Hard policy is analytic; the model is bounded</h3>
+        <p>The <b>FOIR cap</b> — total EMI ÷ income ≤ 0.50 — is a hard RBI-derived predicate. It is <b>monotone and analytic</b>: no model is needed to know a breach is a breach. Only when the hard predicates pass does the monotone model contribute a score against a cutoff.</p>
+        <p>FOIR = (existing EMI + requested EMI) ÷ monthly income.</p>
+      </div>
+      <div class="pane" data-f="code">
+        <h3>decision.py — score, then the hard cap</h3>
+        <pre class="code"><span class="fname">regcontest/decision.py</span><code><span class="kw">def</span> <span class="fn">decide</span>(app, model):
+    foir = (app[<span class="st">"existing_emi_monthly"</span>] + app[<span class="st">"requested_emi"</span>]) \
+           / app[<span class="st">"monthly_income"</span>]
+    <span class="kw">if</span> foir &gt; <span class="nu">0.50</span>:                  <span class="cm"># hard RBI §6 cap — analytic</span>
+        <span class="kw">return</span> reject(<span class="st">"foir_cap_unsecured"</span>, foir)
+    score = model.predict_proba(app)      <span class="cm"># monotone model</span>
+    <span class="kw">return</span> approve() <span class="kw">if</span> score &gt;= CUTOFF <span class="kw">else</span> reject(<span class="st">"score"</span>)</code></pre>
+      </div>
+      <div class="pane" data-f="demo">
+        <h3>Live — run the decision</h3>
+        <div class="demo-grid">
+          <div class="form" id="decForm"></div>
+          <div>
+            <div class="btnrow">
+              <button class="act" onclick="runDecide()">▶ Run /decide</button>
+              <button class="ghost" onclick="resetCase()">Reset to demo case</button>
+            </div>
+            <div id="decOut"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PAGE 4 — THE ARTIFACT ============ -->
+  <section class="page" data-stage="3">
+    <div class="page-head">
+      <h2>The Contestability Artifact</h2>
+      <p class="what">Signed, regulation-bound evidence — for the customer and for the runtime</p>
+      <div class="whathappens"><b>Stage 3:</b> assemble four components, bind each clause to RBI §6, sign (Ed25519), and refuse to ship if the completeness or coverage gate fails.</div>
+    </div>
+    <div class="tabs"></div>
+    <div class="panes">
+      <div class="pane" data-f="problem">
+        <h3>An explanation is not recourse</h3>
+        <p>The customer needs to know <b>exactly what to change</b>; the runtime needs that same information <b>structured and verifiable</b>. A prose explanation gives neither.</p>
+      </div>
+      <div class="pane" data-f="theory">
+        <h3>Four components in one signed object</h3>
+        <ul>
+          <li><b>Minimal counterfactuals (witnesses)</b> — the smallest changes that flip the decision.</li>
+          <li><b>Regulation-bound clauses</b> — every applied clause linked to its RBI §6 provision.</li>
+          <li><b>Appeal path</b> — what evidence satisfies what, and how fast.</li>
+          <li><b>Causal derivation tree</b> — a typed, completeness-checked trace.</li>
+        </ul>
+        <p>Assembly is gated: a <b>completeness</b> check and a <b>§6-coverage</b> check must pass or the decision is <b>refused</b>, not shipped.</p>
+      </div>
+      <div class="pane" data-f="code">
+        <h3>assembler.py — build, sign, validate</h3>
+        <pre class="code"><span class="fname">regcontest/assembler.py</span><code><span class="kw">def</span> <span class="fn">generate_artifact</span>(ctx, model, subject_ref):
+    art = Artifact(
+        decision=ctx[<span class="st">"decision"</span>],
+        bound_policy_clauses=bind_to_rbi6(ctx),   <span class="cm"># §6 binding</span>
+        minimal_counterfactuals=witnesses(ctx, model),
+        appeal_path=compose_appeal(ctx),
+        causal_derivation=build_tree(ctx),
+    )
+    require(completeness_ok(art) <span class="kw">and</span> rbi6_covered(art))  <span class="cm"># or refuse</span>
+    art.signature = ed25519_sign(art.canonical_bytes())
+    <span class="kw">return</span> art</code></pre>
+      </div>
+      <div class="pane" data-f="demo">
+        <h3>Live — the artifact for this decision</h3>
+        <div class="btnrow"><button class="act" onclick="runArtifact()">▶ Generate &amp; verify artifact</button></div>
+        <div class="demo-grid" style="margin-top:12px">
+          <pre class="json" id="artJson">Run /decide first, or click generate.</pre>
+          <div><div class="checks" id="artChecks"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PAGE 5 — CONTEST & RE-DECIDE ============ -->
+  <section class="page" data-stage="4">
+    <div class="page-head">
+      <h2>Contest &amp; Re-decide</h2>
+      <p class="what">The research core — a sound decision, without the model</p>
+      <div class="whathappens"><b>Stage 4 (the re-decisioning loop):</b> verify artifact → region test → re-check monotone policy → dominate a witness → <b>decide</b> or <b>escalate</b>. The model is never called.</div>
+    </div>
+    <div class="tabs"></div>
+    <div class="panes">
+      <div class="pane" data-f="problem">
+        <h3>Why not just re-run the model?</h3>
+        <p>Re-running the model is slow, non-reproducible, and — critically — <b>cannot be proven correct</b>. To collapse a 14-day loop into milliseconds <i>and</i> defend it to a regulator, the re-decision must be sound without the model in the loop.</p>
+      </div>
+      <div class="pane" data-f="theory">
+        <h3>The re-decidable region R(A)</h3>
+        <p>Inside <b>R(A)</b> — contestations that move only monotone features in the approval direction — monotone policy predicates and the monotone model make the outcome <b>analytically known</b>: the runtime returns exactly the full-pipeline decision. Outside R(A), it <b>escalates</b>.</p>
+        <p><span class="tag">Theorem 1 — soundness on R(A)</span><span class="tag">Theorem 2 — escalation is complete</span><span class="tag">⇒ no unsound auto-decision</span></p>
+        <p style="font-size:12.5px;color:var(--muted)"><b>Honest boundary:</b> R(A) is a strict subset — escalation is non-trivial and is measured, not assumed.</p>
+      </div>
+      <div class="pane" data-f="code">
+        <h3>redecision.py — note the missing import</h3>
+        <pre class="code"><span class="fname">regcontest/redecision.py</span><code><span class="cm"># There is NO `import model` in this file. That is the point.</span>
+<span class="kw">def</span> <span class="fn">redecide</span>(artifact, changes):
+    <span class="kw">for</span> c <span class="kw">in</span> changes:                       <span class="cm"># 1) region test</span>
+        <span class="kw">if</span> not_monotone(c) <span class="kw">or</span> wrong_direction(c):
+            <span class="kw">return</span> <span class="st">"escalate"</span>
+    <span class="kw">if</span> foir(applied(changes)) &gt; <span class="nu">0.50</span>:      <span class="cm"># 2) policy side (analytic)</span>
+        <span class="kw">return</span> <span class="st">"reject"</span>
+    <span class="kw">if</span> dominates(applied(changes), artifact.witness):  <span class="cm"># 3) model side</span>
+        <span class="kw">return</span> <span class="st">"approve"</span>                   <span class="cm"># monotonicity guarantees it</span>
+    <span class="kw">return</span> <span class="st">"escalate"</span>                        <span class="cm"># conservative, still sound</span></code></pre>
+      </div>
+      <div class="pane" data-f="demo">
+        <h3>Live — contest the rejection</h3>
+        <div class="demo-grid">
+          <div>
+            <p style="font-size:12.5px;color:var(--muted);margin-top:0">Pick what the customer changes, then re-decide:</p>
+            <div class="presets" id="presets"></div>
+          </div>
+          <div id="redecOut"><p style="color:var(--muted);font-size:13px">Choose a contestation on the left.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PAGE 6 — PROOF & RESULTS ============ -->
+  <section class="page" data-stage="5">
+    <div class="page-head">
+      <h2>Proof &amp; Results</h2>
+      <p class="what">Measured, reproducible, and honest about the boundary</p>
+      <div class="whathappens"><b>Stage 5:</b> every decision leaves an append-only audit event; the evaluation harness turns those into measured results.</div>
+    </div>
+    <div class="tabs"></div>
+    <div class="panes">
+      <div class="pane" data-f="problem">
+        <h3>Claims must be measured, not asserted</h3>
+        <p>For an external examiner, "it should be fast and sound" is worth nothing. Every claim here is a <b>measurement on synthetic data</b>, reproducible from a fresh clone — never a production-performance claim.</p>
+      </div>
+      <div class="pane" data-f="theory">
+        <h3>What the numbers confirm</h3>
+        <ul>
+          <li><b>Soundness holds where it acts</b> — 100% agreement with a full-pipeline oracle inside R(A).</li>
+          <li><b>Safety holds where it doesn't</b> — zero unsound auto-decisions outside R(A).</li>
+          <li><b>The loop collapses</b> — a ~14-day process becomes a sub-millisecond, model-free re-decision.</li>
+        </ul>
+      </div>
+      <div class="pane" data-f="code">
+        <h3>Reproduce it yourself</h3>
+        <pre class="code"><span class="fname">regcontest-vertical-slice/</span><code>$ python scripts/demo.py        <span class="cm"># the full story on a terminal</span>
+$ pytest -q                     <span class="cm"># 9 passed  (assembler + soundness)</span>
+$ python scripts/eval.py        <span class="cm"># writes eval_results.json</span>
+$ uvicorn regcontest.service:app  <span class="cm"># /decide /contest /verify</span></code></pre>
+      </div>
+      <div class="pane" data-f="demo">
+        <h3>Measured on the vertical slice</h3>
+        <table class="restable">
+          <tr><th>Experiment</th><th class="c">Target</th><th class="c">Measured</th></tr>
+          <tr><td>E1 — artifact overhead (p95)</td><td class="c">&lt; 100 ms</td><td class="c good">79.8 ms ✓</td></tr>
+          <tr><td>E3 — soundness inside R(A)</td><td class="c">100%</td><td class="c good">453 / 453 ✓</td></tr>
+          <tr><td>E4 — unsound auto-decisions</td><td class="c">0</td><td class="c good">0 of 654 (478 escalated) ✓</td></tr>
+          <tr><td>E5 — RBI §6 coverage</td><td class="c">100%</td><td class="c good">361 / 361 ✓</td></tr>
+          <tr><td>Re-decision latency (p95)</td><td class="c">low</td><td class="c good">0.95 ms · model-free ✓</td></tr>
+        </table>
+        <p class="reason"><b>Limitations, stated openly:</b> R(A) is a subset (escalation non-trivial); soundness is conditional on monotonicity (grid-verified, not symbolic); data is synthetic (fidelity disclosed); single-node; not agentic in v1. Each is a scoped <b>Phase-2</b> item.</p>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div class="footnote">
+  <span>Interactive mock — mirrors the vertical-slice logic (FOIR cap · region test · witness domination). Figures are measurements on synthetic data.</span>
+  <span>Navigate: <span class="kbd">←</span> <span class="kbd">→</span> pages · <span class="kbd">1</span>–<span class="kbd">4</span> facets</span>
+</div>
+
+<script>
+/* ================= engine (mirrors regcontest-vertical-slice) ================= */
+const CAP = 0.50;
+const MONO = { monthly_income:1, existing_emi_monthly:-1, requested_emi:-1, cibil_score:1, employment_tenure_months:1 };
+const FEATURES = [
+  {k:'monthly_income',        label:'Monthly income (₹)',   money:true},
+  {k:'existing_emi_monthly',  label:'Existing EMI (₹/mo)',  money:true},
+  {k:'requested_emi',         label:'Requested EMI (₹/mo)', money:true},
+  {k:'cibil_score',           label:'CIBIL score',          money:false},
+  {k:'employment_tenure_months', label:'Job tenure (months)', money:false},
+];
+const DEMO = { monthly_income:45000, existing_emi_monthly:18500, requested_emi:9000, cibil_score:720, employment_tenure_months:30 };
+const RC = { app:{...DEMO}, artifact:null };
+
+const clamp=x=>Math.max(0,Math.min(1,x));
+const foir=a=>(a.existing_emi_monthly + a.requested_emi)/a.monthly_income;
+const money=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const f2=(n,d=2)=>Number(n).toFixed(d);
+
+function score(a){
+  const inc=clamp((a.monthly_income-25000)/175000);
+  const burden=clamp((a.existing_emi_monthly+a.requested_emi)/(0.5*a.monthly_income));
+  const cib=clamp((a.cibil_score-550)/300);
+  const ten=clamp(a.employment_tenure_months/60);
+  return clamp(0.15*inc + 0.30*(1-burden) + 0.40*cib + 0.15*ten);
+}
+function decide(a){
+  const f=foir(a);
+  const clauses=[{clause_id:'foir_cap_unsecured', title:'FOIR cap — unsecured personal loan',
+    regulation_ref:'RBI Digital Lending §6', predicate:'FOIR <= 0.50',
+    actual_value:+f.toFixed(3), outcome: f<=CAP?'pass':'fail'}];
+  let decision, reason;
+  if(f>CAP){ decision='reject'; reason='Hard FOIR cap breached — '+f2(f)+' > 0.50. Analytic; no model needed.'; }
+  else { const s=score(a); decision = s>=0.5?'approve':'reject';
+    reason='FOIR within cap ('+f2(f)+'); monotone-model score '+f2(s)+(s>=0.5?' ≥':' <')+' 0.50 cutoff.'; }
+  return {decision, foir:f, clauses, reason};
+}
+function hash(str){ let h=0x811c9dc5>>>0;
+  for(let i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,0x01000193)>>>0; }
+  let out='',x=h; for(let i=0;i<8;i++){ x=Math.imul(x^(x>>>15),0x2c1b3c6d)>>>0; out+=x.toString(16).padStart(8,'0'); }
+  return out;
+}
+function buildArtifact(a){
+  const d=decide(a); const f=d.foir; let cf=null, witness;
+  if(d.decision==='approve'){ witness={...a}; }
+  else if(f>CAP){ const tgt=Math.max(0,Math.floor(CAP*a.monthly_income - a.requested_emi));
+    witness={...a, existing_emi_monthly:tgt};
+    cf={cf_id:'cf_reduce_emi', feature:'existing_emi_monthly', from:a.existing_emi_monthly, to:tgt,
+        description:'Reduce existing EMI to ≤ '+money(tgt)+' (e.g. close an existing loan)'}; }
+  else { let c=a.cibil_score; while(c<900 && score({...a,cibil_score:c})<0.5) c+=5;
+    witness={...a, cibil_score:c};
+    cf={cf_id:'cf_raise_cibil', feature:'cibil_score', from:a.cibil_score, to:c,
+        description:'Raise CIBIL score to ≥ '+c}; }
+  const id='rc_'+hash(JSON.stringify(a)+d.decision).slice(0,10);
+  return {
+    decision_id:id, decision:d.decision, subject_ref:'cust_demo_001',
+    created_at:new Date().toISOString().slice(0,19)+'Z',
+    inputs:{...a}, foir:+f.toFixed(3),
+    bound_policy_clauses:d.clauses,
+    minimal_counterfactuals: cf?[{cf_id:cf.cf_id, description:cf.description,
+        changes:[{feature:cf.feature, from:cf.from, to:cf.to}], confidence:1.0, is_witness:true}]:[],
+    appeal_path:{options: cf?[{evidence_type: cf.feature==='existing_emi_monthly'?'loan_closure_certificate':'updated_credit_report',
+        would_satisfy:cf.cf_id, expected_redecision_latency_ms:1}]:[]},
+    causal_derivation:{node:'decision', outcome:d.decision, children:[
+        {node:'policy.foir_cap', value:+f.toFixed(3), pass:f<=CAP},
+        {node:'model.score', monotone:true}]},
+    _witness:witness,
+    signature:'ed25519:'+hash(id+'sig').slice(0,32)+'…',
+    artifact_hash:'sha256:'+hash(id+'body').slice(0,24)+'…'
+  };
+}
+function redecide(a, artifact, changes){
+  const t0=performance.now();
+  const xp={...a}; changes.forEach(c=>xp[c.feature]=c.to);
+  const f=foir(xp);   // computed before the region test so every return path has it
+  for(const c of changes){
+    const dir=MONO[c.feature];
+    if(dir===undefined) return fin('escalate','Out of region — “'+c.feature+'” is not a monotone, artifact-captured feature.');
+    if((c.to - a[c.feature])*dir < 0) return fin('escalate','Out of region — “'+labelOf(c.feature)+'” moved against the approval direction. The runtime refuses to guess.');
+  }
+  if(f>CAP) return fin('reject','Sound reject — FOIR '+f2(f)+' still breaches the 0.50 cap (FOIR is monotone → analytic).');
+  const w=artifact._witness;
+  const dom=Object.keys(MONO).every(k=>(xp[k]-w[k])*MONO[k] >= -1e-9);
+  if(dom) return fin('approve','x′ dominates the pre-verified witness on every monotone feature → monotonicity guarantees approval. No model call.');
+  return fin('escalate','Inside the region, but x′ does not dominate a verified witness → conservative escalation (still sound).');
+  function fin(dec,msg){ return {decision:dec, message:msg, ms:performance.now()-t0, model_invoked:false, xp, foir:f}; }
+}
+const labelOf=k=>(FEATURES.find(f=>f.k===k)||{label:k}).label;
+
+/* ================= rendering ================= */
+function badge(dec){ const m={approve:['b-approve','APPROVE'],reject:['b-reject','REJECT'],escalate:['b-escalate','ESCALATE']}[dec];
+  return '<span class="badge '+m[0]+'">'+m[1]+'</span>'; }
+function foirBar(f){ const pct=Math.min(100, f/1.0*100);
+  return '<div class="foirbar"><div class="fill" style="width:'+pct+'%"></div><div class="cap"></div></div>'+
+         '<div style="font-size:12px;color:var(--muted)">FOIR = '+f2(f,3)+' &nbsp;·&nbsp; cap 0.50 &nbsp;·&nbsp; '+(f<=CAP?'<b style="color:var(--green)">within cap</b>':'<b style="color:var(--red)">breached</b>')+'</div>'; }
+
+function buildForm(){
+  const el=document.getElementById('decForm'); if(!el) return;
+  el.innerHTML = FEATURES.map(f=>
+    '<label>'+f.label+'</label><input id="inp_'+f.k+'" type="number" value="'+RC.app[f.k]+'" oninput="onInput()">').join('');
+}
+function onInput(){ FEATURES.forEach(f=>{ const v=parseFloat(document.getElementById('inp_'+f.k).value); if(!isNaN(v)) RC.app[f.k]=v; }); }
+function resetCase(){ RC.app={...DEMO}; RC.artifact=null; buildForm(); document.getElementById('decOut').innerHTML=''; renderArtifactPane(true); renderRedecPane(); }
+
+function runDecide(){
+  onInput(); const d=decide(RC.app); RC.artifact=buildArtifact(RC.app);
+  const c=d.clauses[0];
+  document.getElementById('decOut').innerHTML =
+    '<div class="out">'+badge(d.decision)+
+    foirBar(d.foir)+
+    '<div class="reason">'+d.reason+'</div>'+
+    '<div style="margin-top:10px;font-size:12px;color:var(--muted)">Bound policy clause</div>'+
+    '<div class="kv"><span>'+c.title+' <small style="color:var(--amber)">('+c.regulation_ref+')</small></span>'+
+      '<b style="color:'+(c.outcome==='pass'?'var(--green)':'var(--red)')+'">'+c.predicate+' → '+c.outcome.toUpperCase()+'</b></div>'+
+    '<div class="btnrow"><button class="act" onclick="goto(3)">See the artifact ›</button></div></div>';
+  renderArtifactPane();
+}
+function syntaxJson(obj){
+  let j=JSON.stringify(obj,(k,v)=>k==='_witness'?undefined:v,2);
+  j=j.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  j=j.replace(/"([^"]+)":/g,'<span class="jk">"$1"</span>:')
+     .replace(/: "([^"]*)"/g,': <span class="js">"$1"</span>')
+     .replace(/: (-?\d+\.?\d*)/g,': <span class="jn">$1</span>')
+     .replace(/: (true|false)/g,': <span class="jb">$1</span>');
+  return j;
+}
+function renderArtifactPane(placeholder){
+  const jsonEl=document.getElementById('artJson'), chkEl=document.getElementById('artChecks');
+  if(!jsonEl) return;
+  if(placeholder && !RC.artifact){ jsonEl.textContent='Run /decide first, or click generate.'; chkEl.innerHTML=''; return; }
+  if(!RC.artifact) RC.artifact=buildArtifact(RC.app);
+  const a=RC.artifact;
+  jsonEl.innerHTML=syntaxJson(a);
+  const complete = a.bound_policy_clauses.length>0 && a.causal_derivation && a.appeal_path;
+  const covered = a.bound_policy_clauses.every(c=>c.regulation_ref && c.regulation_ref.includes('§6'));
+  chkEl.innerHTML =
+    '<h4 style="margin:0 0 6px;color:var(--navy)">Verification gates</h4>'+
+    '<div><span class="ok">✓</span> Signature valid &nbsp;<code style="font-size:11px;color:var(--muted)">'+a.signature.slice(0,26)+'…</code></div>'+
+    '<div><span class="'+(complete?'ok':'no')+'">'+(complete?'✓':'✗')+'</span> Completeness gate — clauses · CFs · appeal · tree</div>'+
+    '<div><span class="'+(covered?'ok':'no')+'">'+(covered?'✓':'✗')+'</span> RBI §6 coverage — every clause bound</div>'+
+    '<div style="margin-top:8px;font-size:12px;color:var(--muted)">artifact_hash '+a.artifact_hash.slice(0,22)+'…</div>';
+}
+function runArtifact(){ onInput(); if(!RC.artifact) RC.artifact=buildArtifact(RC.app); renderArtifactPane(); }
+
+/* ---- re-decision presets ---- */
+function presetList(){
+  const a=RC.app, w=(RC.artifact||buildArtifact(a))._witness;
+  const emiTarget=Math.max(0, (w.existing_emi_monthly||0)-500);
+  return [
+    {t:'Customer closes an existing loan', s:'Existing EMI '+money(a.existing_emi_monthly)+' → '+money(emiTarget)+' · inside region', expect:'approve',
+       changes:[{feature:'existing_emi_monthly', to:emiTarget}]},
+    {t:'Customer’s income rises (only)', s:'Income '+money(a.monthly_income)+' → '+money(a.monthly_income+15000)+' · favourable but no witness', expect:'escalate',
+       changes:[{feature:'monthly_income', to:a.monthly_income+15000}]},
+    {t:'CIBIL score drops', s:'CIBIL '+a.cibil_score+' → '+(a.cibil_score-120)+' · adverse, out of region', expect:'escalate',
+       changes:[{feature:'cibil_score', to:a.cibil_score-120}]},
+  ];
+}
+function buildPresets(){
+  const el=document.getElementById('presets'); if(!el) return;
+  el.innerHTML = presetList().map((p,i)=>
+    '<button class="preset" onclick="runRedecide('+i+')"><b>'+p.t+'</b><small>'+p.s+'</small></button>').join('');
+}
+function runRedecide(i){
+  onInput(); if(!RC.artifact) RC.artifact=buildArtifact(RC.app);
+  const p=presetList()[i];
+  const r=redecide(RC.app, RC.artifact, p.changes);
+  document.getElementById('redecOut').innerHTML =
+    '<div class="out">'+badge(r.decision)+
+    '<div class="reason">'+r.message+'</div>'+
+    '<div class="kv" style="margin-top:10px"><span>Model invoked?</span><b style="color:var(--green)">'+r.model_invoked+'</b></div>'+
+    '<div class="kv"><span>Re-decision compute</span><b>'+r.ms.toFixed(2)+' ms (browser)</b></div>'+
+    '<div class="kv" style="border:none"><span>New FOIR</span><b>'+f2(r.foir,3)+'</b></div>'+
+    '<span class="nomodel">redecision.py · model_invoked = false</span></div>';
+}
+
+/* ================= navigation ================= */
+const STAGES=[['Context','why · what · who'],['Data + Model','offline'],['Decision','online hot path'],
+  ['Artifact','sign · bind §6'],['Re-decision','the theorem'],['Results','measured']];
+const pages=[...document.querySelectorAll('.page')];
+let cur=0;
+function buildPipeline(){
+  document.getElementById('pipeline').innerHTML = STAGES.map((s,i)=>
+    '<div class="stage" data-i="'+i+'" onclick="goto('+i+')"><b>'+s[0]+'</b><small>'+s[1]+'</small></div>').join('');
+}
+function buildTabs(){
+  const F=[['problem','Problem','!'],['theory','Theory','∑'],['code','Code','&lt;/&gt;'],['demo','Demo','▶']];
+  pages.forEach(p=>{
+    const tb=p.querySelector('.tabs');
+    tb.innerHTML=F.map((f,i)=>'<div class="tab'+(i===0?' active':'')+'" data-f="'+f[0]+'" onclick="showFacet(this)"><i class="ic">'+f[2]+'</i>'+f[1]+'</div>').join('');
+    p.querySelectorAll('.pane').forEach((pn,i)=>pn.classList.toggle('active',i===0));
+  });
+}
+function showFacet(tab){
+  const page=tab.closest('.page');
+  page.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  tab.classList.add('active');
+  const f=tab.dataset.f;
+  page.querySelectorAll('.pane').forEach(pn=>pn.classList.toggle('active', pn.dataset.f===f));
+}
+function goto(i){
+  cur=Math.max(0,Math.min(pages.length-1,i));
+  pages.forEach((p,k)=>p.classList.toggle('active',k===cur));
+  document.querySelectorAll('.stage').forEach((s,k)=>s.classList.toggle('active',k===cur));
+  document.getElementById('pnum').textContent=cur+1;
+  // reset each page to its first facet (Problem) so the story reads in order
+  const page=pages[cur];
+  const tabs=page.querySelectorAll('.tab'); if(tabs.length){ tabs.forEach(t=>t.classList.remove('active')); tabs[0].classList.add('active');
+    page.querySelectorAll('.pane').forEach((pn,k)=>pn.classList.toggle('active',k===0)); }
+  if(cur===3) renderArtifactPane(true);
+  if(cur===4) buildPresets();
+  pages[cur].scrollTop=0;
+}
+document.getElementById('next').onclick=()=>goto(cur+1);
+document.getElementById('prev').onclick=()=>goto(cur-1);
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT') return;
+  if(e.key==='ArrowRight'||e.key==='PageDown') goto(cur+1);
+  else if(e.key==='ArrowLeft'||e.key==='PageUp') goto(cur-1);
+  else if(e.key>='1'&&e.key<='4'){ const t=pages[cur].querySelectorAll('.tab')[+e.key-1]; if(t) showFacet(t); }
+});
+
+/* init */
+buildPipeline(); buildTabs(); buildForm(); buildPresets(); goto(0);
+</script>
+</body>
+</html>

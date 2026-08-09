@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit 4 — Phase-2: growing the region</title>
+<style>
+  :root { color-scheme: light;
+    --page:#f9f9f7; --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --muted:#898781;
+    --grid:#e1e0d9; --baseline:#c3c2b7; --border:rgba(11,11,11,.10);
+    --blue:#2a78d6; --orange:#eb6834; --good:#006300; --goodfill:#0ca30c; --crit:#d03b3b;
+    --tint-blue:rgba(42,120,214,.07); --tint-orange:rgba(235,104,52,.08);
+    --tint-good:rgba(12,163,12,.08); --tint-crit:rgba(208,59,59,.08); --code-bg:#f2f1ed; }
+  @media (prefers-color-scheme: dark) { :root { color-scheme: dark;
+    --page:#0d0d0d; --surface:#1a1a19; --ink:#fff; --ink2:#c3c2b7; --muted:#898781;
+    --grid:#2c2c2a; --baseline:#383835; --border:rgba(255,255,255,.10);
+    --blue:#3987e5; --orange:#d95926; --good:#0ca30c; --goodfill:#0ca30c; --crit:#e66767;
+    --tint-blue:rgba(57,135,229,.12); --tint-orange:rgba(217,89,38,.12);
+    --tint-good:rgba(12,163,12,.12); --tint-crit:rgba(230,103,103,.12); --code-bg:#232321; } }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--page); color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",sans-serif; line-height:1.65; font-size:17px }
+  main { max-width:960px; margin:0 auto; padding:40px 20px 80px }
+  h1 { font-size:1.95rem; line-height:1.2; margin:0 0 6px }
+  h2 { font-size:1.35rem; margin:0 }
+  h3 { font-size:1.08rem; margin:22px 0 8px }
+  h4 { font-size:.95rem; margin:20px 0 8px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink2) }
+  p { margin:0 0 14px }
+  .kicker { color:var(--ink2); font-size:.95rem; letter-spacing:.04em; text-transform:uppercase; font-weight:600; margin-bottom:10px }
+  .lede { font-size:1.12rem; color:var(--ink2); max-width:47em }
+  table { border-collapse:collapse; width:100%; margin:14px 0; font-size:.94rem }
+  th,td { text-align:left; padding:8px 12px; border-bottom:1px solid var(--grid); vertical-align:top }
+  th { color:var(--ink2); font-weight:600 }
+  .num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap }
+  .overflow { overflow-x:auto }
+  ul,ol { padding-left:22px } li { margin-bottom:6px }
+  a { color:var(--blue) }
+  code, pre { font-family:ui-monospace,Consolas,"Cascadia Mono",monospace; font-size:.88em }
+  pre { background:var(--code-bg); border:1px solid var(--border); border-radius:10px; padding:16px 18px; overflow-x:auto; line-height:1.5 }
+  .dfile { background:var(--surface); border:1px solid var(--border); border-radius:14px; margin:28px 0; overflow:hidden }
+  .dfile > header { padding:16px 26px; background:var(--tint-blue); display:flex; gap:12px; align-items:baseline; flex-wrap:wrap }
+  .dfile .did { font-weight:800; color:var(--blue); white-space:nowrap }
+  .dbody { padding:10px 26px 24px }
+  .tag { display:inline-block; border-radius:999px; padding:1px 10px; font-size:.78rem; font-weight:700; white-space:nowrap; vertical-align:1px }
+  .tag.meas { background:var(--tint-good); color:var(--good) }
+  .tag.reas { background:var(--tint-orange); color:var(--orange) }
+  .tag.plan { background:var(--code-bg); color:var(--ink2) }
+  .tag.fail { background:var(--tint-crit); color:var(--crit) }
+  .tag.viable { background:var(--tint-orange); color:var(--orange) }
+  .tag.chosen { background:var(--tint-blue); color:var(--blue) }
+  .whatif { border:1px solid var(--border); border-left:4px solid var(--orange); border-radius:0 8px 8px 0; padding:12px 18px; margin:12px 0 }
+  .whatif .alt { font-weight:700 }
+  .whatif p { margin:8px 0 0 }
+  .analogy { background:var(--tint-orange); border-left:4px solid var(--orange); border-radius:0 10px 10px 0; padding:14px 20px; margin:18px 0 }
+  .analogy::before { content:"Think of it like this — "; font-weight:700 }
+  .story { background:var(--tint-blue); border-left:4px solid var(--blue); border-radius:0 10px 10px 0; padding:14px 20px; margin:18px 0 }
+  .evidence { background:var(--tint-good); border-left:4px solid var(--goodfill); border-radius:0 10px 10px 0; padding:14px 20px; margin:18px 0 }
+  .evidence::before { content:"Evidence — "; font-weight:700; color:var(--good) }
+  .warn { background:var(--tint-crit); border-left:4px solid var(--crit); border-radius:0 10px 10px 0; padding:14px 20px; margin:18px 0 }
+  .warn::before { content:"Careful — "; font-weight:700; color:var(--crit) }
+  .reversal { border-top:1px dashed var(--grid); margin-top:16px; padding-top:12px; color:var(--ink2); font-size:.96rem }
+  .reversal::before { content:"Reversal test — "; font-weight:700; color:var(--ink) }
+  .lab { border:1px dashed var(--blue); background:var(--tint-blue); border-radius:10px; padding:14px 20px; margin:16px 0 }
+  .lab::before { content:"Lab — "; font-weight:700; color:var(--blue) }
+  details { border:1px solid var(--border); border-radius:10px; padding:12px 16px; margin-bottom:10px; background:var(--surface) }
+  summary { cursor:pointer; font-weight:600 }
+  details p { margin:10px 0 2px; color:var(--ink2) }
+  .navrow { display:flex; justify-content:space-between; gap:12px; margin-top:30px }
+  .navrow a { font-weight:700; text-decoration:none }
+  .footer { color:var(--muted); font-size:.9rem; margin-top:40px; border-top:1px solid var(--grid); padding-top:16px }
+  .intro { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:26px 30px; margin:26px 0 }
+</style>
+</head>
+<body>
+<main>
+
+  <p class="kicker"><a href="index.html">← Syllabus</a> · Unit 4 of 9 · ≈ 2.5 hours</p>
+  <h1>Phase-2 — growing the region</h1>
+  <p class="lede">Phase-1 ended with a sound engine that said “human, please” 72.9% of the
+  time. Phase-2's brief, fixed by the examiners' slide: enlarge the auto-decidable region, keep
+  soundness at exactly zero, and add the machinery a real deployment would demand — drift
+  handling, selective privacy, multi-agent provenance, and proof that the platform generalizes.
+  Six decision files, each with alternatives that were genuinely on the table.</p>
+
+  <div class="intro">
+    <p><strong>A vocabulary upgrade before D19.</strong> Call the set of contests the engine
+    can settle without the model its <em>re-decidable region</em>. Phase-1's region was
+    whatever the witness rule could dominate. “Growing the region” is the literal geometric
+    project of Phase-2: add information to the artifact so that more of the contest space is
+    provably decidable. Keep the picture of a lit area expanding in a dark field — it makes
+    every option below easy to classify: does this proposal <em>add light</em>, or does it
+    <em>lower the standard for what counts as lit</em>? Only the first kind is acceptable.</p>
+  </div>
+
+  <!-- D19 -->
+  <section class="dfile" id="d19">
+    <header><span class="did">Decision file D19</span><h2>Score certificates — six ways to fight 72.9%, and why bracketing won</h2></header>
+    <div class="dbody">
+      <h4>Context</h4>
+      <p>The witness rule requires the contested point to dominate a verified point on
+      <em>every</em> monotone feature. Real contests mix directions (income up but tenure
+      down), so domination is rare, so escalation is common. The examiner-approved Phase-2
+      scope names “region enlargement” as item one. The question is the mechanism.</p>
+      <h4>The options on the table</h4>
+      <div class="whatif"><span class="alt">A — More witnesses.</span> <span class="tag viable">VIABLE, DIMINISHING</span>
+        <p><em>Play it forward:</em> pack the artifact with 50 verified points instead of a few.
+        Helps — more chances that <em>something</em> is dominated — but each witness only ever
+        gives a one-sided test, mixed-direction contests still fail domination against every
+        witness, and artifact size grows linearly for sub-linear coverage gain. It's more of
+        the same light, not a new kind of lamp. <span class="tag reas">REASONED</span>
+        (Later, obliquely measured: certificate mode with bracketing beats pure domination by
+        45–57 points on random contests — the gap “more witnesses” could never close, because
+        it's the two-sidedness, not the count, doing the work.)</p></div>
+      <div class="whatif"><span class="alt">B — Train a small surrogate model into the artifact.</span> <span class="tag fail">FAILS SOUNDNESS</span>
+        <p><em>Play it forward:</em> embed a compact copy of the model; the engine queries the
+        copy. But the copy <em>approximates</em> — wherever it disagrees with the original, the
+        engine auto-issues wrong answers while believing itself model-free. This is D13's
+        cached-interpolation trap wearing a lab coat. It also leaks the model wholesale (a
+        direct gift to the Unit 7 extraction attacker). Two cardinal sins, one feature.
+        <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">C — Conformal prediction (statistical validity bands).</span> <span class="tag viable">VIABLE — AS A DIFFERENT, WEAKER PRODUCT</span>
+        <p><em>Play it forward:</em> conformal methods wrap any model with sets that are right
+        with probability ≥ 1−α. Genuinely elegant — but the guarantee is <em>statistical</em>
+        (“wrong for at most 5% of appeals, on average, under exchangeability”), not per-case.
+        For settling an individual's legal appeal, “95% of people like you got correct
+        answers” is a different promise from “your answer is provably correct.” The project's
+        verdict is precise: not rejected, <em>reclassified</em> — conformal certificates are
+        scheduled in the future theory paper as a labeled weaker guarantee class for smooth
+        non-monotone models, never silently substituted where the hard guarantee is claimed.
+        <span class="tag plan">PLANNED (P2 scope)</span></p></div>
+      <div class="whatif"><span class="alt">D — Relax soundness a little (“auto-decide at 99.9% certainty”).</span> <span class="tag fail">FAILS — SEE D15, STILL</span>
+        <p><em>Play it forward:</em> the temptation returns every time coverage frustrates.
+        One number keeps the answer stable: the entire selling proposition (“the engine never
+        lies”) becomes “the engine rarely lies,” and every downstream claim — the theorem, the
+        zero rows, the regulator-as-adversary story — has to be rewritten in weaker ink. You
+        don't trade a theorem for 20 points of coverage; you find more light.
+        <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">E — Score certificates: verified points used as two-sided bounds.</span> <span class="tag chosen">CHOSEN</span>
+        <p>Store points whose scores were computed and verified at generation time. For a
+        contested point, monotonicity turns every comparable certificate into a bound: below
+        by dominated certificates, above by dominating ones. If the bracket lands inside one
+        decision band — decided, provably. Else escalate.</p></div>
+      <h4>The choice, and why</h4>
+      <p>Certificates are the unique option that adds coverage <em>through</em> the theorem
+      rather than around it: the soundness proof extends naturally (a bound derived from
+      monotonicity is exactly as trustworthy as a domination argument — it <em>is</em> a
+      domination argument, used twice). No approximation enters; the engine still never touches
+      the model at appeal time; the artifact stays self-contained (certificates ride inside
+      it, signed). And the mechanism creates a beautiful new dial — <em>which</em> points to
+      certify — that Unit 7 turns into placement theory with its own guarantee. Options A–D
+      each end somewhere flat; E opens a research staircase.</p>
+      <div class="evidence">escalation 72.9% → 17.9% on the Phase-2 synthetic battery, unsound
+      still exactly 0. On the IEEE fork, random-contest escalation: witness 88.9/96.8/100% →
+      certificates 34.5/39.3/43.4% (synthetic/German/HELOC) — reductions of 54.4, 57.4 and 56.6
+      points, at 0 unsound in all 142,200 evaluations. <span class="tag meas">MEASURED</span></div>
+      <p class="reversal">If artifact size were tightly capped (say, embedded-device
+      verification), the certificate budget shrinks and the balance shifts back toward
+      witnesses + escalation; the k-sensitivity grid in Unit 7 (5→80 certificates) is exactly
+      the map a deployer would use to pick their point on that trade.</p>
+      <div class="lab">Number-line exercise. Bands: reject &lt; 0.40 ≤ manual review &lt; 0.60 ≤
+      approve. Certificates (all verified): P=(worse than Meera everywhere, score 0.63),
+      Q=(better than Meera everywhere, score 0.71), R=(worse, 0.35). (a) What can you conclude
+      about Meera's score, and from which certificates? (b) Decide her appeal. (c) Now delete Q —
+      what happens, and why is “I don't know” the only honest output? (d) Which single new
+      certificate would repair it? Congratulations: (d) is the placement problem, D37.</div>
+    </div>
+  </section>
+
+  <!-- D20 -->
+  <section class="dfile" id="d20">
+    <header><span class="did">Decision file D20</span><h2>Certify at generation time, not on demand</h2></header>
+    <div class="dbody">
+      <h4>Context</h4>
+      <p>Certificates are verified scores. <em>When</em> is the verification done? The answer
+      decides who can trust them and what they cost.</p>
+      <h4>The options on the table</h4>
+      <div class="whatif"><span class="alt">Lazy: certify points when an appeal arrives.</span> <span class="tag fail">FAILS — IT'S RE-INVOCATION IN DISGUISE</span>
+        <p><em>Play it forward:</em> to certify at appeal time you must run the model at appeal
+        time — which is D13's forbidden move with extra steps, and after drift the deciding
+        model may not even exist (D12's reconstruction problem). Lazy certification quietly
+        converts the model-free engine back into a model-calling one. <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Eager: compute, verify, and sign certificates during artifact assembly.</span> <span class="tag chosen">CHOSEN</span></div>
+      <h4>The choice, and why</h4>
+      <p>Eager certification keeps the temporal architecture clean: <em>everything requiring
+      the model happens in the one moment the model is definitely alive, present, and pinned —
+      decision time.</em> The certificates then ride in the signed artifact as frozen
+      capital, spendable at any future appeal without the model's cooperation. The cost is paid
+      exactly once, inside the assembly budget (D12) — and the measured 79.795 ms p95 includes
+      it. This “front-load the model work” principle is the quiet engine of the whole design;
+      notice it's the same shape as D12's atomicity argument, one level down.</p>
+      <div class="evidence">assembly stays in budget with certificate generation aboard
+      (79.795 ms p95); all certificate-mode soundness results inherit generation-time
+      verification as their base case. <span class="tag meas">MEASURED</span></div>
+      <p class="reversal">A hybrid could add <em>fresh</em> certificates on the bank's schedule
+      (e.g., nightly enrichment of recent artifacts while the model is still live and pinned) —
+      an optimization that preserves the invariant “certification only while the pinned model
+      lives.” On-demand-at-appeal remains forbidden regardless.</p>
+      <div class="lab">State the invariant in your own words: “The model may only be consulted
+      when ___.” Now audit D19's options B and the lazy option against your sentence — both
+      violate it. One sentence, two designs killed: that's what a good invariant is for.</div>
+    </div>
+  </section>
+
+  <!-- D21 -->
+  <section class="dfile" id="d21">
+    <header><span class="did">Decision file D21</span><h2>Drift closes validity windows — loudly</h2></header>
+    <div class="dbody">
+      <h4>Context</h4>
+      <p>Artifacts promise (“reduce EMI to ₹16,000 → approved”). Models retrain; policies
+      change; the economy moves — <em>drift</em>. An April promise under a July model may be
+      false. Something must give: the promise, the model's freedom to change, or the silence.</p>
+      <h4>The options on the table</h4>
+      <div class="whatif"><span class="alt">Ignore drift (honour old promises against the new world).</span> <span class="tag fail">FAILS — MEASURED, TWICE</span>
+        <p><em>Play it forward:</em> the engine happily settles appeals against stale artifacts.
+        The ablated-guard experiment measures the wreckage: 35 unsound replays served across
+        datasets with the guard off — the only source of unsoundness ever observed in the
+        entire project, and it appears the moment this alternative is simulated.
+        <span class="tag meas">MEASURED</span>. The ecosystem-wide version is the DiCE result:
+        unsigned, unexpiring counterfactuals lose 44–48% validity under drift, silently.
+        <span class="tag meas">MEASURED</span></p></div>
+      <div class="whatif"><span class="alt">Never let promises expire (freeze models instead).</span> <span class="tag fail">FAILS THE BANK</span>
+        <p><em>Play it forward:</em> honouring every outstanding artifact forever means never
+        retraining — in a drifting economy that's unsafe lending, and no risk committee will
+        sign it. You cannot buy contestability by confiscating the bank's ability to learn.
+        <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Silently re-judge stale appeals under the new model.</span> <span class="tag fail">FAILS — IT'S D8'S JUDGE-SWAP</span>
+        <p><em>Play it forward:</em> already executed and rejected in Unit 2. Listed here to
+        show how options recur across decision files wearing new hats — recognizing a rejected
+        option in disguise is a skill this course is deliberately drilling.
+        <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Bounded validity + a drift detector that closes windows and re-notifies.</span> <span class="tag chosen">CHOSEN</span>
+        <p>Promises carry <code>temporal_validity</code>; artifact validity is bound to the
+        pinned model/policy versions; a policy-relevance drift detector watches for shifts that
+        matter and, on firing, closes affected validity windows and triggers re-notification —
+        the customer gets a fresh artifact under the new regime instead of a silently broken
+        promise under the old one.</p></div>
+      <h4>The choice, and why</h4>
+      <p>The design assigns drift risk to the party who controls drift (the bank chooses to
+      retrain, so the bank bears re-notification cost) while keeping the failure mode
+      <em>loud</em> (windows close; customers are told) rather than silent (promises rot).
+      Note the detector is <em>policy-relevance</em> scoped: it fires on shifts that affect
+      decisions and promises, not on every statistical ripple — an alert that cries wolf gets
+      disabled, which would resurrect option one de facto. The legal reading (adverse-action
+      and Art. 22 obligations attach to <em>notification</em>) is built into the threat-model
+      write-up: “loud” is not just kind, it's what the law can hook onto.</p>
+      <div class="evidence">with the guard on: 3,600/3,600 stale replays escalated (100%,
+      every dataset, every seed). With it ablated: 35 unsound served. The pair is the whole
+      argument — the defence works, and here is the measured world where you skipped it.
+      <span class="tag meas">MEASURED</span></div>
+      <p class="reversal">If models were re-certified on a fixed calendar with regulator
+      sign-off (some jurisdictions trend this way), validity windows could align to that
+      calendar and the statistical detector would demote to a backstop. The window mechanism
+      survives either way; only the trigger changes.</p>
+      <div class="lab">Design the re-notification message. Constraints: must tell Meera her old
+      counterfactual is void, why (regime changed), what replaces it, and must not leak which
+      direction the model moved for everyone else (fairness/greed both lurk). Draft it in
+      four sentences. Feel the tension between transparency and information leakage? Unit 7's
+      C1 is that tension, formalized.</div>
+    </div>
+  </section>
+
+  <!-- D22 -->
+  <section class="dfile" id="d22">
+    <header><span class="did">Decision file D22</span><h2>Merkle selective disclosure now; zero-knowledge proofs later</h2></header>
+    <div class="dbody">
+      <h4>Context</h4>
+      <p>Artifacts hold sensitive fields, yet fragments must be shown outward: one clause to an
+      ombudsman, one counterfactual to a co-signer, aggregate compliance to an auditor. The
+      Phase-2 scope named “ZKP verifiability” — and the team chose to ship something humbler.
+      This file is the course's cleanest study in <em>technology maturity judgment</em>.</p>
+      <h4>The options on the table</h4>
+      <div class="whatif"><span class="alt">No privacy layer (all-or-nothing disclosure).</span> <span class="tag fail">FAILS THE USE CASES</span>
+        <p><em>Play it forward:</em> to prove one field, hand over the whole dossier. Meera
+        over-shares with every intermediary; banks refuse to let artifacts travel at all
+        (over-disclosure risk), strangling the self-containment property in practice.
+        <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Full zero-knowledge proofs now.</span> <span class="tag fail">FAILS THE BUDGET — HONOURABLY</span>
+        <p><em>Play it forward:</em> ZKPs can prove statements like “a valid artifact exists in
+        which FOIR exceeds the cap” revealing <em>nothing else</em> — strictly stronger than
+        anything Merkle offers. The costs, at M.Tech scale: circuit design expertise the team
+        would need months to acquire; proving times that could dwarf the 100 ms budget;
+        a trusted-setup or proving-system choice with its own risk; and — decisive — it
+        addresses none of the thesis's core claims, which live in soundness, not cryptography.
+        Spending a third of the budget gold-plating a side property while E4 starves is how
+        premortems come true. <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Merkle tree over artifact fields; reveal field + authentication path.</span> <span class="tag chosen">CHOSEN</span>
+        <p>Hash every field, combine pairwise to a root, sign the root. Revealing one field
+        plus its short path proves membership in the signed whole; unrevealed fields stay
+        sealed. Standard, fast, implementable in a week, verifiable by anyone.</p></div>
+      <h4>The choice, and why</h4>
+      <p>The honest engineering frame: Merkle disclosure delivers <em>most of the demanded
+      capability</em> (prove-part-without-showing-all) at <em>a hundredth of the cost</em>, with
+      one named limitation — it reveals the disclosed field's exact value, where ZKP could
+      prove a predicate about it without the value. The reports state precisely this and file
+      ZKP as future work. That is the pattern to learn: <strong>when a technology is demanded
+      by fashion, price the property you actually need, buy the cheapest instrument that
+      delivers it, and name what the expensive instrument would add.</strong> Nobody can accuse
+      the project of not knowing what ZKPs are; the write-up proves the road was seen and the
+      exit was chosen.</p>
+      <div class="evidence">Merkle commitments participate in the tamper battery — part of why
+      900/900 tampered artifacts are caught (any edited field breaks its path to the signed
+      root). Selective-disclosure round-trips are covered in the Phase-2 test suite.
+      <span class="tag meas">MEASURED</span></div>
+      <p class="reversal">Two triggers named in the roadmap: a pilot partner demanding
+      predicate-level privacy (e.g., “prove income &gt; threshold without the income”), or ZKP
+      tooling maturing to sub-100 ms proving for these circuit sizes. Either re-opens the file;
+      the Merkle root structure was chosen to be forward-compatible as the commitment layer
+      under a future ZKP.</p>
+      <div class="lab">Build a Merkle tree by hand: fields A=“income:60000”, B=“emi:18500”,
+      C=“cibil:726”, D=“decision:rejected”. Using “hash” = first letter + length (toy!),
+      compute leaves, pairs, root. Now reveal only C with its path and verify. Then tamper
+      C to “cibil:826” and show where verification snaps. Ten minutes, and you own the concept
+      the fancy word was hiding.</div>
+    </div>
+  </section>
+
+  <!-- D23 -->
+  <section class="dfile" id="d23">
+    <header><span class="did">Decision file D23</span><h2>Per-agent provenance for multi-agent flows</h2></header>
+    <div class="dbody">
+      <h4>Context</h4>
+      <p>The framing problem (Unit 1) was <em>agentic</em> banking: decisions assembled by
+      pipelines of agents — data fetcher, policy engine, scorer, assembler — not one model.
+      Phase-2 had to make the artifact tell the truth about that. The question: how much
+      structure does the trace need?</p>
+      <h4>The options on the table</h4>
+      <div class="whatif"><span class="alt">End-to-end trace only (inputs in, decision out, one signature).</span> <span class="tag viable">VIABLE, BLUNT</span>
+        <p><em>Play it forward:</em> the artifact still verifies as a whole — but when something
+        goes wrong <em>inside</em> (the data fetcher pulled a stale bureau file; the policy agent
+        ran a superseded bundle), the trace can't localize it. Accountability becomes all-or-
+        nothing: “the pipeline erred,” no agent owns it. In the multi-vendor reality of bank
+        stacks (bureau + fintech + core system), that's precisely the finger-pointing the
+        artifact exists to end. <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Per-agent provenance: each hop signs its contribution.</span> <span class="tag chosen">CHOSEN</span>
+        <p>The relay baton: every agent records what it received, what it did, what it passed
+        on — with its own attribution. The derivation tree (D7) gains labeled internal nodes.</p></div>
+      <h4>The choice, and why</h4>
+      <p>Because the gap this project fills (Unit 1, D4) was created by agent proliferation —
+      “there is no longer a single model to inspect” — the artifact must be the object that
+      re-aggregates responsibility <em>without</em> pretending the pipeline is one thing.
+      Per-agent provenance keeps each accountable party visible inside one verifiable object.
+      It also future-proofs the schema for flows where agents belong to different legal
+      entities — the case where per-hop attribution stops being nice-to-have and becomes the
+      dispute's whole substance.</p>
+      <div class="evidence">the multi-agent flow trace is implemented and tested in the Phase-2
+      slice (flows module; covered by the 24-test suite) on the two shipped manifests.
+      <span class="tag meas">MEASURED</span> — with scope honesty: these are in-process agent
+      flows; cross-organization flows (different keys per agent, partial trust) are named
+      future territory, not claimed. <span class="tag plan">NOT CLAIMED</span></div>
+      <p class="reversal">If regulation forced a single-accountable-entity model (the bank
+      answers for everything regardless of vendors), the per-hop attribution would remain
+      operationally useful (debugging, vendor SLAs) but stop being the artifact's legal spine.
+      The design costs little either way.</p>
+      <div class="lab">Draw the relay for Meera's loan: [bureau-fetch] → [policy] → [scorer] →
+      [assembler]. Inject a fault at hop 1 (stale CIBIL pulled). In the end-to-end-only world,
+      write what the bank can honestly say to Meera. In the per-agent world, write it again.
+      The difference is one sentence — and an entire liability regime.</div>
+    </div>
+  </section>
+
+  <!-- D24 -->
+  <section class="dfile" id="d24">
+    <header><span class="did">Decision file D24</span><h2>Prove generality with a second manifest, not a promise</h2></header>
+    <div class="dbody">
+      <h4>Context</h4>
+      <p>Everything so far was built on personal loans. The architecture <em>claims</em> to be
+      product-agnostic — inputs, model binding, policy bundle, counterfactual strategy all
+      declared in a manifest. Claims about generality are cheap; the question is what evidence
+      Phase-2 should buy, at what cost.</p>
+      <h4>The options on the table</h4>
+      <div class="whatif"><span class="alt">Assert generality (“the design clearly generalizes”).</span> <span class="tag fail">FAILS — WORDS ARE NOT LOAD-BEARING</span>
+        <p><em>Play it forward:</em> every architecture slide ever made claims generality; the
+        first personal-loan assumption baked accidentally into “generic” code (a hardcoded
+        feature name, a loan-shaped counterfactual step) survives until someone actually adds
+        product two — at a customer, in production, expensively. Unexercised abstractions are
+        hypotheses, not properties. <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Go deeper on loans instead (spend the effort on coverage).</span> <span class="tag viable">VIABLE — AND PARTIALLY TAKEN</span>
+        <p><em>Play it forward:</em> a legitimate use of the same hours; certificates (D19) were
+        indeed the phase's main course. But with <em>zero</em> second products, the “platform,
+        not a feature” positioning (and the thesis title's ambition) rests entirely on
+        assertion. The chosen split — big effort on depth, small effort on one breadth proof —
+        buys both stories. <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Three or four products.</span> <span class="tag fail">FAILS THE BUDGET FOR REDUNDANT EVIDENCE</span>
+        <p><em>Play it forward:</em> the second product is the falsification test — it either
+        exposes loan-shaped assumptions or it doesn't. A third mostly re-proves what the second
+        proved, at full manifest-authoring cost. (The IEEE track later adds a third — overdraft —
+        for a <em>different</em> reason: replacing a fabricated claim with a real one, Unit 8.)
+        <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">One second product — credit-card limit changes — via manifest only.</span> <span class="tag chosen">CHOSEN</span>
+        <p>The discipline that gives the test teeth: the new product may only add a manifest
+        (features, monotone directions, clauses, bands, counterfactual strategy). Touching
+        engine code to make it work = the abstraction failed.</p></div>
+      <h4>The choice, and why</h4>
+      <p>Card-limit changes were picked to be <em>different enough to be a real test</em>
+      (different features, different policy shape, different decision semantics — an increase/
+      decrease/hold rather than approve/reject) while staying inside retail credit where the
+      monotone structure holds. The manifest-only rule converts “is it general?” from an
+      opinion into a pass/fail event. It passed — the second use case runs through the same
+      pipeline, witness fallback and all. One well-chosen falsification beats three
+      confirmations.</p>
+      <div class="evidence">the card-limit manifest ships in the Phase-2 slice and is exercised
+      by the test suite through the same decision → artifact → contest → re-decision pipeline.
+      <span class="tag meas">MEASURED</span></div>
+      <p class="reversal">The manifest mechanism's real stress tests are scheduled where the
+      domain changes shape: insurance underwriting and AML alert disposition (the long-horizon
+      programme) — the AML case even flips <em>who contests</em> (an internal analyst, not a
+      customer). If the manifest abstraction survives those, “platform” will be a measured
+      property three times over.</p>
+      <div class="lab">Author the skeleton manifest for “school leaving-certificate reissue
+      requests”: inputs, one hard clause, monotone directions (any?), decision values, one
+      counterfactual strategy, one SLA. Twenty minutes. Whatever you had to <em>invent</em> —
+      that's the list of things the base engine must never assume. Compare with D14's lab.</div>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <div class="intro">
+    <h3>Unit 4 self-check</h3>
+    <details><summary>1 · Classify D19's five options using the unit's lamp metaphor.</summary>
+      <p>More witnesses = more of the same lamps (diminishing); surrogate = painting the ground bright (fake light — unsound); conformal = lamps that work 95% of nights (different, weaker product — deferred honestly); relaxed soundness = redefining “lit” (forbidden); certificates = a new two-sided lamp that extends the proof itself (chosen).</p></details>
+    <details><summary>2 · Why does lazy certification secretly violate D13, and what invariant catches it?</summary>
+      <p>Certifying at appeal time requires running the model at appeal time — re-invocation in disguise. The invariant “the model may only be consulted while it is alive, present, and pinned — i.e., at decision time” kills it in one sentence.</p></details>
+    <details><summary>3 · Give the two measured numbers that bracket the ignore-drift alternative.</summary>
+      <p>Inside the project: 35 unsound replays served when the drift guard is ablated (vs 3,600/3,600 caught with it on). In the ecosystem: 44–48% of DiCE's valid counterfactuals invalidated by drift — the silent version of the same failure.</p></details>
+    <details><summary>4 · Defend choosing Merkle over ZKP to a friend who read that ZKPs are the future.</summary>
+      <p>Price the property needed: prove-part-without-showing-all. Merkle delivers it in a week at microsecond cost; ZKP adds predicate-privacy the thesis doesn't yet need, at months of expertise and budget-breaking proving times. The write-up names exactly what ZKP would add and files it as triggered future work — that's maturity judgment, not avoidance.</p></details>
+    <details><summary>5 · What makes the second manifest a <em>falsification test</em> rather than a demo?</summary>
+      <p>The manifest-only rule: the new product may not touch engine code. Any loan-shaped assumption hiding in the “generic” engine would surface as a forced code change — a visible failure. Passing under that constraint is evidence; a demo without the constraint would be theater.</p></details>
+    <details><summary>6 · Thread check: where did “reveal the minimum that keeps the function alive” appear in this unit?</summary>
+      <p>D22 — Merkle selective disclosure (document level), rung two of the D9→D22→D35 ladder. And it foreshadowed in D21's lab: the re-notification message that must inform without leaking model direction.</p></details>
+  </div>
+
+  <div class="navrow">
+    <a href="unit3.html">← Unit 3 — The re-decision engine</a>
+    <a href="unit5.html">Unit 5 — Engineering honestly →</a>
+  </div>
+  <p class="footer">RegContest Deep Course · Unit 4 · Decisions D19–D24</p>
+
+</main>
+</body>
+</html>

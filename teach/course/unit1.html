@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit 1 — Choosing the battlefield</title>
+<style>
+  :root { color-scheme: light;
+    --page:#f9f9f7; --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --muted:#898781;
+    --grid:#e1e0d9; --baseline:#c3c2b7; --border:rgba(11,11,11,.10);
+    --blue:#2a78d6; --orange:#eb6834; --good:#006300; --goodfill:#0ca30c; --crit:#d03b3b;
+    --tint-blue:rgba(42,120,214,.07); --tint-orange:rgba(235,104,52,.08);
+    --tint-good:rgba(12,163,12,.08); --tint-crit:rgba(208,59,59,.08); --code-bg:#f2f1ed; }
+  @media (prefers-color-scheme: dark) { :root { color-scheme: dark;
+    --page:#0d0d0d; --surface:#1a1a19; --ink:#fff; --ink2:#c3c2b7; --muted:#898781;
+    --grid:#2c2c2a; --baseline:#383835; --border:rgba(255,255,255,.10);
+    --blue:#3987e5; --orange:#d95926; --good:#0ca30c; --goodfill:#0ca30c; --crit:#e66767;
+    --tint-blue:rgba(57,135,229,.12); --tint-orange:rgba(217,89,38,.12);
+    --tint-good:rgba(12,163,12,.12); --tint-crit:rgba(230,103,103,.12); --code-bg:#232321; } }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--page); color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",sans-serif; line-height:1.65; font-size:17px }
+  main { max-width:960px; margin:0 auto; padding:40px 20px 80px }
+  h1 { font-size:1.95rem; line-height:1.2; margin:0 0 6px }
+  h2 { font-size:1.35rem; margin:0 }
+  h3 { font-size:1.08rem; margin:22px 0 8px }
+  h4 { font-size:.95rem; margin:20px 0 8px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink2) }
+  p { margin:0 0 14px }
+  .kicker { color:var(--ink2); font-size:.95rem; letter-spacing:.04em; text-transform:uppercase; font-weight:600; margin-bottom:10px }
+  .lede { font-size:1.12rem; color:var(--ink2); max-width:47em }
+  table { border-collapse:collapse; width:100%; margin:14px 0; font-size:.94rem }
+  th,td { text-align:left; padding:8px 12px; border-bottom:1px solid var(--grid); vertical-align:top }
+  th { color:var(--ink2); font-weight:600 }
+  .num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap }
+  .overflow { overflow-x:auto }
+  ul,ol { padding-left:22px } li { margin-bottom:6px }
+  a { color:var(--blue) }
+  code, pre { font-family:ui-monospace,Consolas,"Cascadia Mono",monospace; font-size:.88em }
+  .dfile { background:var(--surface); border:1px solid var(--border); border-radius:14px; margin:28px 0; overflow:hidden }
+  .dfile > header { padding:16px 26px; background:var(--tint-blue); display:flex; gap:12px; align-items:baseline; flex-wrap:wrap }
+  .dfile .did { font-weight:800; color:var(--blue); white-space:nowrap }
+  .dbody { padding:10px 26px 24px }
+  .tag { display:inline-block; border-radius:999px; padding:1px 10px; font-size:.78rem; font-weight:700; white-space:nowrap; vertical-align:1px }
+  .tag.meas { background:var(--tint-good); color:var(--good) }
+  .tag.reas { background:var(--tint-orange); color:var(--orange) }
+  .tag.plan { background:var(--code-bg); color:var(--ink2) }
+  .tag.fail { background:var(--tint-crit); color:var(--crit) }
+  .tag.viable { background:var(--tint-orange); color:var(--orange) }
+  .tag.chosen { background:var(--tint-blue); color:var(--blue) }
+  .whatif { border:1px solid var(--border); border-left:4px solid var(--orange); border-radius:0 8px 8px 0; padding:12px 18px; margin:12px 0 }
+  .whatif .alt { font-weight:700 }
+  .whatif p { margin:8px 0 0 }
+  .analogy { background:var(--tint-orange); border-left:4px solid var(--orange); border-radius:0 10px 10px 0; padding:14px 20px; margin:18px 0 }
+  .analogy::before { content:"Think of it like this — "; font-weight:700 }
+  .story { background:var(--tint-blue); border-left:4px solid var(--blue); border-radius:0 10px 10px 0; padding:14px 20px; margin:18px 0 }
+  .evidence { background:var(--tint-good); border-left:4px solid var(--goodfill); border-radius:0 10px 10px 0; padding:14px 20px; margin:18px 0 }
+  .evidence::before { content:"Evidence — "; font-weight:700; color:var(--good) }
+  .warn { background:var(--tint-crit); border-left:4px solid var(--crit); border-radius:0 10px 10px 0; padding:14px 20px; margin:18px 0 }
+  .warn::before { content:"Careful — "; font-weight:700; color:var(--crit) }
+  .reversal { border-top:1px dashed var(--grid); margin-top:16px; padding-top:12px; color:var(--ink2); font-size:.96rem }
+  .reversal::before { content:"Reversal test — "; font-weight:700; color:var(--ink) }
+  .lab { border:1px dashed var(--blue); background:var(--tint-blue); border-radius:10px; padding:14px 20px; margin:16px 0 }
+  .lab::before { content:"Lab — "; font-weight:700; color:var(--blue) }
+  details { border:1px solid var(--border); border-radius:10px; padding:12px 16px; margin-bottom:10px; background:var(--surface) }
+  summary { cursor:pointer; font-weight:600 }
+  details p { margin:10px 0 2px; color:var(--ink2) }
+  .navrow { display:flex; justify-content:space-between; gap:12px; margin-top:30px }
+  .navrow a { font-weight:700; text-decoration:none }
+  .footer { color:var(--muted); font-size:.9rem; margin-top:40px; border-top:1px solid var(--grid); padding-top:16px }
+  .intro { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:26px 30px; margin:26px 0 }
+</style>
+</head>
+<body>
+<main>
+
+  <p class="kicker"><a href="index.html">← Syllabus</a> · Unit 1 of 9 · ≈ 2 hours</p>
+  <h1>Choosing the battlefield</h1>
+  <p class="lede">Before a line of code, five choices set everything downstream: which problem,
+  which industry, which law, which side of the fence, which size. Most projects fail here and
+  discover it months later. This unit replays each choice with the alternatives alive.</p>
+
+  <div class="intro">
+    <p><strong>The situation, mid-2025.</strong> The author — a Senior Technical Manager at
+    Infosys Finacle with fifteen years building banking systems, doing an M.Tech alongside a
+    full-time job — has roughly <strong>25 hours a week for 24 weeks</strong>, a defence date,
+    and one shot. Every decision in this unit is made under that budget. Keep the budget in your
+    head throughout the course: nearly every “why not the fancier option?” answer ends in those
+    600 hours.</p>
+    <p>A tool the project used before committing anything: a <strong>premortem</strong>. A
+    postmortem asks “why did the patient die?”; a premortem is done <em>before</em> the project —
+    imagine it is six months later and the project has failed; now write down the ten most
+    likely causes of death, and design against them from day one. The project's premortem (ten
+    failure modes with mitigations, kept in the planning folder) is why several decisions below
+    look defensive. Good engineers are pessimists on paper so they can be optimists in code.</p>
+  </div>
+
+  <!-- D1 -->
+  <section class="dfile" id="d1">
+    <header><span class="did">Decision file D1</span><h2>Attack the contestability gap itself</h2></header>
+    <div class="dbody">
+      <h4>Context</h4>
+      <p>The observed injustice: an AI rejects a loan in 8 seconds; the customer's push-back
+      takes ~14 days through a manual grievance queue. Many different projects could be aimed at
+      that observation. Choosing <em>which aspect</em> to attack is itself the first design
+      decision, and the least obvious one.</p>
+
+      <h4>The options on the table</h4>
+      <div class="whatif"><span class="alt">Option A — Build better explanations.</span> <span class="tag viable">VIABLE, CROWDED</span>
+        <p>Make the AI's rejection come with clearer reasons — better SHAP charts, plain-language
+        summaries, friendlier UI. <em>Play it forward:</em> you join a very crowded research area
+        (explainable AI is a decade old with thousands of papers), and you inherit its known dead
+        end: an explanation has no <em>force</em>. Meera can read a beautiful chart and still have
+        no procedure to overturn anything. The 14 days stay 14 days; they're just better
+        decorated. <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Option B — Build faster grievance workflow tooling.</span> <span class="tag viable">VIABLE, NOT RESEARCH</span>
+        <p>Ticketing, routing, SLA dashboards for the bank's complaint desk. <em>Play it
+        forward:</em> genuinely useful, immediately deployable — and scientifically empty. It
+        makes the 14 days into maybe 5, but the decision is still re-judged opaquely by the same
+        institution grading its own homework. No theorem, no guarantee, no thesis. This is a
+        product, not a research project. <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Option C — Write a policy/position paper.</span> <span class="tag viable">VIABLE, TOOTHLESS ALONE</span>
+        <p>Argue that regulators should mandate contestability. <em>Play it forward:</em> law
+        journals are full of such arguments; regulators reasonably answer “nobody has shown this
+        is technically feasible at banking latency.” Without a working system and measured
+        overhead, the argument has no teeth. (Note the inversion: the built system later
+        <em>becomes</em> the feasibility evidence such a paper needs.) <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Option D — Make the appeal itself a first-class, guaranteed computation.</span> <span class="tag chosen">CHOSEN</span>
+        <p>Change what the decision <em>emits</em>: every decision ships with a machine-checkable
+        contract (the artifact), and appeals are settled against that contract with a proven
+        never-wrong-on-autopilot guarantee, in about a millisecond.</p></div>
+
+      <h4>The choice, and why</h4>
+      <p>Option D is the only one that changes the <em>asymmetry</em> rather than decorating it.
+      The 8s-vs-14-days gap exists because deciding is automated and contesting is not. A, B and
+      C each leave contesting un-automated. D automates it — and doing so <em>safely</em> (never
+      auto-issuing a wrong answer) is a genuine open problem, which is what makes it a thesis
+      rather than a feature. It also subsumes the others: the artifact carries better
+      explanations than A (they're binding), enables faster workflows than B (1 ms plus a
+      scheduled human queue), and hands C its missing feasibility evidence.</p>
+      <div class="evidence">the asymmetry numbers that framed the problem: decision in seconds
+      with the artifact adding 79.795 ms at p95 <span class="tag meas">MEASURED</span>; appeal
+      settled in 0.9513 ms at p95 <span class="tag meas">MEASURED</span>; versus the ~14-day
+      manual grievance baseline (an industry/regulatory figure, not measured by this project —
+      the reports cite it as context) <span class="tag reas">REASONED</span>.</div>
+      <p class="reversal">If explanations alone were shown to reliably change bank behaviour —
+      say a regulator began accepting SHAP reports as binding commitments — Option A would
+      deserve a re-look. Nothing in current practice suggests it.</p>
+      <div class="lab">List three automated decisions in your own life (marks moderation,
+      content takedowns, exam seat allotment…). For each, write one line on what “contesting”
+      currently looks like, and one line on what a <em>binding artifact</em> for that decision
+      would have to contain. Keep this list — you will design one of these fully in Unit 9's
+      capstone.</div>
+    </div>
+  </section>
+
+  <!-- D2 -->
+  <section class="dfile" id="d2">
+    <header><span class="did">Decision file D2</span><h2>Domain: regulated banking</h2></header>
+    <div class="dbody">
+      <h4>Context</h4>
+      <p>Contestability matters anywhere algorithms judge people. The domain choice determines
+      the data you can get, the law you can anchor to, the harm you can quantify, and the
+      credibility you can bring. It also determines something subtle: whether the
+      <em>monotonicity</em> trick (the technical heart of Unit 3) is natural or forced.</p>
+
+      <h4>The options on the table</h4>
+      <div class="whatif"><span class="alt">Healthcare (insurance denials, triage).</span> <span class="tag fail">FAILS ON ACCESS</span>
+        <p><em>Play it forward:</em> the harm is vivid and the moral case is maximal — but patient
+        data is locked behind medical-privacy law and ethics boards; there is no public
+        equivalent of credit datasets rich enough for this design; a solo part-time M.Tech
+        cannot obtain clinical partnerships in 24 weeks. You would spend the whole budget on
+        access and finish with a mock-up. Also: medical decisions often hinge on non-monotone
+        clinical judgment, so the core soundness trick loses its footing. <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Hiring / resume screening.</span> <span class="tag fail">FAILS ON GROUND TRUTH</span>
+        <p><em>Play it forward:</em> socially hot, plenty of scandals — but there is no clean
+        ground truth (“should this person have been hired?” is unanswerable), no numeric
+        regulation like a FOIR cap to anchor hard clauses, and features (resume text) are
+        high-dimensional and non-monotone. Every layer of the design would wobble. <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Insurance underwriting.</span> <span class="tag viable">VIABLE — DEFERRED, THEN ADOPTED</span>
+        <p><em>Play it forward:</em> actually a good fit — regulated, numeric, partially monotone.
+        Slightly weaker than banking on public datasets and on the author's advantage. The
+        project's answer is instructive: not “no” but “not first” — insurance is scheduled as an
+        expansion domain in the long-term research programme (Phase 9), where the platform is
+        ported to it. Alternatives don't always die; some are queued. <span class="tag plan">PLANNED</span></p></div>
+      <div class="whatif"><span class="alt">Content moderation (posts, channels, appeals).</span> <span class="tag fail">FAILS ON STRUCTURE</span>
+        <p><em>Play it forward:</em> billions of decisions, famous appeal pain — but inputs are
+        text/images (no monotone features), “policies” are fuzzy community standards, and there
+        is no financial regulator writing testable clauses. The artifact concept survives; every
+        provable part of it dies. <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Regulated retail banking.</span> <span class="tag chosen">CHOSEN</span></div>
+
+      <h4>The choice, and why</h4>
+      <p>Banking wins on five axes at once, and it's worth seeing that it's the <em>conjunction</em>
+      that decides, not any single axis:</p>
+      <ol>
+        <li><strong>Law with numbers in it.</strong> Lending rules contain literal thresholds
+        (income ratios, score cutoffs) — exactly the kind of clause a machine can re-check in an
+        appeal. Contrast moderation's “hateful content.”</li>
+        <li><strong>Natural monotonicity.</strong> “More income never hurts an application” is
+        domain truth, not a modelling convenience. The soundness theorem grows out of soil that
+        was already there.</li>
+        <li><strong>Public data exists.</strong> Decades of public credit datasets (German
+        Credit, HELOC, Taiwan default) make the later scientific phase possible at all.</li>
+        <li><strong>Quantifiable harm.</strong> A wrongly denied loan has a rupee value and a
+        paper trail; harms in hiring or moderation resist measurement.</li>
+        <li><strong>The author's fifteen years.</strong> Domain fluency in banking systems is a
+        real research asset: knowing what a FOIR cap is, how grievance desks actually work, what
+        banks will and won't deploy. Choosing a domain where you start as an expert is not
+        laziness; it is strategy.</li>
+      </ol>
+      <div class="analogy">choosing where to dig a well. Water (interesting research) exists
+      under most ground. You still dig where the water table is high (public data), the ground
+      is soft (monotone structure), you own the land (domain expertise), and the government
+      wants wells dug (regulation). Digging through granite on someone else's land to make a
+      point is how 24-week projects die.</div>
+      <p class="reversal">If a rich public corpus of, say, insurance decisions with a
+      numeric regulatory anchor appeared, the platform is designed to port (manifests, Unit 4
+      D24) — and Phase 9 schedules exactly that port. The <em>domain</em> choice is explicitly
+      reversible; the <em>architecture</em> was built so that reversing it is cheap.</p>
+      <div class="lab">Pick one of the rejected domains and steelman it: write a five-sentence
+      proposal for doing this project there anyway. Then write the two sentences a premortem
+      would add. (Steelmanning your rejected options is how you check you rejected them for
+      reasons, not vibes.)</div>
+    </div>
+  </section>
+
+  <!-- D3 -->
+  <section class="dfile" id="d3">
+    <header><span class="did">Decision file D3</span><h2>Anchor: RBI Digital Lending Guidelines, Section 6</h2></header>
+    <div class="dbody">
+      <h4>Context</h4>
+      <p>A “regulatory anchor” is the specific law the system claims to satisfy. This is not
+      decoration: the artifact schema contains a <code>regulation_mapping</code>, and experiment
+      E5 mechanically checks every artifact field against the anchor's clauses. So the anchor
+      choice decides what the machine must prove.</p>
+
+      <h4>The options on the table</h4>
+      <div class="whatif"><span class="alt">GDPR Article 22 (EU) — rights around automated decisions.</span> <span class="tag viable">VIABLE, VAGUE</span>
+        <p><em>Play it forward:</em> prestigious and widely cited, but famously abstract — “right
+        to obtain human intervention, to express his or her point of view and to contest the
+        decision” gives a builder no timelines, no evidence types, no process shape. You can
+        <em>philosophize</em> against Art. 22; it is hard to write a 361-check test suite against
+        it. It stays in the papers as a generalisation target, not the anchor. <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">US ECOA / FCRA adverse-action notices.</span> <span class="tag viable">VIABLE, PARTIAL</span>
+        <p><em>Play it forward:</em> concrete (lenders must give principal reasons for denial) —
+        but it mandates <em>reasons</em>, not <em>re-decision</em>; the appeal side is thin. You'd
+        anchor half the artifact and leave the re-decisioning engine legally homeless. Kept as a
+        cited generalisation (the drifted-promise semantics are explicitly given an ECOA/FCRA
+        reading in the threat-model work). <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">No anchor — argue from ethics.</span> <span class="tag fail">FAILS ON TESTABILITY</span>
+        <p><em>Play it forward:</em> “systems should be fair” cannot fail a test, so it cannot
+        pass one either. The E5 experiment (361/361 field-to-clause checks) becomes impossible;
+        the bank's compliance officer — a key human in the E7 study design — has nothing to
+        evaluate. <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">RBI Digital Lending Guidelines §6 (India) — grievance redressal.</span> <span class="tag chosen">CHOSEN</span></div>
+
+      <h4>The choice, and why</h4>
+      <p>RBI §6 is the rare regulation that is <em>about the appeal process itself</em>: it
+      obliges digital lenders to operate grievance redressal with response expectations. That
+      maps almost one-to-one onto the artifact's parts — reasons (bound clauses), a path
+      (appeal options), a clock (SLAs). Add the author's Indian-banking context and the primary
+      market of the system, and the anchor picks itself. The EU/US instruments are then treated
+      as generalisation targets, which is the right relationship: prove deeply against one
+      concrete law, argue breadth against the others.</p>
+      <div class="evidence">E5: 361/361 regulation-mapping checks pass — every artifact field
+      traces to an RBI §6 clause, enforced by an assembler gate in code (an artifact that fails
+      the mapping is never issued). <span class="tag meas">MEASURED</span></div>
+      <p class="reversal">If the system were productized for the EU first, the anchor would flip
+      to Art. 22 + national implementations, and E5 would be regenerated against that mapping —
+      the mapping is data (part of the manifest), not code, precisely so this stays cheap.</p>
+      <div class="lab">Find (search or recall) one rule from your school's examination
+      re-evaluation policy. Rewrite it as a machine-checkable predicate like
+      <code>applicant.foir &lt;= 0.50</code>. What did you have to invent to make it checkable?
+      That invention gap is exactly what separates an anchor you can test from an anchor you can
+      only admire.</div>
+    </div>
+  </section>
+
+  <!-- D4 -->
+  <section class="dfile" id="d4">
+    <header><span class="did">Decision file D4</span><h2>Stand on the customer's side of the fence</h2></header>
+    <div class="dbody">
+      <h4>Context</h4>
+      <p>Serious prior work exists on governing bank AI — and it is <em>good</em>: Sudjianto et
+      al. (Wells Fargo + Alan Turing Institute) on runtime governance of agentic lending,
+      Barclays' MI9 runtime-governance work, Policy Cards, governance-as-a-service designs.
+      A researcher entering this space must decide: extend that line, or complement it?</p>
+
+      <h4>The options on the table</h4>
+      <div class="whatif"><span class="alt">Extend bank-side governance.</span> <span class="tag viable">VIABLE, INCREMENTAL, GAP-BLIND</span>
+        <p><em>Play it forward:</em> you'd add a module to an existing paradigm — better
+        monitoring, richer policy engines, stronger audit logs. Two problems. Scientifically:
+        you compete directly with Wells Fargo- and Barclays-scale teams on their home turf, as a
+        solo student. Structurally: every one of those systems faces <em>inward</em>. They help
+        the bank trust its own AI; none of them gives Meera an object she can hold, verify, and
+        argue with. Extending them polishes a fence with no gate. <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Ignore the prior work and claim novelty broadly.</span> <span class="tag fail">FAILS IN REVIEW</span>
+        <p><em>Play it forward:</em> the first competent reviewer lists the four systems above
+        and rejects the paper for missing them. Positioning against strong prior work is not a
+        confession of unoriginality — it is how originality is <em>demonstrated</em>. <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Build the customer-facing complement.</span> <span class="tag chosen">CHOSEN</span>
+        <p>The artifact + sound re-decisioning is the structured handle the customer (and the
+        regulator acting for the customer) never had. Bank-side governance and customer-side
+        contestability are not rivals; they are the two halves of accountability.</p></div>
+
+      <h4>The choice, and why</h4>
+      <p>This is positioning as a research skill. The project's related-work table places each
+      prior system, names what it provides (bank-side runtime governance) and what it cannot
+      provide (a customer-side, self-contained, verifiable appeal object), and then claims
+      exactly that gap. The gap is real, the claim is narrow, and the incumbents become
+      supporting citations instead of competitors. Notice also the seniority judo: a solo
+      researcher <em>cannot</em> out-build Wells Fargo's governance stack, but can absolutely
+      define and own a complementary problem the big teams aren't looking at.</p>
+      <div class="analogy">a courtroom. The bank-side governance systems are the judge's own
+      staff: clerks checking procedure, stenographers keeping records. Necessary! But justice
+      also requires that the <em>defendant</em> get a copy of the ruling, the reasons, and a
+      working appeals process. RegContest is the defendant's copy. Nobody thinks the clerk and
+      the defence attorney are doing the same job.</div>
+      <p class="reversal">If a bank-side framework shipped a customer-verifiable, signed,
+      re-decidable artifact of its own, the gap would close and this project would pivot to
+      interoperating with it (its verifier, its threat model). The quarterly
+      related-systems-watch in the IEEE track exists precisely to notice that early.</p>
+      <div class="lab">Take any crowded field you know (say, note-taking apps). Write one
+      sentence for three incumbents: what they provide, for whom. Then write one sentence
+      claiming a <em>complement</em> — something structurally missing that doesn't fight them.
+      Feel how different that is from “mine is better.”</div>
+    </div>
+  </section>
+
+  <!-- D5 -->
+  <section class="dfile" id="d5">
+    <header><span class="did">Decision file D5</span><h2>Scope: one vertical slice, end to end, measured</h2></header>
+    <div class="dbody">
+      <h4>Context</h4>
+      <p>The full RegContest vision is a platform: many products, policy engines, model
+      registries, WORM stores, dashboards, bank integrations. The budget is ~600 hours of
+      evenings and weekends. Something must give, and <em>choosing what gives</em> is the
+      difference between a defensible thesis and a pile of stubs.</p>
+
+      <h4>The options on the table</h4>
+      <div class="whatif"><span class="alt">Build the full platform (thin everywhere).</span> <span class="tag fail">FAILS — THE CLASSIC DEATH</span>
+        <p><em>Play it forward:</em> six months later you have nine half-features: a UI that
+        demos, a policy engine that parses two rules, a signer that's stubbed, no evaluation
+        because “integration took longer than expected.” Examiners poke any layer and reach
+        sand. This is the single most common failure mode of student projects, and the premortem
+        names it. No theorem is proved because no path is complete. <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Theory only (define artifact + prove soundness on paper).</span> <span class="tag viable">VIABLE, HALF A THESIS</span>
+        <p><em>Play it forward:</em> a clean formal chapter — and immediate, fatal questions:
+        does artifact generation fit inside a real decision's latency budget? Is the escalation
+        rate 5% or 95%? Is the overhead 80 ms or 8 s? Feasibility claims without measurement
+        are exactly what regulators and reviewers discount (see D1's Option C). The M.Tech
+        programme also expects a working system. <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">One vertical slice + one abstraction proof.</span> <span class="tag chosen">CHOSEN</span>
+        <p>Personal loans built end-to-end through <em>every</em> layer — API, decision, policy,
+        counterfactuals, assembly, signing, storage, re-decision, verification — each layer real
+        but minimal. Then (Phase-2) a second product driven purely by a new manifest, proving
+        the layers generalize.</p></div>
+
+      <h4>The choice, and why</h4>
+      <p>The slice preserves the two things a thesis cannot fake: <strong>a complete causal
+      story</strong> (every claim walked end-to-end in running code) and <strong>real
+      measurements</strong> (the 79.795 ms / 0.9513 ms / 453-453 / 654-contest numbers all come
+      from the slice). What it sacrifices — breadth of infrastructure — is exactly the part that
+      is engineering-known rather than research-unknown: nobody doubts Postgres can store JSON.
+      Unit 5 (D27) covers the stand-in policy for each omitted component; the discipline is that
+      every omission is <em>named in the report</em>, with its stand-in and its upgrade path.</p>
+      <div class="analogy">the pizza-slice rule from Part 1, sharpened: examiners taste depth,
+      not diameter. One slice cut to the crust proves the whole recipe; a full-diameter pizza
+      that's raw in the middle proves you own an oven.</div>
+      <div class="evidence">the slice ran the entire evaluation suite (E1–E5 and the Phase-2
+      batteries) and later survived being forked as the foundation of the IEEE track — 30 tests
+      green on the fork, and the same architecture carried three datasets and ten seeds without
+      structural change. Scope small enough to finish turned out to be scope strong enough to
+      build on. <span class="tag meas">MEASURED</span></div>
+      <p class="reversal">With a team of five and eighteen months (the deployment-phase world of
+      the long-term roadmap), the full-platform option returns: hardening, key rotation, a
+      pip-installable verifier, pilot integration. Scope decisions are budget decisions; new
+      budget, new scope.</p>
+      <div class="lab">Budget maths: assume 25 h/week × 24 weeks = 600 h. Allocate hours across:
+      literature, design, coding, evaluation, writing, buffer. Now delete the buffer and watch
+      which allocation you'd steal from first — that instinct (usually evaluation) is the one
+      the premortem exists to override. Write your allocation down; compare it after Unit 5's
+      D29 (what the evaluation actually required).</div>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <div class="intro">
+    <h3>Unit 1 self-check</h3>
+    <details><summary>1 · Why is “automate the appeal” a research project when “speed up the complaint desk” is not?</summary>
+      <p>Because automating the appeal <em>safely</em> — never auto-issuing a wrong answer, with a proof — is an open technical problem, while workflow acceleration is applied engineering with no new guarantee. The asymmetry (decide automated / contest manual) is only structurally changed by the first.</p></details>
+    <details><summary>2 · Name the five axes on which banking beat the other domains, and say which one is unique to this author.</summary>
+      <p>Numeric law, natural monotonicity, public datasets, quantifiable harm, and domain expertise. The fifth — fifteen years in banking systems — is the author-specific one, and it's a legitimate scientific input: choose battlefields where you hold high ground.</p></details>
+    <details><summary>3 · What makes RBI §6 “testable” where GDPR Art. 22 is not, and what experiment exploits that?</summary>
+      <p>§6 concerns the grievance process concretely enough to map artifact fields to clauses; Art. 22 grants abstract rights with no process shape. E5 exploits it: 361/361 mechanical field-to-clause checks, enforced by an assembler gate.</p></details>
+    <details><summary>4 · Why does positioning against strong prior work help novelty rather than hurt it?</summary>
+      <p>Because novelty is a claim about a gap, and a gap is only visible against a mapped landscape. Naming Sudjianto/MI9/Policy Cards as bank-side governance makes the missing customer-side object precise — turning incumbents into evidence for the gap instead of rivals.</p></details>
+    <details><summary>5 · A friend proposes “build the whole platform but simply”. Give the premortem answer in two sentences.</summary>
+      <p>Six months from now every layer will be half-built, the evaluation unstarted, and the theorem unproved — breadth eats the hours that depth needed. Cut to one slice through all layers so that every claim can be walked end-to-end and measured.</p></details>
+  </div>
+
+  <div class="navrow">
+    <a href="index.html">← Syllabus</a>
+    <a href="unit2.html">Unit 2 — The artifact: anatomy of a promise →</a>
+  </div>
+  <p class="footer">RegContest Deep Course · Unit 1 · Decisions D1–D5</p>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit 9 — The meta-game &amp; capstone</title>
+<style>
+  :root { color-scheme: light;
+    --page:#f9f9f7; --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --muted:#898781;
+    --grid:#e1e0d9; --baseline:#c3c2b7; --border:rgba(11,11,11,.10);
+    --blue:#2a78d6; --orange:#eb6834; --good:#006300; --goodfill:#0ca30c; --crit:#d03b3b;
+    --tint-blue:rgba(42,120,214,.07); --tint-orange:rgba(235,104,52,.08);
+    --tint-good:rgba(12,163,12,.08); --tint-crit:rgba(208,59,59,.08); --code-bg:#f2f1ed; }
+  @media (prefers-color-scheme: dark) { :root { color-scheme: dark;
+    --page:#0d0d0d; --surface:#1a1a19; --ink:#fff; --ink2:#c3c2b7; --muted:#898781;
+    --grid:#2c2c2a; --baseline:#383835; --border:rgba(255,255,255,.10);
+    --blue:#3987e5; --orange:#d95926; --good:#0ca30c; --goodfill:#0ca30c; --crit:#e66767;
+    --tint-blue:rgba(57,135,229,.12); --tint-orange:rgba(217,89,38,.12);
+    --tint-good:rgba(12,163,12,.12); --tint-crit:rgba(230,103,103,.12); --code-bg:#232321; } }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--page); color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",sans-serif; line-height:1.65; font-size:17px }
+  main { max-width:960px; margin:0 auto; padding:40px 20px 80px }
+  h1 { font-size:1.95rem; line-height:1.2; margin:0 0 6px }
+  h2 { font-size:1.35rem; margin:0 }
+  h3 { font-size:1.08rem; margin:22px 0 8px }
+  h4 { font-size:.95rem; margin:20px 0 8px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink2) }
+  p { margin:0 0 14px }
+  .kicker { color:var(--ink2); font-size:.95rem; letter-spacing:.04em; text-transform:uppercase; font-weight:600; margin-bottom:10px }
+  .lede { font-size:1.12rem; color:var(--ink2); max-width:47em }
+  table { border-collapse:collapse; width:100%; margin:14px 0; font-size:.94rem }
+  th,td { text-align:left; padding:8px 12px; border-bottom:1px solid var(--grid); vertical-align:top }
+  th { color:var(--ink2); font-weight:600 }
+  .num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap }
+  .overflow { overflow-x:auto }
+  ul,ol { padding-left:22px } li { margin-bottom:6px }
+  a { color:var(--blue) }
+  code, pre { font-family:ui-monospace,Consolas,"Cascadia Mono",monospace; font-size:.88em }
+  pre { background:var(--code-bg); border:1px solid var(--border); border-radius:10px; padding:16px 18px; overflow-x:auto; line-height:1.5 }
+  .dfile { background:var(--surface); border:1px solid var(--border); border-radius:14px; margin:28px 0; overflow:hidden }
+  .dfile > header { padding:16px 26px; background:var(--tint-blue); display:flex; gap:12px; align-items:baseline; flex-wrap:wrap }
+  .dfile .did { font-weight:800; color:var(--blue); white-space:nowrap }
+  .dbody { padding:10px 26px 24px }
+  .tag { display:inline-block; border-radius:999px; padding:1px 10px; font-size:.78rem; font-weight:700; white-space:nowrap; vertical-align:1px }
+  .tag.meas { background:var(--tint-good); color:var(--good) }
+  .tag.reas { background:var(--tint-orange); color:var(--orange) }
+  .tag.plan { background:var(--code-bg); color:var(--ink2) }
+  .tag.fail { background:var(--tint-crit); color:var(--crit) }
+  .tag.viable { background:var(--tint-orange); color:var(--orange) }
+  .tag.chosen { background:var(--tint-blue); color:var(--blue) }
+  .whatif { border:1px solid var(--border); border-left:4px solid var(--orange); border-radius:0 8px 8px 0; padding:12px 18px; margin:12px 0 }
+  .whatif .alt { font-weight:700 }
+  .whatif p { margin:8px 0 0 }
+  .analogy { background:var(--tint-orange); border-left:4px solid var(--orange); border-radius:0 10px 10px 0; padding:14px 20px; margin:18px 0 }
+  .analogy::before { content:"Think of it like this — "; font-weight:700 }
+  .story { background:var(--tint-blue); border-left:4px solid var(--blue); border-radius:0 10px 10px 0; padding:14px 20px; margin:18px 0 }
+  .evidence { background:var(--tint-good); border-left:4px solid var(--goodfill); border-radius:0 10px 10px 0; padding:14px 20px; margin:18px 0 }
+  .evidence::before { content:"Evidence — "; font-weight:700; color:var(--good) }
+  .warn { background:var(--tint-crit); border-left:4px solid var(--crit); border-radius:0 10px 10px 0; padding:14px 20px; margin:18px 0 }
+  .warn::before { content:"Careful — "; font-weight:700; color:var(--crit) }
+  .reversal { border-top:1px dashed var(--grid); margin-top:16px; padding-top:12px; color:var(--ink2); font-size:.96rem }
+  .reversal::before { content:"Reversal test — "; font-weight:700; color:var(--ink) }
+  .lab { border:1px dashed var(--blue); background:var(--tint-blue); border-radius:10px; padding:14px 20px; margin:16px 0 }
+  .lab::before { content:"Lab — "; font-weight:700; color:var(--blue) }
+  details { border:1px solid var(--border); border-radius:10px; padding:12px 16px; margin-bottom:10px; background:var(--surface) }
+  summary { cursor:pointer; font-weight:600 }
+  details p { margin:10px 0 2px; color:var(--ink2) }
+  .navrow { display:flex; justify-content:space-between; gap:12px; margin-top:30px }
+  .navrow a { font-weight:700; text-decoration:none }
+  .footer { color:var(--muted); font-size:.9rem; margin-top:40px; border-top:1px solid var(--grid); padding-top:16px }
+  .intro { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:26px 30px; margin:26px 0 }
+  .capstone { background:var(--surface); border:2px solid var(--blue); border-radius:14px; padding:26px 30px; margin:26px 0 }
+  .exam { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:26px 30px; margin:26px 0 }
+</style>
+</head>
+<body>
+<main>
+
+  <p class="kicker"><a href="index.html">← Syllabus</a> · Unit 9 of 9 · ≈ 2–3 hours</p>
+  <h1>The meta-game &amp; capstone</h1>
+  <p class="lede">The last five decisions aren't about the system at all — they're about how to
+  run a research programme: how to be criticized on purpose, how to sequence work against
+  named risks, how to state your odds honestly, where to submit, and how one paper becomes
+  four. Then you build your own.</p>
+
+  <!-- D44 -->
+  <section class="dfile" id="d44">
+    <header><span class="did">Decision file D44</span><h2>Commission hostile reviews of your own work</h2></header>
+    <div class="dbody">
+      <h4>Context</h4>
+      <p>The conference paper was finished and defensible. The author could have submitted.
+      Instead the paper was subjected to a deliberately adversarial review against a top-venue
+      rubric — twice (v1 scoring 6/10 overall with Experiments 4.5; v2 scoring 8/10 after the
+      rebuild).</p>
+      <h4>The options on the table</h4>
+      <div class="whatif"><span class="alt">Submit and find out.</span> <span class="tag fail">FAILS ON FEEDBACK ECONOMICS</span>
+        <p><em>Play it forward:</em> real peer review is the slowest, most expensive critique
+        available: 3–6 months of latency, one shot per cycle, and the feedback arrives
+        <em>after</em> the verdict rather than in time to change it. You also spend a
+        submission slot and, at some venues, reviewer goodwill you can't get back. Discovering
+        “your data is synthetic” from a rejection letter in month five is the most expensive
+        possible way to learn a fact you could have learned in week one.
+        <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Ask friendly colleagues for comments.</span> <span class="tag viable">VIABLE, SYSTEMATICALLY BIASED</span>
+        <p><em>Play it forward:</em> friendly readers optimize for encouragement and read
+        charitably — precisely the opposite of the target audience. You get style notes and
+        typo fixes while the structural objections stay invisible. Useful, insufficient, and
+        dangerously reassuring. <span class="tag reas">REASONED</span></p></div>
+        <div class="whatif"><span class="alt">Commission an explicitly hostile review against the venue's own rubric.</span> <span class="tag chosen">CHOSEN</span>
+        <p>Not “what do you think?” but “score this as a referee trying to reject it, on
+        Novelty / Technical / Literature / Experiments / Writing / Impact, and list what
+        kills it.”</p></div>
+      <h4>The choice, and why</h4>
+      <p>The output isn't morale, it's a <em>work list</em>. The v1 review produced subscores
+      (Novelty 7, Technical 6, Literature 6, Experiments 4.5, Writing 8, Impact 6) that
+      immediately told the author where the hours belonged: not writing (already 8), not
+      novelty framing (7), but experiments (4.5) — which is exactly what Unit 6 then rebuilt.
+      Without subscores you optimize the thing you enjoy; with them, you optimize the binding
+      constraint. The v2 re-review then did the same job again at a higher level, producing the
+      three named killers (K1 human/deployment evidence, K2 the theorem gap, K3 depth) that
+      structure everything in D45.</p>
+      <div class="analogy">a mock exam graded by the strictest teacher in the school, three
+      months before boards. It feels awful and it's the cheapest marks you'll ever buy. Nobody
+      argues that the mock's low score means you shouldn't sit the exam — it means you now know
+      which chapter to reread.</div>
+      <div class="evidence">v1 → v2 overall 6 → 8 after the Unit-6/7 rebuild; the killer list
+      and required-revision list (R1–R6) are recorded and drive the hardening plan.
+      <span class="tag meas">MEASURED</span> (as recorded review artifacts)</div>
+      <p class="reversal">Hostile review has one failure mode worth naming: if the reviewer's
+      rubric doesn't match the target venue's, you optimize for the wrong grader. The project
+      mitigates this by scoring against the actual venue class's criteria and by planning
+      <em>two</em> internal hostile reviews before submission — one from the guide, one
+      external.</p>
+      <div class="lab">Take something you've written and score it yourself on six axes as a
+      hostile grader, writing one “this is why I'd reject it” line per axis. Then rank your
+      remaining time by lowest subscore. Most people discover they were about to polish their
+      strongest axis.</div>
+    </div>
+  </section>
+
+  <!-- D45 -->
+  <section class="dfile" id="d45">
+    <header><span class="did">Decision file D45</span><h2>Three parallel tracks against three named killers</h2></header>
+    <div class="dbody">
+      <h4>Context</h4>
+      <p>The hardening programme (“7H”) has ~10 weeks and a specific list: three killers
+      (K1–K3), six required revisions (R1–R6), and assorted breadth gaps. How you organize that
+      work decides whether it finishes.</p>
+      <h4>The options on the table</h4>
+      <div class="whatif"><span class="alt">Sequential fixing (work down the list in order).</span> <span class="tag fail">FAILS ON THE CALENDAR-BOUND ITEM</span>
+        <p><em>Play it forward:</em> the list's most valuable item (K1, the human study) is
+        calendar-bound (D43). Any sequencing that reaches it in week six cannot finish it. A
+        list processed in order is a plan that ignores which items have their own clocks.
+        <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Fix whatever seems most impressive (feature-driven).</span> <span class="tag fail">FAILS ON RELEVANCE</span>
+        <p><em>Play it forward:</em> you add capabilities nobody objected to while the named
+        objections survive. Reviewers don't score you on what you found interesting; they score
+        you against their own list. <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Three parallel tracks, each defined by what it kills.</span> <span class="tag chosen">CHOSEN</span></div>
+      <h4>The choice, and why</h4>
+      <div class="overflow">
+      <table>
+        <tr><th>Track</th><th>Content</th><th>Kills</th><th>Why parallel</th></tr>
+        <tr><td><strong>A — close every caught gap</strong> (days 1–10)</td><td>Cutoff-free artifacts (A1/D36), powered greedy rerun (A2/D37), local extraction metric (A3/D35), LightGBM E4, HELOC dropped-population fairness analysis, bibliography completion, cutoff-regime ablation, statistical upgrades</td><td>K2, R1–R6</td><td>All code exists; fast, certain wins that de-risk the schedule immediately</td></tr>
+        <tr><td><strong>B — the three killers</strong> (weeks 1–10)</td><td>B1 run E7 (pilot → powered study); B2 box bounds + leakage lower bound (D39); B3 load test, workflow simulation, pilot outreach</td><td>K1, K3</td><td>B1 and B3(iii) are calendar-bound — they must start on day one or they cannot land</td></tr>
+        <tr><td><strong>C — evidence breadth</strong> (weeks 2–5)</td><td>Fourth dataset (UCI Taiwan, no account gate), 5k corpus + real third manifest, statement-coverage measurement</td><td>“only two real datasets”</td><td>Independent of A and B; can absorb slack when either stalls</td></tr>
+      </table>
+      </div>
+      <p>Three design properties make this a plan rather than a list. <strong>Every item names
+      the objection it kills</strong> — if you can't name one, the item doesn't belong in a
+      hardening phase. <strong>The calendar-bound work starts first</strong> and runs alongside
+      everything (D43's lesson, operationalized). And <strong>the tracks fail
+      independently</strong>: if box bounds come out loose (gate G-7H), Tracks A and C still
+      land, and the paper still improves. Contrast a sequential plan, where one stall
+      cascades.</p>
+      <div class="evidence">the sequencing is written out week by week with the gate at week 6
+      and integration + internal hostile review at weeks 7–10.
+      <span class="tag plan">PLANNED — the programme is scheduled, not completed</span>; items
+      already executed in earlier phases are the ones this course tags MEASURED.</div>
+      <p class="reversal">If E7's ethics clearance were refused outright, Track B loses its
+      highest-value item and the calibration drops accordingly — the roadmap's honesty is that
+      the odds table already shows what happens <em>without</em> B1, rather than assuming it.</p>
+      <div class="lab">Take any project you're behind on. Write its three tracks: quick certain
+      wins, the one or two items that are actually blocking, and the parallel breadth work.
+      Mark every calendar-bound item with a star and move each one to day one. That five-minute
+      exercise is most of what project planning is.</div>
+    </div>
+  </section>
+
+  <!-- D46 -->
+  <section class="dfile" id="d46">
+    <header><span class="did">Decision file D46</span><h2>Calibration — quote the estimate, never the target</h2></header>
+    <div class="dbody">
+      <h4>Context</h4>
+      <p>The programme's stated aim is 80% probability of Tier-1 acceptance. What number goes
+      in the decks, the reports, the conversations with a guide? This is the honesty guardrail's
+      final and hardest application, because here the temptation isn't to fake data — it's
+      to quote your own ambition as your expectation.</p>
+      <h4>The options on the table</h4>
+      <div class="whatif"><span class="alt">Quote the target (“we're targeting 80%, so: 80%”).</span> <span class="tag fail">FAILS — TARGETS ARE NOT RESULTS, INCLUDING ABOUT THE FUTURE</span>
+        <p><em>Play it forward:</em> the same category error the guardrail forbids everywhere
+        else, applied to a probability. It also corrodes decisions: if you believe 80%, you
+        don't prepare the resubmission, don't queue the fallback venue, and experience the
+        likely rejection as a catastrophe instead of a scheduled branch.
+        <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Refuse to estimate (“who can say?”).</span> <span class="tag viable">HONEST, USELESS</span>
+        <p><em>Play it forward:</em> without estimates you cannot compare plans — is the human
+        study worth ten weeks? — and you cannot notice when your beliefs were wrong. Refusing
+        to forecast protects the forecaster, not the project. <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Publish a calibrated table with the assumptions visible, and quote only from it.</span> <span class="tag chosen">CHOSEN</span></div>
+      <h4>The choice, and why</h4>
+      <div class="overflow">
+      <table>
+        <tr><th>Scenario</th><th class="num">Single cycle</th><th class="num">Across two cycles</th></tr>
+        <tr><td>Paper as it stands (v1.1)</td><td class="num">30–40%</td><td class="num">~55%</td></tr>
+        <tr><td>+ Track A only</td><td class="num">40–50%</td><td class="num">~65%</td></tr>
+        <tr><td>+ A + box bounds + load/workflow + breadth</td><td class="num">50–60%</td><td class="num">~75%</td></tr>
+        <tr><td>+ human study run</td><td class="num"><strong>60–70%</strong></td><td class="num"><strong>~80–85%</strong></td></tr>
+        <tr><td>+ signed pilot letter</td><td class="num">70–75%</td><td class="num">~85–90%</td></tr>
+      </table>
+      </div>
+      <p>Three things make this table honest rather than decorative. It states the
+      <strong>base rate</strong> that bounds everything (Tier-1 venues accept 10–20%; referee
+      draw is irreducible), so no row can climb toward certainty. It distinguishes
+      <strong>single-cycle from two-cycle</strong> outcomes, which is where the 80% actually
+      lives — and the roadmap says so explicitly, in writing, so nobody can quote 80% as a
+      first-submission expectation. And it separates what the plan controls (removing named
+      objections) from what it doesn't (variance): <em>“this program removes every named
+      objection; the residual is variance, not deficiency.”</em> That sentence is the correct
+      relationship between effort and luck, and it's worth memorizing.</p>
+      <div class="analogy">a weather forecast versus a wish. “80% chance of rain” is a claim
+      you can be scored on across many forecasts — say it on ten days and it had better rain on
+      about eight. “I really want rain” is unfalsifiable. Calibration means your stated numbers
+      would survive being tracked; a forecaster who says 80% and is right half the time is
+      worse than useless, because people acted on it.</div>
+      <div class="evidence">the calibration table is in the roadmap with the standing rule that
+      all decks and papers quote the calibrated column, never the target; this teaching course
+      inherits the rule. <span class="tag meas">MEASURED</span> (as recorded policy)</div>
+      <p class="reversal">Calibration should update on evidence: an accepted workshop version,
+      a strong pilot signal, or a venue's acceptance-rate shift would move the rows. Numbers
+      that never move aren't calibrated, they're decorative.</p>
+      <div class="lab">Forecast five things this month with probabilities (a test score band,
+      whether a friend replies within a day, weather). Write them down. Score yourself at
+      month's end: of the things you said 70%, did about 70% happen? Almost everyone is
+      overconfident on the first pass — that discovery is the entire lesson.</div>
+    </div>
+  </section>
+
+  <!-- D47 -->
+  <section class="dfile" id="d47">
+    <header><span class="did">Decision file D47</span><h2>Venue strategy and rejection-recycling</h2></header>
+    <div class="dbody">
+      <h4>Context</h4>
+      <p>Where to submit? The M.Tech-era plan named workshop tracks (FAccT/AIES/ICAIF
+      workshops) — appropriate for a student project seeking early feedback. The IEEE track
+      raised the target to Tier-1 conference class (security/data-engineering venues, or
+      SaTML/TDSC-adjacent), with the final shortlist to be decided with the guide.</p>
+      <h4>The options on the table</h4>
+      <div class="whatif"><span class="alt">Aim only at the very top, one shot.</span> <span class="tag fail">FAILS ON VARIANCE MANAGEMENT</span>
+        <p><em>Play it forward:</em> at 10–20% base rates, a single top-venue attempt with no
+        plan B means a likely rejection with nothing queued — six months of latency converted
+        into zero publications and a demoralized author. Ambition without a ladder is
+        gambling. <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Settle for a workshop (safe acceptance).</span> <span class="tag viable">VIABLE, UNDERSELLING</span>
+        <p><em>Play it forward:</em> workshops are excellent for early feedback and were the
+        right call for Phase-1 work. But once the evidence base is rebuilt (three datasets,
+        theory contributions, threat model), a workshop-only strategy leaves the contribution
+        under-credited and makes the follow-on papers harder to place — you've spent the
+        novelty at low interest. <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">A ladder: aim high, with the rejection path pre-designed.</span> <span class="tag chosen">CHOSEN</span></div>
+      <h4>The choice, and why</h4>
+      <p>The key insight is that <strong>a rejection is a reviewing service you already paid
+      for</strong>. The programme explicitly plans for it: “a strong first-cycle reject feeds
+      J1/P3 — nothing is wasted on rejection.” Concretely, reviews from a Tier-1 attempt become
+      the revision list for the next cycle, feed the journal consolidation, and often surface
+      exactly the objections that the follow-on papers are designed to answer. Combined with
+      the two-cycle calibration (D46), the strategy is coherent: aim where the work belongs,
+      expect variance, and have the next destination and the recycling path decided
+      <em>before</em> the verdict, when you're calm.</p>
+      <p>Two supporting habits worth copying. <strong>Venue choice is made with the guide</strong>,
+      not alone — venue fit is tacit knowledge (which committee cares about formal guarantees
+      vs deployment evidence) that a first-time author simply doesn't have. And a
+      <strong>related-systems watch</strong> runs quarterly, so positioning stays current
+      against the strongest concurrent work rather than against the literature as it stood
+      when you started.</p>
+      <div class="evidence">the venue ladder, the two internal hostile reviews before
+      submission, and the rejection-recycling policy are written into the roadmap; the final
+      shortlist is explicitly an open decision with the guide.
+      <span class="tag plan">PLANNED</span></div>
+      <p class="reversal">A strong pilot letter or the human study landing early could justify
+      aiming at a more deployment-oriented top venue instead; the ladder is meant to be
+      re-ranked as evidence accumulates, not fixed in advance.</p>
+      <div class="lab">For a competition you might enter, write the ladder: first choice,
+      realistic fallback, and the exact sentence describing what you'll <em>do with</em> a
+      rejection. If the sentence is “feel bad,” you haven't designed a ladder yet.</div>
+    </div>
+  </section>
+
+  <!-- D48 -->
+  <section class="dfile" id="d48">
+    <header><span class="did">Decision file D48</span><h2>One paper, or a programme with gates?</h2></header>
+    <div class="dbody">
+      <h4>Context</h4>
+      <p>The work could be packaged as one maximal paper. Instead the roadmap defines a
+      programme: P1+ (the Tier-1 system paper), P2 (theory: contestability algebra, mechanized
+      proofs), P3 (scale &amp; domains: 50k portfolio, insurance, AML), P4 (deployment: pilot or
+      labeled simulation), and J1 (a 12–16 page journal consolidation) — eleven phases with
+      gates G1–G4 and declared fallbacks.</p>
+      <h4>The options on the table</h4>
+      <div class="whatif"><span class="alt">One giant paper containing everything.</span> <span class="tag fail">FAILS ON FIT AND RISK</span>
+        <p><em>Play it forward:</em> conference page limits (7–12 pages) cannot hold a system,
+        two theory contributions, four datasets, a threat model, a human study and a
+        deployment. Compressing them produces a paper that does everything shallowly — the
+        exact profile reviewers reject. And it concentrates all risk in one verdict.
+        <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Stop after P1 (get the paper, move on).</span> <span class="tag viable">VIABLE, LEAVES VALUE UNBANKED</span>
+        <p><em>Play it forward:</em> perfectly reasonable if the goal is one publication. But
+        several assets are already built and unspent — the theory line, the domain-portability
+        machinery, the deployment story — and each is a paper's worth of contribution that
+        expires if the field moves on. <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">A gated programme where each paper has its own contribution and its own exit.</span> <span class="tag chosen">CHOSEN</span></div>
+      <h4>The choice, and why</h4>
+      <p>Each paper gets a <em>single</em> centre of gravity (system / theory / scale / deployment),
+      which is how papers get accepted; and each risky bet gets a <strong>gate</strong> — a
+      pre-declared checkpoint with a pre-declared fallback:</p>
+      <ul>
+        <li>Box-bounds tightness below 50% → publish the tightness study, keep monotone scope.</li>
+        <li>Submodularity fails → lazy greedy plus honestly-labeled empirical near-optimality.</li>
+        <li>Leakage lower bound fails → publish the weaker one-directional simulation bound.</li>
+        <li>Mechanized proof incomplete → partial mechanization, disclosed.</li>
+        <li>No pilot signed by month nine → pre-registered high-fidelity simulation, labeled as
+        simulation.</li>
+        <li>Human study under target n → report achieved power with wider CIs; never pad
+        post-hoc.</li>
+      </ul>
+      <p>Read that list again as a single artifact: it is a project that has written down, in
+      advance, what it will say when each of its hopes fails — and in every case the fallback
+      is still publishable. This is the deepest planning idea in the course. The
+      <strong>sunk-cost trap</strong> (continuing because of what you've already spent) is
+      defeated not by willpower but by deciding the exit while you're still neutral. Notice too
+      that every fallback is a <em>weaker true statement</em> rather than a stronger false one —
+      the guardrail (D28) reaching all the way into the programme's architecture.</p>
+      <div class="evidence">the eleven-phase programme, gates, fallbacks, and a
+      definition-of-done checklist are recorded in the roadmap; Phases 0–7 are executed, 7H is
+      scheduled, 8–11 are planned. <span class="tag meas">MEASURED</span> (phases 0–7 as
+      repository state) / <span class="tag plan">PLANNED</span> (7H onward)</div>
+      <p class="reversal">If the PhD route is not pursued, P2–P4 lose part of their rationale
+      and the programme could compress to P1 + J1. The roadmap says this out loud rather than
+      assuming the maximal path — plans should name the conditions under which they shrink.</p>
+      <div class="lab">Write three gates for a personal goal (a skill, a fitness target, a
+      project). Each needs a date, a measurable criterion, and the specific alternative you'll
+      switch to if it fails. Then notice which one you resisted writing — that's the bet you're
+      emotionally attached to, and the one that most needs a gate.</div>
+    </div>
+  </section>
+
+  <!-- FINAL EXAM -->
+  <div class="exam">
+    <h2>Final exam</h2>
+    <p>Twelve questions spanning all nine units. Write answers before opening them; aim for
+    three sentences each. Anything you can't answer points at the unit to reread.</p>
+    <details><summary>1 · Trace one principle from Unit 2 through Units 4, 7 and 8, naming the decision file at each stop.</summary>
+      <p>“Reveal the minimum that keeps the function alive”: D9 hashed subject reference (field level) → D22 Merkle selective disclosure (document level) → D35 one-bit band certificates (model level) → D41's answer to boundary probing (per-answer leakage minimized, with query budgets). Same idea at four scales.</p></details>
+    <details><summary>2 · Why is the escalation rate the project's <em>score</em> rather than its embarrassment?</summary>
+      <p>Because soundness is fixed at zero unsound (D15), coverage becomes the only movable quantity — so escalation measures progress: 72.9% → 17.9% via certificates (D19), with real-data and adversarial rates published as the honest frontier for the next contribution (D39). A fixed guarantee turns a limitation into a research agenda.</p></details>
+    <details><summary>3 · A teammate proposes auto-answering appeals when the model is 99.9% confident. Give the three-part refutation.</summary>
+      <p>Confidence is miscalibrated exactly in the tails where contested cases live (D15); a probabilistic promise can't ground the legal claim the artifact makes (D6/D13); and the guarantee it would replace — “zero unsound,” externally testable across 142,200 evaluations — is what every downstream story rests on.</p></details>
+    <details><summary>4 · Explain why version pinning (D8) and drift windows (D21) are two halves of one design.</summary>
+      <p>Pinning freezes the promise's identity so “stale” becomes definable; drift detection acts on that definition by closing validity windows and re-notifying. Together they assign retraining risk to the party that chooses to retrain, and make the failure loud instead of silent — measured as 3,600/3,600 caught vs 35 unsound when ablated.</p></details>
+    <details><summary>5 · What did the extraction experiment actually show, and what is the correct public statement about C1 today?</summary>
+      <p>Global surrogate fidelity did not favour band certificates over raw scores (it was slightly higher for bands on all three datasets); direct query access leaked far more than either (76–85% vs 43–56% on real data). Correct statement: C1's leakage advantage is theoretically argued and not yet empirically demonstrated; the local metric that measures the attacker's real objective is planned and not run.</p></details>
+    <details><summary>6 · Greedy placement lost to uniform at large k. Give the diagnosis, the guarantee's status, and the planned response.</summary>
+      <p>Diagnosis: distribution shift — greedy optimized coverage for a small sample of contests and saturated (identical escalation at every k). The (1 − 1/e) guarantee is intact; it promises optimality for the specified objective, which was misspecified. Response: a properly powered rerun with ≥10× the placement sample, with both publication outcomes pre-declared.</p></details>
+    <details><summary>7 · Why does the course insist ablation is stronger evidence than catch rate?</summary>
+      <p>A perfect catch rate is consistent with a harmless attack; only the ablated arm shows what the defence prevents (285 forgeries accepted, 35 unsound replays served). Ablation proves the component is load-bearing rather than decorative — and exercises code paths that never run in the happy case.</p></details>
+    <details><summary>8 · State the four fabrication-detection questions in order of power, and why the second is decisive.</summary>
+      <p>(1) Does each number trace to a committed run? (2) Does every described artifact exist in the codebase? (3) Do previously-fixed errors reappear? (4) Is confidence disproportionate to evidence? The second is decisive because a result about a nonexistent manifest cannot be an honest error — existence is checkable in seconds and unfakeable.</p></details>
+    <details><summary>9 · Distinguish effort-bound from calendar-bound work and give the planning rule.</summary>
+      <p>Effort-bound compresses with more hours (code, experiments); calendar-bound depends on others' schedules (ethics approval, recruiting, pilot partnerships) and cannot be compressed. Rule: start every calendar-bound item on day one, in parallel with everything else — which is exactly how the hardening tracks are sequenced.</p></details>
+    <details><summary>10 · Why is “80%” never quoted as a single-cycle expectation?</summary>
+      <p>Because the calibrated table puts a single cycle at 60–70% even with the human study run, with 80–85% arriving only across two cycles; Tier-1 base rates of 10–20% and irreducible referee variance bound any single attempt. Quoting the target as the expectation is the same category error as reporting a target as a result.</p></details>
+    <details><summary>11 · Give three examples of an alternative that was kept runnable and thereby measured.</summary>
+      <p>The witness rule (kept as fallback and comparison arm: 88.9–100% escalation vs certificates' 34.5–43.4%); the undefended system (ablation arms: 35 unsound replays, 285 forgeries); uniform placement (the k-grid arm that ended up winning at large budgets). Keeping rejected options executable converts “what if” into data.</p></details>
+    <details><summary>12 · In one sentence each, state the system principle and the process principle, and why they're the same principle.</summary>
+      <p>System: never issue an answer you cannot prove — escalate instead. Process: never publish a number you cannot trace — label it pending instead. Both refuse to convert uncertainty into false confidence, and both make the refusal structural (code paths, claims ledger) rather than a matter of intention.</p></details>
+  </div>
+
+  <!-- CAPSTONE -->
+  <div class="capstone">
+    <h2>Capstone project — design a contestable system of your own</h2>
+    <p>Pick one automated decision that affects people and that you understand well. Suggested
+    domains (each has real contestability pain): school seat allocation, exam re-evaluation,
+    scholarship awards, content moderation strikes, gig-work account deactivation, or hostel
+    room assignment. Then produce the following, in order. Budget: 3–5 hours.</p>
+    <h3>Part 1 — Battlefield (Unit 1)</h3>
+    <ol>
+      <li>State the asymmetry: how fast is the decision, how slow is the push-back?</li>
+      <li>Write D1-style options: three other ways someone might attack this problem, each
+      played forward to its ending, and why yours is different.</li>
+      <li>Name your regulatory or institutional anchor — the written rule your system claims to
+      satisfy. If none exists, say so and explain what you'll use instead (and what you lose).</li>
+      <li>Define your vertical slice: the one end-to-end path you'd build, and the five things
+      you'd deliberately omit with their stand-ins.</li>
+    </ol>
+    <h3>Part 2 — The artifact (Unit 2)</h3>
+    <ol start="5">
+      <li>Design your artifact's four parts: reasons, minimal changes that would flip it, the
+      appeal path with an SLA, and the derivation. Write a concrete JSON example with real
+      numbers, as in Part 1 Slide 3.</li>
+      <li>Apply the weakest-party test to your delivery mechanism. What must be signed? What
+      must be pinned? What must be hashed for privacy?</li>
+    </ol>
+    <h3>Part 3 — The engine (Units 3–4)</h3>
+    <ol start="7">
+      <li>List your features and mark each monotone / non-monotone / arguable. This determines
+      whether a sound engine is even possible in your domain — if almost nothing is monotone,
+      say so honestly and describe what guarantee class you could offer instead.</li>
+      <li>Write your engine's escalation rule: exactly when does it refuse to decide?</li>
+      <li>What is your drift? What event should void your promises, and how loudly?</li>
+    </ol>
+    <h3>Part 4 — Evidence (Units 5–8)</h3>
+    <ol start="10">
+      <li>Design your E-series: four named experiments with metrics, denominators you'd commit
+      to printing, and the failure column you'd be tempted to hide.</li>
+      <li>Name your baseline — the strongest existing alternative — and the criterion you'd add
+      that your thesis is genuinely about (plus the cell where your baseline beats you).</li>
+      <li>Write your threat model: four actors, and for each defence, the ablation experiment
+      that would prove it load-bearing.</li>
+      <li>Write your honesty guardrail: the sentence that governs what may be claimed, and the
+      three items you'd label NOT RUN today.</li>
+    </ol>
+    <h3>Part 5 — The programme (Unit 9)</h3>
+    <ol start="14">
+      <li>Score your own design hostilely on six axes with a “why I'd reject it” line each.</li>
+      <li>Write three gates with dates, criteria, and the exact fallback sentence for each.</li>
+      <li>Give your calibrated estimate that this system would be adopted by the institution —
+      with the base rate that bounds it, and separately the outcome across two attempts.</li>
+    </ol>
+    <p style="margin-top:16px"><strong>Grading yourself:</strong> the capstone is done well if a
+    stranger reading it can name every alternative you rejected and why, find no claim without
+    a source or a label, and locate the exact sentence you'd publish if each of your three
+    bets fails. That is the entire course, condensed into your own project.</p>
+  </div>
+
+  <div class="intro">
+    <h3>Where to go next</h3>
+    <ul>
+      <li><strong>The overview decks</strong>, reread with course eyes:
+      <a href="../mtech.html">Part 1 — Build it</a> and <a href="../ieee.html">Part 2 — Prove
+      it</a>. Everything now reads as the outcome of decisions you've studied.</li>
+      <li><strong>The repository itself</strong> — the runnable slice, the results file, the
+      roadmap. Every number quoted in these nine units is in there; check a few. Verifying a
+      teacher's claims is the last exercise, and the most important one.</li>
+    </ul>
+  </div>
+
+  <div class="navrow">
+    <a href="unit8.html">← Unit 8 — Adversaries and integrity</a>
+    <a href="index.html">Syllabus →</a>
+  </div>
+  <p class="footer">RegContest Deep Course · Unit 9 · Decisions D44–D48 + final exam and
+  capstone · review scores, calibration table, gates and programme structure from
+  <code>ieee/ROADMAP.md</code> and the recorded review artifacts</p>
+
+</main>
+</body>
+</html>

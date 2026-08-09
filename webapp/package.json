@@ -1,0 +1,27 @@
+{
+  "name": "regcontest-portal",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "RegContest docs & results portal — renders project markdown and the data/validation results.",
+  "scripts": {
+    "sync": "node scripts/sync-content.mjs",
+    "predev": "node scripts/sync-content.mjs",
+    "dev": "vite",
+    "prebuild": "node scripts/sync-content.mjs",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-markdown": "^9.0.1",
+    "react-router-dom": "^6.26.2",
+    "rehype-slug": "^6.0.0",
+    "remark-gfm": "^4.0.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.1",
+    "vite": "^5.4.8"
+  }
+}

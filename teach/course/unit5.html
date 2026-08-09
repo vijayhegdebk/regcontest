@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit 5 — Engineering honestly</title>
+<style>
+  :root { color-scheme: light;
+    --page:#f9f9f7; --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --muted:#898781;
+    --grid:#e1e0d9; --baseline:#c3c2b7; --border:rgba(11,11,11,.10);
+    --blue:#2a78d6; --orange:#eb6834; --good:#006300; --goodfill:#0ca30c; --crit:#d03b3b;
+    --tint-blue:rgba(42,120,214,.07); --tint-orange:rgba(235,104,52,.08);
+    --tint-good:rgba(12,163,12,.08); --tint-crit:rgba(208,59,59,.08); --code-bg:#f2f1ed; }
+  @media (prefers-color-scheme: dark) { :root { color-scheme: dark;
+    --page:#0d0d0d; --surface:#1a1a19; --ink:#fff; --ink2:#c3c2b7; --muted:#898781;
+    --grid:#2c2c2a; --baseline:#383835; --border:rgba(255,255,255,.10);
+    --blue:#3987e5; --orange:#d95926; --good:#0ca30c; --goodfill:#0ca30c; --crit:#e66767;
+    --tint-blue:rgba(57,135,229,.12); --tint-orange:rgba(217,89,38,.12);
+    --tint-good:rgba(12,163,12,.12); --tint-crit:rgba(230,103,103,.12); --code-bg:#232321; } }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--page); color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",sans-serif; line-height:1.65; font-size:17px }
+  main { max-width:960px; margin:0 auto; padding:40px 20px 80px }
+  h1 { font-size:1.95rem; line-height:1.2; margin:0 0 6px }
+  h2 { font-size:1.35rem; margin:0 }
+  h3 { font-size:1.08rem; margin:22px 0 8px }
+  h4 { font-size:.95rem; margin:20px 0 8px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink2) }
+  p { margin:0 0 14px }
+  .kicker { color:var(--ink2); font-size:.95rem; letter-spacing:.04em; text-transform:uppercase; font-weight:600; margin-bottom:10px }
+  .lede { font-size:1.12rem; color:var(--ink2); max-width:47em }
+  table { border-collapse:collapse; width:100%; margin:14px 0; font-size:.94rem }
+  th,td { text-align:left; padding:8px 12px; border-bottom:1px solid var(--grid); vertical-align:top }
+  th { color:var(--ink2); font-weight:600 }
+  .num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap }
+  .overflow { overflow-x:auto }
+  ul,ol { padding-left:22px } li { margin-bottom:6px }
+  a { color:var(--blue) }
+  code, pre { font-family:ui-monospace,Consolas,"Cascadia Mono",monospace; font-size:.88em }
+  pre { background:var(--code-bg); border:1px solid var(--border); border-radius:10px; padding:16px 18px; overflow-x:auto; line-height:1.5 }
+  .dfile { background:var(--surface); border:1px solid var(--border); border-radius:14px; margin:28px 0; overflow:hidden }
+  .dfile > header { padding:16px 26px; background:var(--tint-blue); display:flex; gap:12px; align-items:baseline; flex-wrap:wrap }
+  .dfile .did { font-weight:800; color:var(--blue); white-space:nowrap }
+  .dbody { padding:10px 26px 24px }
+  .tag { display:inline-block; border-radius:999px; padding:1px 10px; font-size:.78rem; font-weight:700; white-space:nowrap; vertical-align:1px }
+  .tag.meas { background:var(--tint-good); color:var(--good) }
+  .tag.reas { background:var(--tint-orange); color:var(--orange) }
+  .tag.plan { background:var(--code-bg); color:var(--ink2) }
+  .tag.fail { background:var(--tint-crit); color:var(--crit) }
+  .tag.viable { background:var(--tint-orange); color:var(--orange) }
+  .tag.chosen { background:var(--tint-blue); color:var(--blue) }
+  .whatif { border:1px solid var(--border); border-left:4px solid var(--orange); border-radius:0 8px 8px 0; padding:12px 18px; margin:12px 0 }
+  .whatif .alt { font-weight:700 }
+  .whatif p { margin:8px 0 0 }
+  .analogy { background:var(--tint-orange); border-left:4px solid var(--orange); border-radius:0 10px 10px 0; padding:14px 20px; margin:18px 0 }
+  .analogy::before { content:"Think of it like this — "; font-weight:700 }
+  .story { background:var(--tint-blue); border-left:4px solid var(--blue); border-radius:0 10px 10px 0; padding:14px 20px; margin:18px 0 }
+  .evidence { background:var(--tint-good); border-left:4px solid var(--goodfill); border-radius:0 10px 10px 0; padding:14px 20px; margin:18px 0 }
+  .evidence::before { content:"Evidence — "; font-weight:700; color:var(--good) }
+  .warn { background:var(--tint-crit); border-left:4px solid var(--crit); border-radius:0 10px 10px 0; padding:14px 20px; margin:18px 0 }
+  .warn::before { content:"Careful — "; font-weight:700; color:var(--crit) }
+  .reversal { border-top:1px dashed var(--grid); margin-top:16px; padding-top:12px; color:var(--ink2); font-size:.96rem }
+  .reversal::before { content:"Reversal test — "; font-weight:700; color:var(--ink) }
+  .lab { border:1px dashed var(--blue); background:var(--tint-blue); border-radius:10px; padding:14px 20px; margin:16px 0 }
+  .lab::before { content:"Lab — "; font-weight:700; color:var(--blue) }
+  details { border:1px solid var(--border); border-radius:10px; padding:12px 16px; margin-bottom:10px; background:var(--surface) }
+  summary { cursor:pointer; font-weight:600 }
+  details p { margin:10px 0 2px; color:var(--ink2) }
+  .navrow { display:flex; justify-content:space-between; gap:12px; margin-top:30px }
+  .navrow a { font-weight:700; text-decoration:none }
+  .footer { color:var(--muted); font-size:.9rem; margin-top:40px; border-top:1px solid var(--grid); padding-top:16px }
+  .intro { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:26px 30px; margin:26px 0 }
+</style>
+</head>
+<body>
+<main>
+
+  <p class="kicker"><a href="index.html">← Syllabus</a> · Unit 5 of 9 · ≈ 2 hours</p>
+  <h1>Engineering honestly</h1>
+  <p class="lede">The unglamorous unit — and the one working engineers will recognize as the
+  real curriculum. Data you can defend, demos that run anywhere, infrastructure you refuse to
+  build, claims you can trace, and an evaluation designed before it was run. These five
+  decisions are why every other unit's numbers can be trusted.</p>
+
+  <div class="intro">
+    <p><strong>The thread to watch:</strong> Unit 3 built a system that would rather say “I
+    don't know” than be wrong. This unit builds a <em>process</em> with the same character.
+    By the end you should be able to state the correspondence precisely — it becomes the
+    course's single most quotable idea in Unit 8.</p>
+  </div>
+
+  <!-- D25 -->
+  <section class="dfile" id="d25">
+    <header><span class="did">Decision file D25</span><h2>Synthetic data with a disclosed recipe</h2></header>
+    <div class="dbody">
+      <h4>Context</h4>
+      <p>Phase-1 needs applicant data: incomes, EMIs, scores, outcomes. Real Indian
+      personal-loan application data is not publicly available at the granularity the slice
+      needs — and no bank hands its lending book to a student project. Something must feed the
+      experiments.</p>
+      <h4>The options on the table</h4>
+      <div class="whatif"><span class="alt">Wait for / chase real data first.</span> <span class="tag fail">FAILS THE CALENDAR</span>
+        <p><em>Play it forward:</em> data partnerships with banks take quarters of legal work
+        (when they happen at all); the 24-week clock dies in procurement. The premortem's most
+        boring failure mode: a project blocked at the input. <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Scrape/improvise something real-ish and be vague about provenance.</span> <span class="tag fail">FAILS — AND POISONS EVERYTHING AFTER</span>
+        <p><em>Play it forward:</em> undisclosed data provenance means every downstream number
+        is unauditable; the first sharp question (“where exactly is this from?”) collapses the
+        whole evaluation. And vagueness normalizes itself — a team that shrugs about data
+        provenance will eventually shrug about results. Unit 8 shows where that road ends.
+        <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">A synthetic generator, fully disclosed, with a realism anchor.</span> <span class="tag chosen">CHOSEN</span>
+        <p>Write the data-generating program: distributions for income/EMI/score with their
+        correlations, seeded and committed. Anchor its shape against public credit data (the
+        Kaggle-backbone and fidelity-validation work in the data folder) so it isn't fantasy.
+        Disclose everything: anyone can regenerate the corpus bit-for-bit.</p></div>
+      <h4>The choice, and why</h4>
+      <p>The decision is less “synthetic vs real” than “<em>auditable</em> vs not.” A disclosed
+      generator makes the data a <em>method</em> — criticizable, improvable, regenerable —
+      rather than an asset you must take on faith. It also buys two scientific perks real data
+      can't offer: ground truth is known exactly (you can score soundness with certainty), and
+      conditions can be controlled (drift can be <em>injected</em> on schedule for D21's
+      experiments). The known cost is external validity — “would this hold on real data?” —
+      and here the project's honesty pattern shows its teeth: the limitation is printed in the
+      reports (“a real result <em>on synthetic data</em>, never presented as production
+      performance”), and the IEEE track's first act (Unit 6, D31) is paying that debt with real
+      datasets. Synthetic didn't dodge the objection; it <em>scheduled</em> it.</p>
+      <div class="evidence">every Phase-1/2 number is reproducible from the seeded generator;
+      when real data arrived (German, HELOC), the headline property — zero unsound — replicated,
+      and synthetic was retained as the controlled condition, exactly as a lab keeps its
+      model organism. <span class="tag meas">MEASURED</span></div>
+      <p class="reversal">A signed pilot (the long-horizon deployment phase) would add real
+      operational data under NDA — at which point synthetic's role narrows to what it's
+      genuinely best at: controlled stress conditions and shareable reproduction.</p>
+      <div class="lab">Design a synthetic generator spec for school-canteen sales (features:
+      day, weather, menu, sales). List the three correlations you must get right for the data
+      to be worth anything, and the one question about real canteens your synthetic data can
+      <em>never</em> answer. That last one is external validity — say it out loud.</div>
+    </div>
+  </section>
+
+  <!-- D26 -->
+  <section class="dfile" id="d26">
+    <header><span class="did">Decision file D26</span><h2>The demo must run anywhere: zero mandatory ML dependencies</h2></header>
+    <div class="dbody">
+      <h4>Context</h4>
+      <p>The slice's default scorer is a transparent, strictly monotone analytic model;
+      a real monotone XGBoost is an optional upgrade (<code>train_xgb.py</code>), auto-preferred
+      when present. Minimal install: <code>pydantic cryptography pytest</code> — no ML stack.
+      This looks like a packaging triviality. It is a strategic decision about who gets to
+      check your work.</p>
+      <h4>The options on the table</h4>
+      <div class="whatif"><span class="alt">Require the full ML stack to run anything.</span> <span class="tag fail">FAILS THE EXAMINER ON A LAPTOP</span>
+        <p><em>Play it forward:</em> an examiner, a reviewer, a curious banker tries
+        <code>demo.py</code> on an old laptop, hits a 2 GB dependency install and a compiler
+        error, gives up. Every claim now rests on your screenshots. The population who has
+        <em>personally seen it work</em> — the only population that argues for you in a review
+        meeting — is one person. <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Transparent monotone scorer as default; XGBoost optional and preferred.</span> <span class="tag chosen">CHOSEN</span></div>
+      <h4>The choice, and why</h4>
+      <p>Notice what makes the cheap default <em>legitimate</em> here, because it's subtle: the
+      thesis's guarantees never depended on the model being fancy — only on it being monotone
+      (D14). A transparent analytic monotone scorer therefore exercises <em>every</em> real
+      code path (artifact assembly, signing, witnesses, certificates, re-decision, verification)
+      with full fidelity to the theory. The optional XGBoost path exists so accuracy claims are
+      made on the real model family; the default path exists so the <em>system</em> claims are
+      checkable by anyone in ninety seconds. Two claims, two models, each honest about which
+      supports which. (Generalize freely: “what is the cheapest configuration that exercises
+      my real logic?” is a question worth asking of every project.)</p>
+      <div class="evidence">the minimal-install demo and test suite run without any ML
+      dependency (10 Phase-1 tests, expanded to 24 in Phase-2 — the suite examiners can run in
+      one command). <span class="tag meas">MEASURED</span></div>
+      <p class="reversal">None — this decision has no serious downside. It's in the course to
+      teach that some decisions are cheap <em>because someone thought about them early</em>;
+      by the time you notice you need this property, retrofitting it is expensive.</p>
+      <div class="lab">Take any project of yours. Write the exact commands a stranger needs
+      from clean machine to seeing it work. Count minutes and megabytes. If either number
+      embarrasses you, design your “transparent scorer”: what stub makes the core logic
+      demonstrable without the heavy part — and crucially, which of your claims does the stub
+      version legitimately support, and which does it not?</div>
+    </div>
+  </section>
+
+  <!-- D27 -->
+  <section class="dfile" id="d27">
+    <header><span class="did">Decision file D27</span><h2>Stand-ins for infrastructure: the “not the research question” rule</h2></header>
+    <div class="dbody">
+      <h4>Context</h4>
+      <p>The full design names production components: OPA/Rego for policy, a model registry
+      (MLflow), Postgres/WORM storage, DiCE for counterfactuals, ZKP for privacy. The slice
+      ships none of them — inlined declarative policy bundles, in-memory store, analytic
+      counterfactual search, Merkle commitments. Each substitution had to be decided, and —
+      more important — <em>governed</em>.</p>
+      <h4>The options on the table</h4>
+      <div class="whatif"><span class="alt">Integrate the real components (“do it properly”).</span> <span class="tag fail">FAILS — D5 AGAIN, AT RETAIL</span>
+        <p><em>Play it forward:</em> each integration costs days-to-weeks (OPA deployment, Rego
+        authoring, registry wiring, database migrations) and generates zero evidence about
+        soundness, latency of the <em>logic</em>, or regulation mapping — the things the thesis
+        argues. Five integrations later you've spent six weeks buying operational credibility
+        nobody was withholding. This is how vertical slices quietly re-inflate into the full
+        platform D5 rejected. <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Mock everything invisibly (stubs that pretend).</span> <span class="tag fail">FAILS HONESTY</span>
+        <p><em>Play it forward:</em> a stub that <em>pretends</em> to be OPA (or worse, a demo
+        that implies a WORM store exists) is a small fabrication. The difference between a
+        stand-in and a lie is disclosure. <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Semantic stand-ins, disclosed in a table, each with an upgrade path.</span> <span class="tag chosen">CHOSEN</span>
+        <p>The rule, applied component by component: keep the <em>semantics</em> the research
+        needs (declarative policy evaluated at decision time; immutable-in-practice storage;
+        monotone counterfactual search), implement the cheapest honest carrier of those
+        semantics, and print the substitution list in the report — what's omitted, what stands
+        in, why that's sound for the claims made.</p></div>
+      <h4>The choice, and why</h4>
+      <p>The governing question for every component: <strong>“if I swapped the production
+      version in, would any thesis claim change?”</strong> If no — stand-in, disclose, move on
+      (storage: no claim touches durability). If yes — build the real thing (the signing is
+      real Ed25519, because E3's verification claims depend on it; the policy bundles are
+      really declarative, because E5's clause mapping depends on that structure). The list of
+      omissions in the README is thus not a confession — it's a <em>proof of scope control</em>,
+      and examiners read it exactly that way.</p>
+      <div class="evidence">the substitution table ships in the slice README (DiCE→analytic
+      search, OPA→inlined bundles, registry→pinned versions, Postgres/WORM→in-memory,
+      ZKP→Merkle), each entry with its rationale; the E-series claims were designed to be
+      independent of every stand-in. <span class="tag meas">MEASURED</span> (the table and the
+      claims' independence are checkable in the repo)</div>
+      <p class="reversal">Each stand-in names its own trigger: deployment phase (P4) upgrades
+      storage/registry/keys; a pilot's compliance office would force OPA-class policy
+      tooling; D22 already gave ZKP's trigger. Stand-ins with named triggers are scaffolding;
+      stand-ins without them are debt.</p>
+      <div class="lab">For a project of yours, build the three-column table: component /
+      cheapest honest stand-in / the claim that would force the real thing. The third column
+      is the hard one — and the exact skill this decision file exists to teach.</div>
+    </div>
+  </section>
+
+  <!-- D28 -->
+  <section class="dfile" id="d28">
+    <header><span class="did">Decision file D28</span><h2>The honesty guardrail as a designed system</h2></header>
+    <div class="dbody">
+      <h4>Context</h4>
+      <p>Every research project faces steady pressure to shade upward: targets drift into
+      results, “we plan to” becomes “we do,” pending items vanish from slides. Most teams
+      resist with good intentions. This project decided intentions were insufficient and built
+      <em>mechanism</em> — which is why this is a decision file and not a virtue.</p>
+      <h4>The options on the table</h4>
+      <div class="whatif"><span class="alt">Normal academic optimism (“everyone rounds up a little”).</span> <span class="tag fail">FAILS — COMPOUNDINGLY</span>
+        <p><em>Play it forward:</em> each small upgrade seems free: “sub-100ms” becomes “real-time”;
+        planned load tests become “scalable”; a protocol becomes a “user study (in progress).”
+        Three consequences compound. Internally, you lose track of what you actually know — the
+        team's map of reality degrades. Externally, one caught overclaim reprices <em>every</em>
+        claim you've ever made. And structurally, rounded-up claims can't be built on: Phase-2
+        planned against Phase-1's true numbers (72.9% was the honest, published target-setter);
+        planning against inflated numbers builds on sand. <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">Honesty as mechanism: a claims ledger, mandatory labels, and phrasing rules.</span> <span class="tag chosen">CHOSEN</span>
+        <p>The machinery, concretely: a <strong>claims-status file</strong> tracking every
+        public claim to its evidence; the rule <strong>targets are never written as
+        results</strong>; the ⚗ mark for unproven/unrun items in every plan; pending items
+        (load test, user study, screencast) listed <em>in the submissions themselves</em> with
+        the label “pending”; and the phrasing rule that synthetic-data results always carry
+        their qualifier.</p></div>
+      <h4>The choice, and why</h4>
+      <p>Because integrity that lives in documents and rules survives deadline pressure,
+      mood, and turnover in a way that integrity living in a person's intentions does not —
+      the same argument (D6!) that moved the promise from the bank's goodwill into a signed
+      artifact. And the payoff is not merely moral: the guardrail is what made the honest
+      escalation number usable as an engineering target, what made the Phase-2 plan
+      trustworthy to its own author, and — decisively, in Unit 8 — what made a sophisticated
+      fabrication <em>detectable in minutes</em>. A team with a claims ledger has a checksum
+      for reality.</p>
+      <div class="analogy">double-entry bookkeeping. Shops didn't adopt it because merchants
+      were saints; they adopted it because a ledger where every entry must balance makes errors
+      — and fraud — <em>visible</em>. The claims-status file is double-entry bookkeeping for
+      scientific claims: every public statement must balance against a committed run.</div>
+      <div class="evidence">the ledger and labels are in the repository and in the submitted
+      reports (pending items listed as pending in the graded record itself); the guardrail's
+      live-fire test and its result are Unit 8, D42. <span class="tag meas">MEASURED</span> (as
+      artifacts of process — the documents exist and say what this course says they say)</div>
+      <p class="reversal">None. This is the course's second irreversible-on-purpose decision
+      (with D8). If you ever find yourself designing the reversal — a reason this one claim
+      shouldn't need a traceable run — you are the failure mode.</p>
+      <div class="lab">Audit drill: take three sentences from any project page you've written
+      (or your resume). For each, assign MEASURED / REASONED / PLANNED, and write down where
+      the evidence lives. The sentence that resists labeling is the one the guardrail exists
+      for. Rewrite it.</div>
+    </div>
+  </section>
+
+  <!-- D29 -->
+  <section class="dfile" id="d29">
+    <header><span class="did">Decision file D29</span><h2>Named experiments with counts: designing the E-series</h2></header>
+    <div class="dbody">
+      <h4>Context</h4>
+      <p>“Evaluate the system” is not a plan. The project fixed a battery of named experiments —
+      E1 (overhead), E3 (artifact verification), E4 (contestation outcomes), E5 (regulation
+      mapping), each with a definition, a metric, and a committed run — and later extended the
+      scheme (E7 is the human study). The alternative deserves one honest look because it is
+      what most student projects actually do.</p>
+      <h4>The options on the table</h4>
+      <div class="whatif"><span class="alt">Ad-hoc evaluation (“we ran it and it works; here are some outputs”).</span> <span class="tag fail">FAILS EVERY READER</span>
+        <p><em>Play it forward:</em> without named experiments there is nothing to cite (“as E4
+        shows” becomes “as we saw earlier”), nothing to replicate (which run? which settings?),
+        nothing to extend (Phase-2 could not have targeted “the E4 escalation rate” if E4
+        didn't exist), and nothing to <em>gate</em> (the claims ledger needs claims with names).
+        Evaluation without structure evaporates on contact. <span class="tag reas">REASONED</span></p></div>
+      <div class="whatif"><span class="alt">A named battery: per-experiment definition, metric, and committed artifacts.</span> <span class="tag chosen">CHOSEN</span></div>
+      <h4>The choice, and why</h4>
+      <p>Three design choices inside the battery are worth pulling out, because each was itself
+      a fork in the road:</p>
+      <ul>
+        <li><strong>Exhaustive counts, stated as fractions (453/453, 361/361, 654 with its
+        split).</strong> The alternative — percentages without denominators — hides sample
+        size, and “100%” of an unstated N is spin. A fraction is a falsifiable sentence:
+        anyone can ask “show me the 453.”</li>
+        <li><strong>The failure column is always printed.</strong> E4's report is
+        176 auto / 478 <em>escalated</em> / 0 unsound — the unflattering middle number in full
+        view, because (D16) it was about to become the next phase's target. Batteries that
+        only report successes teach you nothing and convince nobody.</li>
+        <li><strong>Experiments mirror claims one-to-one.</strong> Overhead claim ↔ E1;
+        verifiability ↔ E3; soundness/coverage ↔ E4; compliance ↔ E5. When the claims ledger
+        (D28) asks “what backs this?”, the answer is a name, not a paragraph. The unbuilt
+        experiments (E7) hold places in the numbering — visible IOUs, which is the guardrail
+        applied to evaluation design itself.</li>
+      </ul>
+      <div class="evidence">the E-series with its counts is the backbone of the Phase-1/2
+      reports, survived into the IEEE harness (which re-runs E1/E3/E4-class batteries per
+      dataset per seed), and its naming scheme is how this very course cites results.
+      <span class="tag meas">MEASURED</span></div>
+      <p class="reversal">Batteries grow (the IEEE track added extraction, sensitivity,
+      adversary, and ablation blocks) but the pattern — named, counted, committed — has no
+      serious rival. The reversal test fails to find a reverser; that's the point of
+      standards.</p>
+      <div class="lab">Design the E-series for a food-delivery ETA predictor: four named
+      experiments, each with a metric, a denominator you'd commit to printing, and the failure
+      column you'd be tempted to hide. Then mark which experiment your first release would
+      honestly have to label “E4: NOT RUN.” If naming that felt uncomfortable — good; that's
+      the discipline installing itself.</div>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <div class="intro">
+    <h3>Unit 5 self-check</h3>
+    <details><summary>1 · Why is “auditable vs unauditable” a better frame for D25 than “synthetic vs real”?</summary>
+      <p>Because the disclosed generator makes data a criticizable, regenerable method — the property that actually protects the downstream numbers. Real-but-vague data would be worse than synthetic-but-disclosed; the axis that matters is traceability, and the real-data debt was scheduled (Unit 6) rather than denied.</p></details>
+    <details><summary>2 · What makes the transparent default scorer legitimate rather than a demo trick?</summary>
+      <p>The guarantees only require monotonicity, which the transparent scorer genuinely has — so it exercises every real code path with full fidelity to the theory. The claims are split honestly: system claims ride the default path anyone can run; accuracy claims ride the optional real XGBoost.</p></details>
+    <details><summary>3 · State the governing question of D27 and apply it to the in-memory store and to the signer.</summary>
+      <p>“If I swapped in the production version, would any thesis claim change?” Store: no claim touches durability → stand-in, disclosed. Signer: E3's verification claims depend on real public-key signatures → build it for real (Ed25519).</p></details>
+    <details><summary>4 · Give the three compounding costs of “normal academic optimism.”</summary>
+      <p>The team's own map of reality degrades; one caught overclaim reprices every other claim; and inflated numbers can't be planned against — the next phase builds on sand. The guardrail is mechanism against all three, not politeness.</p></details>
+    <details><summary>5 · Why fractions with denominators instead of percentages?</summary>
+      <p>A denominator makes the claim falsifiable and sized: 453/453 invites “show me the 453”; “100%” of an unstated N invites nothing. Printing the failure column (478 escalated) completes the habit — the unflattering number is the next phase's target.</p></details>
+    <details><summary>6 · The unit promised a correspondence between system and process. State it.</summary>
+      <p>The engine never issues an answer it cannot prove — it escalates instead. The process never publishes a number it cannot trace — it labels it pending instead. Soundness for decisions, traceability for claims: one principle at two levels.</p></details>
+  </div>
+
+  <div class="navrow">
+    <a href="unit4.html">← Unit 4 — Phase-2: growing the region</a>
+    <a href="unit6.html">Unit 6 — Going scientific →</a>
+  </div>
+  <p class="footer">RegContest Deep Course · Unit 5 · Decisions D25–D29</p>
+
+</main>
+</body>
+</html>

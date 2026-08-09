@@ -35,6 +35,10 @@ Re-decisioning, when the customer submits evidence, is processed deterministical
 ```
 .
 ├── README.md                          # You are here.
+├── regcontest-vertical-slice/         # THE reference implementation (Phase-1 + Phase-2, runnable)
+├── RegContest-Phase1/                 # Phase-1 deliverables: report, journal draft, review packages, ESA prep
+├── RegContest-Phase2/                 # Phase-2 docs: PHASE2.md traceability (ESA item → code → evidence), E7 protocol
+├── data/                              # Dataset work: synthetic generator, Kaggle backbone, fidelity validation
 ├── docs/                              # Long-form documentation rendered in the UI
 ├── design/
 │   ├── architecture/                  # System architecture (HTML and draw.io)
@@ -43,16 +47,14 @@ Re-decisioning, when the customer submits evidence, is processed deterministical
 ├── paper/
 │   ├── references/                    # BibTeX, key papers, related-work table
 │   └── figures/                       # Figures destined for the paper
-├── planning/                          # Project brief, 24-week plan, premortem
-├── presentations/
-│   └── zeroth_review/                 # Deck for the first review
-├── code/
-│   ├── regcontest/                    # The reference implementation (to be built)
-│   ├── tests/                         # Tests for the implementation
-│   └── datasets/                      # Synthetic Indian credit dataset (to be built)
-├── ui/                                # The contestability workspace UI demo
-├── scripts/                           # One-off build / generation scripts
-└── .github/                           # CI, issue templates (to be added)
+├── planning/                          # Project brief, 24-week plan, premortem, Phase-1 submission plan
+├── presentations/                     # Decks: zeroth/first/second/third reviews + ESA
+├── code/                              # Full-platform layout (design target; see regcontest-vertical-slice/)
+├── webapp/                            # Project workspace webapp (mirrors repo markdown into src/content)
+├── legacy/ui/                         # The original contestability workspace UI demo
+├── guidelines/                        # PES/GL programme guidelines and samples
+├── scripts/                           # Deck/report build scripts
+└── .github/                           # CI, issue templates
 ```
 
 Each top-level directory has its own README explaining what lives there and how to extend it.
@@ -66,22 +68,29 @@ Each top-level directory has its own README explaining what lives there and how 
 - **Architecture diagram**: [`design/architecture/RegContest_Architecture.html`](design/architecture/RegContest_Architecture.html) (open in browser) or [`design/architecture/RegContest_Architecture.drawio`](design/architecture/RegContest_Architecture.drawio) (open in diagrams.net)
 - **Artifact schema**: [`design/schemas/contestability_artifact_v0_1.md`](design/schemas/contestability_artifact_v0_1.md)
 - **RBI §6 mapping**: [`design/regulatory/rbi_dl_section_6_mapping.md`](design/regulatory/rbi_dl_section_6_mapping.md)
+- **Reference implementation (runnable)**: [`regcontest-vertical-slice/`](regcontest-vertical-slice/) — `make demo` / `make eval` / `make test`
+- **Phase-2 traceability**: [`RegContest-Phase2/PHASE2.md`](RegContest-Phase2/PHASE2.md)
+- **Phase-1 deliverables index**: [`RegContest-Phase1/FINAL_DELIVERABLES.md`](RegContest-Phase1/FINAL_DELIVERABLES.md)
 - **Zeroth review deck**: [`presentations/zeroth_review/RegContest_Zeroth_Review.pptx`](presentations/zeroth_review/RegContest_Zeroth_Review.pptx)
-- **UI demo**: [`ui/`](ui/) — see the UI README for how to open
+- **UI demo**: [`legacy/ui/`](legacy/ui/) — see the UI README for how to open
 
-## Current status (May 2026)
+## Current status (July 2026)
 
 - ✅ Project framing and positioning locked
 - ✅ Literature foundation verified (Tier 1–4 citations confirmed)
 - ✅ Architecture designed (full platform + M.Tech vertical slice)
-- ✅ Artifact schema v0.1 specified
-- ✅ RBI Digital Lending §6 mapped end-to-end
-- ✅ 24-week plan with phase gates
-- ✅ Premortem (10 failure modes + mitigations)
-- ✅ Zeroth review deck ready
-- ⏳ UI demo (in progress)
-- ⏸ Reference implementation (Phase 2, weeks 5–12)
-- ⏸ Workshop paper (Phase 3, weeks 13–20)
+- ✅ Artifact schema specified (v0.1; extended to v0.2 in Phase-2)
+- ✅ RBI Digital Lending §6 mapped end-to-end and enforced in code
+- ✅ 24-week plan with phase gates; premortem (10 failure modes + mitigations)
+- ✅ All Phase-1 review decks delivered (zeroth → ESA); report + journal drafts in `RegContest-Phase1/`
+- ✅ **Reference implementation** in `regcontest-vertical-slice/` — end-to-end, measured
+  (overhead p95 < 100 ms; inside-region soundness 100%; §6 coverage 100%)
+- ✅ Dataset work in `data/` (synthetic generator, Kaggle backbone, fidelity validation)
+- ✅ **Phase-2 implemented** per ESA slide 13 — see `RegContest-Phase2/PHASE2.md`:
+  region enlargement (escalation 72.9% → 17.9%, zero unsound), drift detector,
+  Merkle selective disclosure, multi-agent flow trace, second use case (card limit)
+- ⏳ Pending (human/external): Locust 30-min load run, backup screencast, E7 user
+  study, Olympus-template port of the ESA deck, workshop paper submission
 
 ## Working assumptions
 

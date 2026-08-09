@@ -1,0 +1,33 @@
+{
+  "csv": "applications_real_mapped.csv",
+  "n": 4269,
+  "n_test": 1068,
+  "approval_rate": 0.6222,
+  "features": [
+    "monthly_income",
+    "existing_emi_monthly",
+    "requested_emi",
+    "cibil_score",
+    "employment_tenure_months"
+  ],
+  "models": [
+    {
+      "model": "Logistic Regression",
+      "auc": 0.9732494333770726,
+      "ks": 0.897575450316116,
+      "monotone": "n/a"
+    },
+    {
+      "model": "XGBoost (unconstrained)",
+      "auc": 0.9931669748300131,
+      "ks": 0.9347936299654062,
+      "monotone": "no (verified-violating)"
+    },
+    {
+      "model": "XGBoost (monotone) <- chosen",
+      "auc": 0.9573877191936061,
+      "ks": 0.9197483001312179,
+      "monotone": "yes (grid-verified)"
+    }
+  ]
+}

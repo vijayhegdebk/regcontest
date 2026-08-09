@@ -4,7 +4,14 @@ The reference implementation of RegContest.
 
 ## Status
 
-🚧 Not yet started. Will be built in Phase 2 of the 24-week plan (weeks 5–12).
+📍 **The working implementation lives in [`../regcontest-vertical-slice/`](../regcontest-vertical-slice/)**
+(Phase-1 vertical slice + Phase-2 additions — manifests, score certificates,
+drift detector, Merkle disclosure, multi-agent trace; see
+[`../RegContest-Phase2/PHASE2.md`](../RegContest-Phase2/PHASE2.md)).
+`make demo` there satisfies the acceptance criterion below. This folder remains
+the layout for the *full-platform* build (OPA/Rego, DiCE, MLflow,
+Postgres/WORM) beyond the M.Tech scope; the structure below is that design
+target.
 
 ## Planned structure
 
@@ -43,6 +50,6 @@ Phase 2, weeks 5–12. The acceptance criterion is: a stranger clones the repo, 
 
 ## What NOT to build here
 
-- A UI. The UI lives in `ui/`.
+- A UI. The UI lives in `legacy/ui/` (and the workspace webapp in `webapp/`).
 - A bank integration. The reference implementation talks to mocks for the model registry, audit log, and customer notification.
-- A drift detection pipeline. That is v2.
+- A drift detection pipeline. A first version now exists in the slice (`regcontest/drift.py`); the full pipeline (statistical drift over decision streams) remains future work.

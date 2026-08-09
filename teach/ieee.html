@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Part 2 — Prove it: the IEEE research track</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f9f9f7; --surface: #fcfcfb;
+    --ink: #0b0b0b; --ink2: #52514e; --muted: #898781;
+    --grid: #e1e0d9; --baseline: #c3c2b7; --border: rgba(11,11,11,0.10);
+    --blue: #2a78d6; --orange: #eb6834;
+    --good: #006300; --goodfill: #0ca30c; --crit: #d03b3b;
+    --tint-blue: rgba(42,120,214,0.07); --tint-orange: rgba(235,104,52,0.08);
+    --tint-good: rgba(12,163,12,0.08); --tint-crit: rgba(208,59,59,0.08);
+    --code-bg: #f2f1ed;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --page: #0d0d0d; --surface: #1a1a19;
+      --ink: #ffffff; --ink2: #c3c2b7; --muted: #898781;
+      --grid: #2c2c2a; --baseline: #383835; --border: rgba(255,255,255,0.10);
+      --blue: #3987e5; --orange: #d95926;
+      --good: #0ca30c; --goodfill: #0ca30c; --crit: #e66767;
+      --tint-blue: rgba(57,135,229,0.12); --tint-orange: rgba(217,89,38,0.12);
+      --tint-good: rgba(12,163,12,0.12); --tint-crit: rgba(230,103,103,0.12);
+      --code-bg: #232321;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.6; font-size: 17px; }
+  main { max-width: 920px; margin: 0 auto; padding: 40px 20px 80px; }
+  h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 6px; }
+  h2 { font-size: 1.4rem; margin: 0 0 14px; }
+  h3 { font-size: 1.08rem; margin: 22px 0 8px; }
+  p { margin: 0 0 14px; }
+  .kicker { color: var(--ink2); font-size: .95rem; letter-spacing: .04em; text-transform: uppercase; font-weight: 600; margin-bottom: 10px; }
+  .lede { font-size: 1.12rem; color: var(--ink2); max-width: 46em; }
+  .slide { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 30px 34px; margin: 26px 0; }
+  .chip { display: inline-block; background: var(--tint-orange); color: var(--orange); border-radius: 999px; padding: 2px 12px; font-weight: 700; font-size: .85rem; margin-bottom: 12px; }
+  .story { background: var(--tint-blue); border-left: 4px solid var(--blue); border-radius: 0 10px 10px 0; padding: 16px 20px; margin: 18px 0; }
+  .story .who { font-weight: 700; }
+  .analogy { background: var(--tint-orange); border-left: 4px solid var(--orange); border-radius: 0 10px 10px 0; padding: 14px 20px; margin: 18px 0; }
+  .analogy::before { content: "Think of it like this — "; font-weight: 700; }
+  .honesty { background: var(--tint-good); border-left: 4px solid var(--goodfill); border-radius: 0 10px 10px 0; padding: 14px 20px; margin: 18px 0; }
+  .honesty::before { content: "Honesty rule — "; font-weight: 700; color: var(--good); }
+  .warn { background: var(--tint-crit); border-left: 4px solid var(--crit); border-radius: 0 10px 10px 0; padding: 14px 20px; margin: 18px 0; }
+  .warn::before { content: "Careful — "; font-weight: 700; color: var(--crit); }
+  table { border-collapse: collapse; width: 100%; margin: 14px 0; font-size: .95rem; }
+  th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+  th { color: var(--ink2); font-weight: 600; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .overflow { overflow-x: auto; }
+  code, pre { font-family: ui-monospace, Consolas, "Cascadia Mono", monospace; font-size: .88em; }
+  pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; overflow-x: auto; line-height: 1.5; }
+  ul, ol { padding-left: 22px; } li { margin-bottom: 6px; }
+  a { color: var(--blue); }
+
+  .journey { list-style: none; padding: 0; margin: 20px 0; position: relative; }
+  .journey::before { content: ""; position: absolute; left: 17px; top: 8px; bottom: 8px; width: 2px; background: var(--grid); }
+  .journey li { position: relative; padding: 0 0 18px 52px; margin: 0; }
+  .journey .dot { position: absolute; left: 6px; top: 2px; width: 24px; height: 24px; border-radius: 50%;
+    background: var(--orange); color: #fff; font-weight: 700; font-size: .8rem; display: flex; align-items: center; justify-content: center; }
+  .journey .t { font-weight: 700; }
+  .journey .meta { color: var(--ink2); font-size: .92rem; }
+
+  .chart { margin: 18px 0 8px; }
+  .chart-title { font-weight: 700; margin-bottom: 2px; }
+  .chart-sub { color: var(--ink2); font-size: .9rem; margin-bottom: 12px; }
+  .crow { display: grid; grid-template-columns: 200px 1fr 96px; gap: 10px; align-items: center; margin-bottom: 8px; }
+  .crow.tight { margin-bottom: 2px; }
+  .crow .rlabel { font-size: .92rem; color: var(--ink2); text-align: right; }
+  .crow .rvalue { font-size: .92rem; font-variant-numeric: tabular-nums; }
+  .track { border-left: 2px solid var(--baseline); padding: 2px 0; }
+  .bar { position: relative; height: 18px; border-radius: 0 4px 4px 0; background: var(--blue); min-width: 2px; }
+  .bar.s2 { background: var(--orange); }
+  .bar.slim { height: 14px; }
+  .bar:hover::after { content: attr(data-tip); position: absolute; left: 8px; top: -34px; white-space: nowrap;
+    background: var(--ink); color: var(--page); font-size: .8rem; padding: 3px 10px; border-radius: 6px; z-index: 2; }
+  .legend { display: flex; gap: 18px; margin: 6px 0 12px; font-size: .9rem; color: var(--ink2); }
+  .legend .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; background: var(--blue); }
+  .legend .sw.s2 { background: var(--orange); }
+  .gap { height: 12px; }
+  @media (max-width: 620px) { .crow { grid-template-columns: 110px 1fr 80px; } }
+
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin: 18px 0; }
+  .tile { border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+  .tile .big { font-size: 1.7rem; font-weight: 800; line-height: 1.15; }
+  .tile .cap { color: var(--ink2); font-size: .88rem; }
+  .tile.good .big { color: var(--good); }
+  .tile.crit .big { color: var(--crit); }
+
+  details { border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin-bottom: 10px; background: var(--surface); }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { margin: 10px 0 2px; color: var(--ink2); }
+
+  .navrow { display: flex; justify-content: space-between; gap: 12px; margin-top: 30px; }
+  .navrow a { font-weight: 700; text-decoration: none; }
+  .footer { color: var(--muted); font-size: .9rem; margin-top: 40px; border-top: 1px solid var(--grid); padding-top: 16px; }
+</style>
+</head>
+<body>
+<main>
+
+  <p class="kicker"><a href="index.html">← Start here</a> · <a href="mtech.html">Part 1</a> · Part 2 of 2</p>
+  <h1>Prove it — the IEEE research track</h1>
+  <p class="lede">Part 1 ended with a working machine and honest numbers on synthetic data. Part 2
+  is a different sport entirely: convincing the world's most skeptical scientists. New folder,
+  new rules, real datasets, real theorems — and one dramatic integrity story.</p>
+
+  <!-- 1 ▸ STORY -->
+  <div class="slide">
+    <span class="chip">Slide 1 · The new arena</span>
+    <h2>The project got its grade. Now comes Reviewer #2.</h2>
+    <div class="story">
+      <p>The M.Tech submissions were finished, packaged, graded — done. Then the author did
+      something brave: hired the harshest critic imaginable. A <span class="who">hostile
+      review</span> — a deliberately adversarial read of the conference paper, scored exactly the
+      way an anonymous expert referee would score it.</p>
+      <p>The verdict on version 1: <strong>6 out of 10</strong>. Experiments: 4.5. Translation:
+      “Nice idea, competently written — but a top venue would reject this. Your data is
+      synthetic, your task looks easy, you compared against nobody, and your theory stops one
+      step short.”</p>
+    </div>
+    <p>That's the game of <strong>peer review</strong>: before research is published, anonymous
+    experts try their hardest to break it. It feels cruel; it is actually the quality-control
+    that makes science trustworthy. A “Tier-1” venue — the most prestigious conferences —
+    accepts roughly <strong>10–20%</strong> of submissions. The mission of this track: rebuild
+    the evidence until the paper survives that gauntlet.</p>
+    <div class="analogy">the difference between winning your school's science fair and getting
+    your experiment published in a real journal. The school judges ask “does it work?” The
+    journal referees ask “does it work <em>on data you didn't invent</em>, <em>every time</em>,
+    <em>better than the best existing method</em>, <em>even when someone attacks it</em> — and
+    can a stranger repeat it from scratch?” Every slide in Part 2 is one of those questions.</div>
+  </div>
+
+  <!-- 2 ▸ TWO TRACKS -->
+  <div class="slide">
+    <span class="chip">Slide 2 · Ground rules</span>
+    <h2>Why everything lives in a separate <code>ieee/</code> folder</h2>
+    <p>Before a single experiment ran, an unusual engineering decision was made: the repository
+    was split into <strong>two strictly isolated tracks</strong>.</p>
+    <div class="overflow">
+    <table>
+      <tr><th>Track</th><th>Where</th><th>Status</th></tr>
+      <tr><td><strong>M.Tech thesis</strong> — everything from Part 1: submissions, reports, decks, the original code</td><td>everywhere <em>except</em> <code>ieee/</code></td><td><strong>Frozen.</strong> It's the graded academic record — like a submitted exam paper, it must never change after grading</td></tr>
+      <tr><td><strong>IEEE research</strong> — everything in Part 2</td><td>only inside <code>ieee/</code></td><td>Active</td></tr>
+    </table>
+    </div>
+    <p>The code was <em>copied, never moved</em>: the Part-1 implementation was forked into
+    <code>ieee/slice/</code> and evolves there, while the original stays untouched. Reading from
+    the frozen track is fine; writing to it is forbidden. There's even a standing rule that
+    every future request must declare which track it belongs to before any file is touched.</p>
+    <div class="analogy">a museum and a workshop. The museum (M.Tech track) preserves exactly
+    what was submitted and graded — you may study the exhibits, never repaint them. The workshop
+    (<code>ieee/</code>) holds a full working replica you're free to upgrade. If someone asks
+    “is this result from the thesis or the new research?”, the folder path <em>is</em> the
+    answer. Provenance by directory structure.</div>
+  </div>
+
+  <!-- 3 ▸ WHAT CHANGES -->
+  <div class="slide">
+    <span class="chip">Slide 3 · The checklist</span>
+    <h2>Seven upgrades that turn a project into science</h2>
+    <p>Each row below is one referee question from Slide 1, and each becomes a slide:</p>
+    <div class="overflow">
+    <table>
+      <tr><th>Referee question</th><th>Upgrade</th><th>Slide</th></tr>
+      <tr><td>“Does it work on data you didn't invent?”</td><td>Real public datasets: German Credit, HELOC (+ synthetic kept as the controlled lab condition)</td><td>4</td></tr>
+      <tr><td>“Or did you just get lucky once?”</td><td>10 random seeds per experiment, 95% confidence intervals on everything</td><td>5</td></tr>
+      <tr><td>“Better than the best existing tool?”</td><td>Head-to-head against DiCE, the standard counterfactual library — including the cells DiCE wins</td><td>6</td></tr>
+      <tr><td>“Where's the theory?”</td><td>Two new contributions: C1 leakage-minimal certificates, C2 placement theory; plus an exact verifier</td><td>7–8</td></tr>
+      <tr><td>“What if someone attacks it?”</td><td>A four-actor threat model with <em>measured</em> attack experiments</td><td>9</td></tr>
+      <tr><td>“Can a stranger repeat it?”</td><td>Docker image + one-command <code>reproduce.sh</code> + committed seeds and results</td><td>10</td></tr>
+      <tr><td>“Do humans actually benefit?”</td><td>The E7 human study — pre-registered, honestly <strong>not yet run</strong></td><td>12</td></tr>
+    </table>
+    </div>
+  </div>
+
+  <!-- 4 ▸ REAL DATA -->
+  <div class="slide">
+    <span class="chip">Slide 4 · Real data</span>
+    <h2>Leaving the lab: German Credit and HELOC</h2>
+    <p>Two classic public credit datasets joined the synthetic one:
+    <strong>German Credit</strong> (1,000 real loan applicants — small, messy, famously hard)
+    and <strong>HELOC</strong> (thousands of real, anonymized US home-equity credit
+    applications). Synthetic data stays in the study <em>on purpose</em>, as the controlled
+    condition — the “lab mouse” whose ground truth is fully known.</p>
+    <p>First result: the models' <strong>AUC</strong> on each dataset. AUC measures how well a
+    model separates good risks from bad ones — pick one random “good” applicant and one random
+    “bad” one; AUC is the probability the model ranks them in the right order. 1.0 = perfect,
+    0.5 = a coin flip.</p>
+
+    <div class="chart">
+      <div class="chart-title">Model AUC by dataset</div>
+      <div class="chart-sub">Mean over 10 seeds; 95% confidence interval in brackets. Scale 0.5 (coin flip) → 1.0 (perfect).</div>
+      <div class="crow"><span class="rlabel">Synthetic (lab)</span>
+        <div class="track"><div class="bar" style="width:97.6%" data-tip="AUC 0.988, CI [0.986, 0.990]"></div></div>
+        <span class="rvalue">0.988</span></div>
+      <div class="crow"><span class="rlabel">HELOC (real)</span>
+        <div class="track"><div class="bar" style="width:59.4%" data-tip="AUC 0.797, CI [0.790, 0.804]"></div></div>
+        <span class="rvalue">0.797</span></div>
+      <div class="crow"><span class="rlabel">German (real)</span>
+        <div class="track"><div class="bar" style="width:47.2%" data-tip="AUC 0.736, CI [0.721, 0.751]"></div></div>
+        <span class="rvalue">0.736</span></div>
+    </div>
+    <div class="overflow">
+    <table>
+      <tr><th>Dataset</th><th class="num">AUC (mean of 10 seeds)</th><th class="num">95% CI</th></tr>
+      <tr><td>Synthetic</td><td class="num">0.988</td><td class="num">[0.986, 0.990]</td></tr>
+      <tr><td>HELOC</td><td class="num">0.797</td><td class="num">[0.790, 0.804]</td></tr>
+      <tr><td>German Credit</td><td class="num">0.736</td><td class="num">[0.721, 0.751]</td></tr>
+    </table>
+    </div>
+    <p>Here's the counterintuitive teaching point: <strong>the lower real-data numbers are good
+    news for the paper.</strong> The referee's objection was “your synthetic task (0.988) is too
+    easy — anything looks sound on an easy task.” Realistic difficulty (0.736, 0.797) plus the
+    same zero-unsound guarantee is far stronger evidence. The claim was never “our model is
+    accurate”; it's “our <em>appeal system never lies</em>, whatever the model's difficulty.”</p>
+  </div>
+
+  <!-- 5 ▸ SEEDS & CIs -->
+  <div class="slide">
+    <span class="chip">Slide 5 · Statistics</span>
+    <h2>Ten seeds, error bars, and 142,200 chances to be wrong</h2>
+    <p>Every experiment uses randomness — which applicants get sampled, how the model trains. A
+    <strong>seed</strong> is the number that fixes the randomness: same seed, same “random”
+    result, exactly repeatable. One run might be lucky. So the harness runs everything
+    <strong>10 times with 10 different seeds</strong> and reports the mean with a
+    <strong>95% confidence interval</strong> (CI) — a range which, statistically, you'd expect
+    to capture the true value in about 19 of 20 repeats of the whole study.</p>
+    <div class="analogy">judging a die. Roll a die once and get a six — is it loaded? No idea.
+    Roll it 600 times and plot the counts, and you can say something with confidence — and also
+    say <em>how</em> confident. Seeds are numbered dice rolls anyone can replay; CIs are the
+    “how confident” part, printed next to every number instead of hidden.</div>
+    <p>Under that regime, the headline soundness result became:</p>
+    <div class="tiles">
+      <div class="tile good"><div class="big">0</div><div class="cap">unsound automatic decisions</div></div>
+      <div class="tile"><div class="big">142,200</div><div class="cap">re-decision evaluations across 10 seeds × 3 datasets</div></div>
+      <div class="tile"><div class="big">30</div><div class="cap">automated tests green on the forked code</div></div>
+    </div>
+    <p>Zero wrong answers in 142,200 tries is not proof of impossibility — a careful paper even
+    reports the statistical upper bound consistent with observing zero (a “Wilson interval”),
+    which is the honest way to say “zero so far, and here's how sure that makes us.” The deeper
+    reason to believe the zero, though, is Part 1's theorem: the engine only speaks when the
+    maths pins the answer. The 142,200 evaluations are the theorem's field test, not its
+    substitute.</p>
+  </div>
+
+  <!-- 6 ▸ BASELINE -->
+  <div class="slide">
+    <span class="chip">Slide 6 · The rival</span>
+    <h2>Head-to-head with DiCE — publishing the cells you lose</h2>
+    <p>A <strong>baseline</strong> is the best existing method, run fairly on your own testbed.
+    The natural rival is <strong>DiCE</strong>, a widely-used library that generates “diverse
+    counterfactual explanations” after the fact. The comparison asked: are DiCE's suggestions
+    <em>valid</em> (do they actually flip the model's decision)? And do they <em>survive
+    drift</em> (still valid after the model is retrained, as promised recourse must be)?</p>
+    <div class="overflow">
+    <table>
+      <tr><th>Dataset</th><th class="num">DiCE validity</th><th class="num">DiCE invalidated by drift</th><th>RegContest's contractual answer</th></tr>
+      <tr><td>Synthetic</td><td class="num">100%</td><td class="num">0%</td><td rowspan="3">Counterfactuals are signed with expiry dates; drift closes the validity window <em>loudly</em> and triggers re-notification — a stale promise cannot be silently served (measured on the next slide)</td></tr>
+      <tr><td>HELOC</td><td class="num">66%</td><td class="num">44.0%</td></tr>
+      <tr><td>German</td><td class="num">14%</td><td class="num">48.3%</td></tr>
+    </table>
+    </div>
+    <p>Read the table honestly, both directions:</p>
+    <ul>
+      <li><strong>Where DiCE wins:</strong> on the clean synthetic task it's flawless — 100%
+      valid, nothing invalidated. The paper prints that cell. Hiding a rival's wins is how
+      papers die in review (and deserve to).</li>
+      <li><strong>Where the argument lands:</strong> on <em>real</em> data, up to 86% of DiCE's
+      suggestions don't even flip the current model, and roughly <em>half</em> of the valid ones
+      die when the model drifts. Unsigned, expiry-free recourse quietly becomes a false promise —
+      which is precisely the disease Part 1 set out to treat. The point isn't “DiCE is bad”
+      (it's a fine explanation tool); it's that <em>explanations without contracts cannot be
+      appeals</em>.</li>
+    </ul>
+  </div>
+
+  <!-- 7 ▸ C1 -->
+  <div class="slide">
+    <span class="chip">Slide 7 · New theory, part 1</span>
+    <h2>C1 — telling the truth without leaking the model</h2>
+    <p>A referee-grade worry about Part 1's certificates: they contained raw model
+    <em>scores</em>. A determined customer filing many contests could collect enough
+    scored points to <strong>reconstruct the bank's model</strong> — an attack literally called
+    <em>model extraction</em>. Transparency for one customer must not become a heist kit for
+    another.</p>
+    <div class="analogy">a teacher confirming grades without leaking the answer key. “You got a
+    B, and here is a signed proof your paper was graded by the official scheme” — that settles
+    your appeal. Handing you every question's exact point value lets a student club
+    reverse-engineer the whole exam. Say enough to verify; not enough to steal.</div>
+    <p><strong>The fix:</strong> certificates now carry only <strong>one-bit band labels</strong> —
+    which side of a decision boundary a certified point is on (“approve-band” / “reject-band”) —
+    instead of raw scores. The bracketing logic from Part 1 still works, the soundness theorem
+    still holds, but the information leaked per certificate drops to a single bit. The paper
+    names the trade-off this creates — the <strong>contestability–confidentiality frontier</strong>:
+    fairness pulls toward revealing more, secrecy pulls toward revealing less, and C1 aims at
+    the provable sweet spot (with a claimed <em>leakage-minimality</em> result among sound
+    artifact-only responders).</p>
+    <p>And because a claim needs an experiment: the <strong>extraction attack was actually
+    run</strong> — train a copycat model from leaked raw-score certificates, versus from
+    decision-bit certificates, versus from decision answers alone, and measure how faithful each
+    copycat gets. The measured gap is C1's empirical companion.</p>
+  </div>
+
+  <!-- 8 ▸ C2 + verifier -->
+  <div class="slide">
+    <span class="chip">Slide 8 · New theory, part 2</span>
+    <h2>C2 — where to place the streetlights (and an exact verifier)</h2>
+    <p>Each artifact can only carry a budget of k certificates. Where should they go so that as
+    many appeals as possible get instant, provable answers?</p>
+    <div class="analogy">placing streetlights on a dark road with money for only k lamps. Each
+    new lamp helps less than the one before — the best spots get taken first. That
+    “each-additional-one-helps-less” property has a mathematical name,
+    <strong>submodularity</strong> (diminishing returns), and it buys a famous guarantee: the
+    <strong>greedy strategy</strong> — repeatedly place the next lamp where it adds the most
+    light — is guaranteed to achieve at least 1 − 1/e ≈ <strong>63% of the best possible
+    placement</strong>, no matter the road. C2 proves the certificate-coverage problem has this
+    shape (with a bonus: the decision point itself acts as a free, already-placed anchor lamp).</div>
+    <p>So placement went from “scatter certificates and hope” (Part 1) to “greedy placement with
+    a proven floor” — plus a sensitivity study over budgets k ∈ {5, 10, 20, 40, 80} measuring
+    escalation, latency, and artifact size at each k.</p>
+    <h3>The exact verifier — retiring spot-checks</h3>
+    <p>Everything rests on the model truly being monotone. Part 1 checked this by
+    <em>sampling</em> — probe many input pairs, find no violation. But sampling proves “none
+    found,” not “none exist.” The IEEE track replaces it with a <strong>static exact
+    verifier</strong>: it walks the trained model's internal trees and propagates whole
+    <em>intervals</em> through them, covering every possible input at once.</p>
+    <div class="analogy">the difference between rattling fifty random lockers and holding a
+    master proof that every locker in the school is locked. Same claim; entirely different
+    strength of evidence. “Verified monotone” in the paper now means <em>proved</em>, not
+    <em>spot-checked</em>.</div>
+  </div>
+
+  <!-- 9 ▸ THREAT MODEL -->
+  <div class="slide">
+    <span class="chip">Slide 9 · Attack school</span>
+    <h2>Four attackers, and defences that were actually fired</h2>
+    <p>A <strong>threat model</strong> is a security habit: enumerate who might attack, what
+    they can do, what breaks, and what stops them. Four actors:</p>
+    <ol>
+      <li><strong>The malicious customer</strong> — games the artifact (extraction from Slide 7; probing the boundary with crafted contests).</li>
+      <li><strong>The insider</strong> — a bank employee tampering with stored artifacts.</li>
+      <li><strong>The external attacker</strong> — replaying stale artifacts after the model changed, hoping old promises still cash.</li>
+      <li><strong>The regulator-as-adversarial-verifier</strong> — the auditor trying to catch the bank. The one attacker the system <em>welcomes</em>: RegContest is designed so this attacker always succeeds at checking and always fails at finding a lie.</li>
+    </ol>
+    <p>The referee-proof part: the defences weren't just described — they were <strong>switched
+    off</strong> to measure what they were silently preventing. (Removing one component at a
+    time to see what breaks is called an <strong>ablation</strong> — the scientific version of
+    pulling one wire to see what stops working.)</p>
+    <div class="chart">
+      <div class="chart-title">Attack experiments: caught with the defence ON vs damage with it OFF</div>
+      <div class="chart-sub">10 seeds × 3 datasets, from the committed results file</div>
+      <div class="crow"><span class="rlabel">Stale-artifact replays caught (drift guard ON)</span>
+        <div class="track"><div class="bar" style="width:100%" data-tip="3,600 of 3,600 escalated — 100%"></div></div>
+        <span class="rvalue">3,600 / 3,600</span></div>
+      <div class="crow"><span class="rlabel">Wrong answers served (drift guard OFF)</span>
+        <div class="track"><div class="bar s2" style="width:2.4%" data-tip="35 unsound replays slip through"></div></div>
+        <span class="rvalue">35 unsound</span></div>
+      <div class="gap"></div>
+      <div class="crow"><span class="rlabel">Tampered artifacts caught (signature check ON)</span>
+        <div class="track"><div class="bar" style="width:100%" data-tip="900 of 900 escalated — 100%"></div></div>
+        <span class="rvalue">900 / 900</span></div>
+      <div class="crow"><span class="rlabel">Forgeries accepted (signature check OFF)</span>
+        <div class="track"><div class="bar s2" style="width:31.7%" data-tip="285 tampered artifacts would be accepted"></div></div>
+        <span class="rvalue">285 accepted</span></div>
+    </div>
+    <div class="legend"><span><span class="sw"></span>defence enabled — attacks caught</span>
+      <span><span class="sw s2"></span>defence ablated — measured damage</span></div>
+    <div class="overflow">
+    <table>
+      <tr><th>Attack</th><th>Defence</th><th class="num">With defence</th><th class="num">Defence ablated</th></tr>
+      <tr><td>Replay of stale artifacts after drift</td><td>Model-version pin + drift guard closes validity window</td><td class="num">3,600/3,600 caught (0 served)</td><td class="num">35 unsound answers served</td></tr>
+      <tr><td>Artifact tampering</td><td>Ed25519 signature + Merkle verification</td><td class="num">900/900 caught</td><td class="num">285 forgeries accepted</td></tr>
+    </table>
+    </div>
+    <p>This is the strongest argumentative shape in systems research: not “our lock is strong,”
+    but “here is the burglary succeeding on the door without the lock, and failing on the door
+    with it — counted.”</p>
+  </div>
+
+  <!-- 10 ▸ REPRODUCIBILITY + INTEGRITY -->
+  <div class="slide">
+    <span class="chip">Slide 10 · Trust</span>
+    <h2>Reproducibility — and the day a beautiful PDF got rejected</h2>
+    <p><strong>Reproducibility</strong> means a stranger can rebuild your results from scratch.
+    The track ships a Docker container (a frozen, portable copy of the entire software
+    environment) and a one-command <code>reproduce.sh</code>; the goal is that every number in
+    the paper regenerates on a clean machine from the artifact alone. Seeds and result files are
+    committed to the repository — every figure traces to a recorded run.</p>
+    <p>Then the principle got a live-fire test.</p>
+    <div class="warn">mid-project, an externally produced draft of the paper appeared —
+    polished, confident, carrying spectacular numbers. It was put through the standard check:
+    <em>trace every number to a committed run.</em> The numbers traced to nothing. It cited an
+    experiment on a product manifest that <strong>does not exist</strong> in the codebase, and
+    its bibliography had regressed to errors already fixed. Verdict, recorded permanently in
+    the roadmap's version history: <strong>rejected as fabricated; that file must never be
+    submitted.</strong></div>
+    <p>Out of the incident came the track's sharpest rule, worth memorizing beyond this project:</p>
+    <div class="honesty">no number leaves this repository unless it was produced by a committed,
+    seeded run. Impressive-looking results with no traceable origin aren't optimistic — they're
+    <em>fabrication</em>, the one sin peer review exists to catch, because a single untraceable
+    number poisons trust in every real one around it. Notice the symmetry: the machine from
+    Part 1 refuses to issue decisions it cannot prove; the research process refuses to publish
+    numbers it cannot trace. Same principle, one level up.</div>
+  </div>
+
+  <!-- 11 ▸ THE REVIEW GAME -->
+  <div class="slide">
+    <span class="chip">Slide 11 · Keeping score</span>
+    <h2>6 → 8, the three killers, and honest odds</h2>
+    <p>After the upgrades in Slides 4–10, the same hostile-review process re-scored the new
+    paper: <strong>6/10 → 8/10</strong>. Genuine progress — and a precise list of what still
+    kills it at a Tier-1 venue:</p>
+    <ul>
+      <li><strong>K1 — “Show me humans or production.”</strong> No user study run, no bank deployment.</li>
+      <li><strong>K2 — a real theorem gap.</strong> One theorem claimed artifacts leak almost nothing, yet artifacts carried numeric decision cutoffs. Fix: <em>band-only artifacts</em> that drop numeric cutoffs entirely, making the theorem airtight over literally everything the artifact contains.</li>
+      <li><strong>K3 — “Go deeper.”</strong> Generalize beyond monotone models (score bounds over feature boxes with <em>no</em> monotonicity assumption) and upgrade a remark about leakage into a proven lower bound.</li>
+    </ul>
+    <p>The current phase (“7H — hardening”) is a 10-week programme attacking all three, plus a
+    fourth dataset (UCI Taiwan credit-default — 30,000 rows, chosen partly because it downloads
+    freely with no account gate, keeping reproduction friction at zero), a 5,000-application
+    corpus, and a third product manifest — this time <em>with real runs</em>, pointedly
+    legitimizing what the fabricated PDF had faked.</p>
+    <h3>Calibration: target ≠ expectation</h3>
+    <p>The goal is an 80% chance of acceptance. Watch how carefully that's stated — this is a
+    lesson in <strong>calibration</strong>, meaning your stated probabilities should match
+    reality, not your hopes:</p>
+    <div class="overflow">
+    <table>
+      <tr><th>Scenario</th><th class="num">One submission cycle</th><th class="num">Across two cycles</th></tr>
+      <tr><td>Paper as it stands today</td><td class="num">30–40%</td><td class="num">~55%</td></tr>
+      <tr><td>+ gap fixes (K2 etc.)</td><td class="num">40–50%</td><td class="num">~65%</td></tr>
+      <tr><td>+ deeper theory + load evidence + 4th dataset</td><td class="num">50–60%</td><td class="num">~75%</td></tr>
+      <tr><td>+ human study actually run</td><td class="num"><strong>60–70%</strong></td><td class="num"><strong>~80–85%</strong></td></tr>
+    </table>
+    </div>
+    <p>So “80%” is honestly labeled a <em>two-cycle</em> estimate (submit, likely revise after
+    one rejection, resubmit) — and the roadmap states outright that <em>no</em> plan makes a
+    single Tier-1 submission 80% certain, because top venues accept 10–20% and referee luck is
+    irreducible. The plan's job is to remove every <em>named</em> objection so that whatever
+    remains is variance, not deficiency. And a rejection isn't waste: reviews feed the next
+    version and the follow-on papers. That's the same “often silent, never wrong” temperament
+    from Part 1, applied to predicting your own future.</p>
+  </div>
+
+  <!-- 12 ▸ NOT DONE -->
+  <div class="slide">
+    <span class="chip">Slide 12 · The not-done list</span>
+    <h2>What is honestly still missing</h2>
+    <div class="overflow">
+    <table>
+      <tr><th>Item</th><th>Status</th><th>Why it can't be rushed</th></tr>
+      <tr><td><strong>E7 human study</strong> — do real compliance officers, loan officers, and auditors find artifacts more understandable and actionable than standard reason codes?</td><td><strong>Pre-registered, NOT run</strong></td><td>Needs ethics approval and recruited professionals — calendar time no computer can compress</td></tr>
+      <tr><td>Load test — 100 → 10,000 simulated concurrent users</td><td>Planned, not run</td><td>Needs the multi-worker deployment rig; will be reported as a single-host curve, not “production capacity”</td></tr>
+      <tr><td>Bank pilot / regulator evaluation letter</td><td>Outreach only</td><td>Requires a willing institution; the roadmap's biggest single probability-mover, and explicitly <em>not assumed</em> in the odds table</td></tr>
+    </table>
+    </div>
+    <p><strong>Pre-registration</strong> deserves its own paragraph, because it's one of modern
+    science's best ideas: you publish your hypothesis, sample size, and analysis plan
+    <em>before</em> collecting data. After the results arrive you can't quietly move the
+    goalposts, fish for a flattering analysis, or pretend you predicted what you found. The E7
+    study's plan is frozen in the repository — which is exactly why the project can prove the
+    study hasn't secretly happened: the plan exists, results don't, and no document claims
+    otherwise.</p>
+  </div>
+
+  <!-- 13 ▸ JOURNEY -->
+  <div class="slide">
+    <span class="chip">Slide 13 · The researcher's journey</span>
+    <h2>The life of this paper, as a map</h2>
+    <ol class="journey">
+      <li><span class="dot">1</span><span class="t">Fork.</span> Copy the working system into <code>ieee/</code>; never touch the graded original.<div class="meta">isolation first — provenance by folder</div></li>
+      <li><span class="dot">2</span><span class="t">Start the slow clocks immediately.</span> Ethics approval and pilot outreach take months of calendar time — begun in week 1, in parallel with everything.<div class="meta">the classic planning mistake this avoids: doing the fast work first and discovering the slow work too late</div></li>
+      <li><span class="dot">3</span><span class="t">Evidence base.</span> Real datasets, 10 seeds, CIs, DiCE baseline.<div class="meta">kills “toy task” and “no comparison”</div></li>
+      <li><span class="dot">4</span><span class="t">New theory.</span> C1 leakage-minimality, C2 placement, exact verifier — each with an experiment attached.<div class="meta">moves novelty from “nice architecture” to “new theorems”</div></li>
+      <li><span class="dot">5</span><span class="t">Attack yourself.</span> Threat model; run the attacks; ablate the defences and count the damage.<div class="meta">3,600/3,600 · 900/900 — and 35 / 285 without the guards</div></li>
+      <li><span class="dot">6</span><span class="t">Package reproducibility.</span> Docker, one-command reproduce, committed seeds.<div class="meta">the fabricated-PDF incident lands here — and the rule holds</div></li>
+      <li><span class="dot">7</span><span class="t">Hostile re-review.</span> 6 → 8; extract the exact list of remaining killers.<div class="meta">pay for criticism before referees give it to you for free</div></li>
+      <li><span class="dot">8</span><span class="t">Hardening (now).</span> Band-only artifacts, deeper theory, 4th dataset, human study underway; then submit.<div class="meta">calibrated odds, two-cycle thinking, gates at every stage</div></li>
+    </ol>
+    <p>One structural idea ties the map together: <strong>gates</strong>. At fixed points the
+    plan asks “did the bet pay off?” with a pre-decided fallback if not (e.g., if a hoped-for
+    theorem fails, publish the honest weaker result; if no pilot bank signs, run the labeled
+    simulation instead). Gates are the antidote to the <strong>sunk-cost trap</strong> — the
+    human tendency to keep pouring effort into a failing path because of what it already cost.
+    Deciding the exit <em>before</em> you're emotionally invested is what makes quitting-on-time
+    possible.</p>
+  </div>
+
+  <!-- 14 ▸ ROADS NOT TAKEN -->
+  <div class="slide">
+    <span class="chip">Slide 14 · Roads not taken</span>
+    <h2>Decisions at the fork, and why</h2>
+    <div class="overflow">
+    <table>
+      <tr><th>Alternative</th><th>Why it was rejected</th></tr>
+      <tr><td>Submit the M.Tech paper as-is and hope</td><td>The hostile review priced that path honestly: a 6/10 meets a 10–20% base rate. Submitting known-weak work burns a review cycle and the referees' goodwill.</td></tr>
+      <tr><td>Keep working in the same folders as the thesis</td><td>Any later question of “which results were graded vs. new?” becomes unanswerable. The two-track split makes provenance a property of the filesystem.</td></tr>
+      <tr><td>Keep raw scores in certificates (simpler!)</td><td>Measurably feeds model-extraction attacks. C1's one-bit bands keep the soundness guarantee while shrinking leakage to the minimum.</td></tr>
+      <tr><td>Keep numeric cutoffs inside artifacts</td><td>Contradicted the low-leakage theorem (killer K2). Band-only artifacts make the theorem true of everything the artifact contains.</td></tr>
+      <tr><td>Add popular datasets locked behind account sign-ups</td><td>Anyone reproducing the paper would hit a login wall. UCI Taiwan (free, direct download) was chosen instead; the gated ones are disclosed as skipped.</td></tr>
+      <tr><td>Quote “80% acceptance” as the single-cycle expectation</td><td>Would be miscalibrated — the roadmap explicitly forbids quoting the target as the expectation; decks may only quote the calibrated column.</td></tr>
+      <tr><td>Use the beautiful fabricated PDF</td><td>Never. See Slide 10 — its rejection is the track's proudest artifact.</td></tr>
+    </table>
+    </div>
+  </div>
+
+  <!-- 15 ▸ RECAP -->
+  <div class="slide">
+    <span class="chip">Slide 15 · Recap</span>
+    <h2>Part 2 in ten lines</h2>
+    <ol>
+      <li>Peer review is adversarial by design; a hostile self-review (6/10) mapped every weakness before real referees could.</li>
+      <li>All new work lives in <code>ieee/</code>; the graded thesis is frozen — provenance by folder.</li>
+      <li>Real datasets (German 0.736 AUC, HELOC 0.797) turned “toy task” into “realistic difficulty, same zero-unsound guarantee.”</li>
+      <li>Ten seeds and 95% CIs on everything; 0 unsound in 142,200 evaluations.</li>
+      <li>The DiCE baseline is reported both ways: it wins the synthetic cell; on real data most of its suggestions fail or die under drift — explanations without contracts can't be appeals.</li>
+      <li>C1: one-bit band certificates — verifiable truth with minimal leakage; the contestability–confidentiality frontier, with the extraction attack actually measured.</li>
+      <li>C2: streetlight placement — greedy certificate placement with a proven ≥63%-of-optimal floor; plus an exact verifier that proves monotonicity instead of sampling it.</li>
+      <li>Four-actor threat model with fired defences: 3,600/3,600 replays and 900/900 tamperings caught; 35 and 285 disasters measured when guards are ablated.</li>
+      <li>A fabricated results PDF was caught and permanently rejected — “no number leaves without a committed, seeded run.”</li>
+      <li>Score now 8/10; odds stated with calibration (60–70% one cycle with the human study; ~80–85% over two) — target ≠ expectation, and rejection feeds the next version.</li>
+    </ol>
+    <h3>Explain it to a friend</h3>
+    <ul>
+      <li>“Part 1 built a machine that never lies to customers. Part 2 rebuilt the <em>evidence</em> to the same standard — every number traceable, every rival credited, every defence fired, every gap admitted — because a scientific claim should be as contestable as a loan decision.”</li>
+    </ul>
+  </div>
+
+  <!-- 16 ▸ QUIZ -->
+  <div class="slide">
+    <span class="chip">Slide 16 · Check yourself</span>
+    <h2>Quiz — answers hidden until you click</h2>
+    <details><summary>1 · Why is the <em>lower</em> AUC on German Credit (0.736) good for the paper?</summary>
+      <p>It defeats the “your task is too easy” objection. The paper's claim is that the appeal system never lies regardless of task difficulty — showing zero unsound decisions on genuinely hard, real data is much stronger evidence than the same zero on a nearly-perfect synthetic task.</p></details>
+    <details><summary>2 · What do seeds and confidence intervals each protect against?</summary>
+      <p>Seeds protect against irreproducibility — they fix the randomness so anyone can replay the exact run. CIs protect against luck — ten runs with a reported range show the result is stable, and show <em>how</em> stable, instead of hoping one run was representative.</p></details>
+    <details><summary>3 · The paper prints a table cell where the rival method DiCE scores a perfect 100%. Why?</summary>
+      <p>Fair comparison is the point of a baseline. Hiding a rival's wins is a form of dishonesty referees are trained to smell. The argument survives anyway: DiCE's perfection on clean synthetic data collapses on real data (14–66% validity) and under drift (44–48% invalidated) — which is exactly the gap signed, expiring counterfactuals close.</p></details>
+    <details><summary>4 · What is model extraction, and how does C1 blunt it?</summary>
+      <p>Reconstructing a copycat of the bank's secret model by collecting its outputs — like rebuilding an answer key from many graded papers. Raw scores in certificates fed that attack; C1 replaces them with one-bit band labels (“which side of the line”), keeping appeals verifiable while shrinking each certificate's leakage to a single bit. The attack was run experimentally to measure the difference.</p></details>
+    <details><summary>5 · State C2's streetlight guarantee precisely.</summary>
+      <p>Certificate coverage has diminishing returns (it's submodular), so greedy placement — always add the certificate that helps most next — achieves at least 1 − 1/e ≈ 63% of the best possible coverage for the same budget k, for any instance. A floor you can promise before seeing the data.</p></details>
+    <details><summary>6 · Why ablate a working defence on purpose?</summary>
+      <p>To measure what it silently prevents. “Drift guard catches 3,600/3,600” could just mean the attack was never dangerous; switching the guard off and counting 35 wrong answers served (and 285 forgeries accepted without signature checks) proves each defence is load-bearing, with numbers.</p></details>
+    <details><summary>7 · What made the beautiful external PDF fabrication rather than a draft?</summary>
+      <p>Its numbers traced to no committed run, and it cited an experiment on a manifest that doesn't exist in the codebase. Under the standing rule — every published number must trace to a committed, seeded run — untraceable results presented as findings are fabrication, and the file was permanently barred from submission.</p></details>
+    <details><summary>8 · Why does the roadmap refuse to call 80% a single-cycle expectation?</summary>
+      <p>Calibration. Top venues accept 10–20%, and referee variance can't be engineered away, so no single submission can honestly be 80% likely. The 80–85% figure is the two-cycle estimate with the human study done; quoting targets as expectations is exactly the targets-vs-results confusion the honesty guardrail forbids.</p></details>
+    <details><summary>9 · Name the parallel between the system of Part 1 and the process of Part 2.</summary>
+      <p>The re-decision engine never issues an answer it cannot prove — it escalates instead. The research process never publishes a number it cannot trace — it labels the item “not run” instead. Soundness for decisions; traceability for claims. Same spine.</p></details>
+  </div>
+
+  <!-- 17 ▸ GLOSSARY -->
+  <div class="slide">
+    <span class="chip">Slide 17 · Glossary</span>
+    <h2>Research words worth keeping</h2>
+    <div class="overflow">
+    <table>
+      <tr><th>Term</th><th>Meaning</th></tr>
+      <tr><td>Peer review</td><td>Anonymous experts adversarially checking research before publication; Tier-1 venues accept ~10–20%.</td></tr>
+      <tr><td>Hostile review</td><td>Deliberately commissioning that adversarial read of your own work, before submission.</td></tr>
+      <tr><td>Baseline</td><td>The best existing method, run fairly on your testbed for comparison (here: DiCE).</td></tr>
+      <tr><td>AUC</td><td>Probability the model ranks a random positive above a random negative; 0.5 = coin flip, 1.0 = perfect.</td></tr>
+      <tr><td>Seed</td><td>The number fixing an experiment's randomness, making the exact run replayable.</td></tr>
+      <tr><td>Confidence interval (CI)</td><td>The printed range of uncertainty around a result — the honest error bars.</td></tr>
+      <tr><td>Ablation</td><td>Removing one component to measure what it was contributing (here: switching defences off).</td></tr>
+      <tr><td>Threat model</td><td>A structured enumeration of attackers, capabilities, damage, and mitigations.</td></tr>
+      <tr><td>Model extraction</td><td>Reconstructing a secret model from its outputs; the attack C1 minimizes and measures.</td></tr>
+      <tr><td>Leakage</td><td>Information about the secret model revealed per interaction; C1 shrinks it to one bit per certificate.</td></tr>
+      <tr><td>Submodularity</td><td>Diminishing returns; unlocks the greedy 1 − 1/e ≈ 63% placement guarantee in C2.</td></tr>
+      <tr><td>Exact verification</td><td>Proving a property over all inputs (interval propagation through trees) instead of sampling some.</td></tr>
+      <tr><td>Drift</td><td>The world/model changing after a promise was made; here it closes validity windows loudly.</td></tr>
+      <tr><td>Reproducibility</td><td>A stranger can regenerate every number from the released artifact (Docker + seeds + one command).</td></tr>
+      <tr><td>Pre-registration</td><td>Freezing hypothesis, sample size, and analysis plan publicly before collecting data.</td></tr>
+      <tr><td>Fabrication</td><td>Presenting numbers no real run produced — the cardinal sin; see Slide 10.</td></tr>
+      <tr><td>Calibration</td><td>Stated probabilities matching reality, not hope; target ≠ expectation.</td></tr>
+      <tr><td>Gate</td><td>A pre-decided checkpoint with a fallback, defusing the sunk-cost trap.</td></tr>
+      <tr><td>Tier-1 venue</td><td>The most selective publication venues; the track's target, with calibrated odds.</td></tr>
+    </table>
+    </div>
+  </div>
+
+  <div class="navrow">
+    <a href="mtech.html">← Part 1 — Build it</a>
+    <a href="index.html">Back to start →</a>
+  </div>
+
+  <p class="footer">Numbers on this page trace to <code>ieee/experiments/results.json</code>
+  (10 seeds × 3 datasets: AUC 0.988 / 0.797 / 0.736 · 0 unsound in 142,200 evaluations · drift
+  3,600/3,600 vs 35 ablated · tamper 900/900 vs 285 ablated · DiCE validity 100/66/14% with
+  0/44.0/48.3% drift-invalidation) and to <code>ieee/ROADMAP.md</code> (review 6→8, Phase-7H
+  calibration table). The E7 human study is pre-registered and <strong>not run</strong>.</p>
+
+</main>
+</body>
+</html>

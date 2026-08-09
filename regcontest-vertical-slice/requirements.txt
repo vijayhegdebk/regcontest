@@ -1,0 +1,16 @@
+# Core (required for the demo + service)
+pydantic>=2.5
+cryptography>=41.0        # Ed25519 signing (HMAC fallback if absent)
+
+# Service (optional — demo.py runs without a server)
+fastapi>=0.110
+uvicorn>=0.27
+
+# Data + optional real monotone model (optional — a pure-Python monotone
+# scorer is the default so the demo runs with zero ML dependencies)
+numpy>=1.24
+xgboost>=2.0             # optional: scripts/train_xgb.py trains a monotone model
+scikit-learn>=1.3        # optional: metrics for train_xgb.py
+
+# Tests
+pytest>=7.4
