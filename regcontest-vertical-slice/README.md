@@ -69,6 +69,29 @@ Minimal install (demo + tests only, no server/ML):
 pip install pydantic cryptography pytest
 ```
 
+## The v2 layer (additive)
+
+`regcontest/zkp.py`, `journey_v2.py` and `service_v2.py` add a `/v2` surface backing the v2
+journey UI. It introduces **no decision logic** — every route runs the same
+`decision` / `flows` / `assembler` / `redecision` code — and leaves every `/v1` route
+untouched (asserted by `tests/test_v2.py` section 0).
+
+What it adds beyond presentation is **ESA item 4b**: a working zero-knowledge proof that a
+*hidden* contested vector dominates a signed score certificate, so a third party can confirm the
+re-decision without the model, without the bank, and without the applicant's contested figures.
+Pure stdlib — no new dependencies.
+
+```bash
+#   POST /v2/zk/prove    {decision_id, proposed_changes}   -> proof (~0.7 s, ~135 KiB)
+#   POST /v2/zk/verify   {proof}                           -> ok / reasons (~0.9 s)
+#   GET  /v2/demo/model | /v2/demo/region | /v2/demo/gaps | /v2/demo/second-use-case
+#   POST /v2/demo/drift  {decision_id, proposed_changes, scenario}
+```
+
+Read the scope limits before quoting the ZK work — in particular, the certificate point is
+**not** hidden, and certificate points are applicant-derived. Full traceability, measured costs
+and non-claims: [`../RegContest-Phase2/PHASE2_V2.md`](../RegContest-Phase2/PHASE2_V2.md).
+
 ## What maps to what (algorithms in the report)
 
 | Module | Report algorithm |

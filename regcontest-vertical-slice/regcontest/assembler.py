@@ -15,7 +15,7 @@ import datetime as _dt
 from typing import Dict, List
 
 from . import (certificates, config, counterfactual, derivation, evidence,
-               merkle, regulation)
+               merkle, regulation, zkp)
 from .manifests import PERSONAL_LOAN
 from .schema import Artifact
 from .signing import SIGNER, canonical
@@ -69,6 +69,20 @@ def generate_artifact(ctx: Dict, model, subject_ref: str = "cust_demo") -> Artif
         "agent_trace": ctx.get("agent_trace"),
     }
     body["decision_id"] = _decision_id(body)
+
+    # v2.0: commit to every certificate coordinate. Derived AFTER decision_id
+    # because the blinding factors are bound to it, and BEFORE the Merkle root
+    # so the commitments get their own disclosable leaf. The key must always be
+    # present (None when there are no certificates), otherwise the leaf set here
+    # and in signing_payload() would differ and the root would not reproduce.
+    body["certificate_commitments"] = [
+        {"cert_id": c["cert_id"],
+         "score": c["score"],
+         "commitments": zkp.commit_certificate_point(
+             c, m.monotone_directions, body["decision_id"])}
+        for c in certs
+    ] if certs else None
+
     body["merkle_root"] = merkle.root(body)
     body["merkle_root_signature"] = SIGNER.sign(
         {"decision_id": body["decision_id"], "merkle_root": body["merkle_root"]})

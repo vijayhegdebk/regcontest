@@ -58,6 +58,9 @@ def _sigmoid(z: float) -> float:
     return 1.0 / (1.0 + math.exp(-z))
 
 
+_MACHINE_EPS = 2.220446049250313e-16  # float64 ulp at 1.0
+
+
 class BoxBounder:
     """Parses the booster once; answers box-bound queries without the model."""
 
@@ -66,13 +69,32 @@ class BoxBounder:
         self._m0 = _base_margin(booster)
 
     def bounds(self, box: Dict[str, Tuple[float, float]]) -> Tuple[float, float]:
-        """Sound [lower, upper] on the predicted probability over the box."""
+        """Sound [lower, upper] on the predicted probability over the box.
+
+        BoxSoundness.lean proves soundness of the pruning recursion over an
+        ordered additive group; the deployed accumulator is float64, which is
+        neither associative nor exact, so the theorem does not transfer
+        verbatim (scope note in the .lean file). We close that gap here by
+        outward-rounding the summed margin using the standard forward-error
+        bound for sequential floating-point summation (Higham, "Accuracy and
+        Stability of Numerical Algorithms", 2nd ed., Thm 4.2: accumulated
+        error <= (n-1) * u * sum(|terms|) to first order, u = machine epsilon)
+        before applying the sigmoid. Sigmoid is exactly monotone, so widening
+        the margin interval by eps widens the returned probability interval
+        in the same direction -- the result stays a superset of the exact
+        real-valued bound rather than a float64 approximation of it.
+        """
         lo = hi = self._m0
+        abs_sum = abs(self._m0)
+        n = 1
         for t in self._trees:
             a, b = _tree_minmax(t, box)
             lo += a
             hi += b
-        return _sigmoid(lo), _sigmoid(hi)
+            abs_sum += max(abs(a), abs(b))
+            n += 1
+        eps = n * _MACHINE_EPS * abs_sum
+        return _sigmoid(lo - eps), _sigmoid(hi + eps)
 
 
 def make_box_certificates(bounder: BoxBounder, x: Dict[str, float],

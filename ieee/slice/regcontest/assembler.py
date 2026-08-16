@@ -117,3 +117,37 @@ def verify_disclosure(disclosure: Dict) -> bool:
     return root_ok and merkle.verify_disclosure(
         disclosure["merkle_root"], disclosure["field"],
         disclosure["value"], disclosure["proof"])
+
+
+# ---------------------------------------------------------------- IEEE track --
+
+# Fields that carry a raw model score or a numeric decision threshold. A
+# cutoff-free artifact (band certificates + box certificates, C1/B2) must
+# contain none of these -- that is the whole leakage-minimality claim (Thm.
+# leak, ieee/paper/main.tex sec:leakage). Kept as one list so the stripper and
+# the purity test below can never drift apart.
+CUTOFF_BEARING_FIELDS = ("score", "decision_cutoffs", "score_certificates")
+
+
+def to_cutoff_free_artifact(base: Dict, band_certificates: List[Dict],
+                            box_certificates: List[Dict]) -> Dict:
+    """Build the leakage-minimal artifact: base fields minus every cutoff-bearing
+    field, plus band and box certificates, re-signed. Single source of truth for
+    the strip so eval scripts and any future production path agree with the
+    purity property `assert_cutoff_free` checks."""
+    art = {k: v for k, v in base.items()
+          if k not in CUTOFF_BEARING_FIELDS and k != "signature"}
+    art["band_certificates"] = band_certificates
+    art["box_certificates"] = box_certificates
+    art["signature"] = SIGNER.sign(art)
+    return art
+
+
+def assert_cutoff_free(artifact: Dict) -> None:
+    """Raise if a cutoff-bearing field survived into a band+box artifact. This
+    is the automated check the IEEE-track review (REVIEW_V5 item 2) asked for:
+    a shipped band/box artifact must be provably free of raw scores and numeric
+    cutoffs, not merely constructed that way by convention at one call site."""
+    leaked = [f for f in CUTOFF_BEARING_FIELDS if artifact.get(f) is not None]
+    if leaked:
+        raise AssemblyRefused(f"cutoff-free artifact still carries: {leaked}")

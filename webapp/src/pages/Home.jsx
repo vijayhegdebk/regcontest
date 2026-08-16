@@ -5,6 +5,7 @@ import { docCount } from "../lib/docs.js";
 import evalRes from "../data/eval_results.json";
 
 const CARDS = [
+  { to: "/demo/journey", title: "Demo", ic: "◉", desc: "The end-to-end user journey at a demo bank: one applicant rejected, told why, contesting it, and re-decided without the model. Guided steps, or the same journey as working screens." },
   { to: "/results", title: "Results", ic: "▤", desc: "Eval (E1–E5), data fidelity, model comparison, and the third-review claims audit — all from the real result files." },
   { to: "/docs", title: "Docs", ic: "❏", desc: `Browse all ${docCount} repository markdown documents as a live folder tree — planning, design, report, journal draft, reviews.` },
   { to: "/execution", title: "Execution", ic: "▶", desc: "How to reproduce everything: environment, the data pipeline, the evaluation harness, and this portal." },
@@ -28,7 +29,8 @@ export default function Home() {
           is the single front door to the project's results, documents, and reproduction steps.
         </p>
         <div style={{ display: "flex", gap: 10, marginTop: 20, flexWrap: "wrap" }}>
-          <Link className="btn primary" to="/results">View results</Link>
+          <Link className="btn primary" to="/demo/journey">See the user journey</Link>
+          <Link className="btn" to="/results">View results</Link>
           <Link className="btn" to="/docs">Browse {docCount} docs</Link>
           <Link className="btn" to="/execution">Reproduce</Link>
         </div>
@@ -42,7 +44,7 @@ export default function Home() {
       </div>
 
       <div className="section-title">Explore</div>
-      <div className="grid cols-3">
+      <div className="grid cols-2">
         {CARDS.map((c) => (
           <Link key={c.to} to={c.to} className="card" style={{ textDecoration: "none" }}>
             <div className="card-pad" style={{ display: "flex", flexDirection: "column", gap: 10, minHeight: 168 }}>

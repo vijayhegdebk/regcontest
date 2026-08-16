@@ -6,7 +6,11 @@ This is the use-case manifest for `personal_loan_in_v1`, inlined for the slice.
 USE_CASE_ID = "personal_loan_in_v1"
 MANIFEST_VERSION = "uc-personal-loan-v1"
 POLICY_BUNDLE_VERSION = "pol-rbi-dl-v1"
-ARTIFACT_VERSION = "0.2"  # 0.1 + score certificates, cutoffs, agent trace, Merkle root
+ARTIFACT_VERSION = "2.0"  # 0.2 + Pedersen commitments to certificate coordinates
+#   0.1 -> inputs, clauses, counterfactuals, derivation tree, RBI §6 mapping
+#   0.2 -> + score certificates, decision cutoffs, agent trace, Merkle root
+#   2.0 -> + certificate_commitments, enabling zero-knowledge dominance proofs
+#          that disclose no certificate point (which is applicant-derived)
 
 # Features the model and policy consume.
 FEATURES = [

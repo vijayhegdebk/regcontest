@@ -51,7 +51,7 @@ Legend: ✅ measured · ⚠ measured with stated scope · ⛔ **not claimed** (n
 | D6 | Load, 500 clients | 122.5 rps, decide p95 3.79 s, contest p95 1.89 s | `load_test.json` |
 | D7 | Three products at portfolio scale | 9,000 apps → 8,342 artifacts, 100% clause coverage, 0 unsound | `multiproduct.json` |
 | D8 | Statement coverage | 80% package / 82% re-decision core | `pytest --cov` |
-| D9 | Test suite | 32 tests pass | `pytest tests` |
+| D9 | Test suite | 34 tests pass | `pytest tests` |
 
 ## E. Negative results (published, not hidden)
 

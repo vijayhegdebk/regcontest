@@ -215,3 +215,44 @@ def test_card_limit_no_unsound_auto_decisions():
             x_prime = dict(art.inputs)
             x_prime[f] = changes[0]["to"]
             assert decision_mod.oracle_decision(x_prime, CARD_MODEL, CARD_LIMIT) == out["result"]
+
+
+# --------------------------------------------------------------------------
+# 6. Cutoff-free artifact purity (IEEE-track review V5, item 2) — the shipped
+#    band+box artifact must carry no raw score, no score certificates, and no
+#    numeric decision_cutoffs; that omission IS the leakage-minimality claim
+#    (Thm. leak, paper/main.tex sec:leakage). This was previously true only by
+#    construction at one eval-script call site with no test to catch a
+#    regression; assembler.to_cutoff_free_artifact/assert_cutoff_free are now
+#    the single source of truth and this test is the guard.
+# --------------------------------------------------------------------------
+
+def test_band_box_artifact_has_no_cutoff_bearing_fields():
+    ctx, art = _artifact_for(_reject_case())
+    base = art.model_dump()
+    assert base.get("score_certificates")          # sanity: base artifact HAS them
+    assert base.get("decision_cutoffs")
+    band_certs = [{"cert_id": "b0", "point": {"cibil_score": 720.0}, "band": 2}]
+    box_certs = [{"cert_id": "box0", "box": {"cibil_score": [700.0, 740.0]}, "band": 2}]
+    clean = assembler.to_cutoff_free_artifact(base, band_certs, box_certs)
+    assembler.assert_cutoff_free(clean)             # must not raise
+    for field in assembler.CUTOFF_BEARING_FIELDS:
+        assert clean.get(field) is None
+    assert clean["band_certificates"] == band_certs
+    assert clean["box_certificates"] == box_certs
+    assert clean["signature"] and clean["signature"] != base["signature"]
+
+
+def test_assert_cutoff_free_catches_a_leaked_field():
+    """Regression guard: if a future edit stops stripping a field, the purity
+    check must fail loudly instead of silently shipping a contaminated artifact."""
+    ctx, art = _artifact_for(_reject_case())
+    contaminated = dict(art.model_dump())
+    contaminated["band_certificates"] = []
+    contaminated["box_certificates"] = []
+    # score_certificates / decision_cutoffs deliberately left in place.
+    try:
+        assembler.assert_cutoff_free(contaminated)
+        assert False, "expected AssemblyRefused when a cutoff-bearing field survives"
+    except assembler.AssemblyRefused:
+        pass

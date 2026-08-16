@@ -50,8 +50,8 @@ Re-decisioning, when the customer submits evidence, is processed deterministical
 ├── planning/                          # Project brief, 24-week plan, premortem, Phase-1 submission plan
 ├── presentations/                     # Decks: zeroth/first/second/third reviews + ESA
 ├── code/                              # Full-platform layout (design target; see regcontest-vertical-slice/)
-├── webapp/                            # Project workspace webapp (mirrors repo markdown into src/content)
-├── legacy/ui/                         # The original contestability workspace UI demo
+├── webapp/                            # Project portal: docs + results, and the end-to-end Demo (user journey)
+├── legacy/ui/                         # SUPERSEDED — the original workspace UI, replaced by webapp/
 ├── guidelines/                        # PES/GL programme guidelines and samples
 ├── scripts/                           # Deck/report build scripts
 └── .github/                           # CI, issue templates
@@ -72,7 +72,33 @@ Each top-level directory has its own README explaining what lives there and how 
 - **Phase-2 traceability**: [`RegContest-Phase2/PHASE2.md`](RegContest-Phase2/PHASE2.md)
 - **Phase-1 deliverables index**: [`RegContest-Phase1/FINAL_DELIVERABLES.md`](RegContest-Phase1/FINAL_DELIVERABLES.md)
 - **Zeroth review deck**: [`presentations/zeroth_review/RegContest_Zeroth_Review.pptx`](presentations/zeroth_review/RegContest_Zeroth_Review.pptx)
-- **UI demo**: [`legacy/ui/`](legacy/ui/) — see the UI README for how to open
+- **End-to-end user journey (demo UI)**: [`webapp/`](webapp/) — see [Demo section](webapp/README.md#demo-section-needs-the-backend-running). Needs two terminals: `make serve` in `regcontest-vertical-slice/`, then `npm run dev` in `webapp/`; open <http://localhost:5180/#/demo/journey>
+- **Superseded UI**: [`legacy/ui/`](legacy/ui/) — the original workspace UI, replaced by `webapp/`
+
+## The user journey, end to end
+
+The demo walks one applicant at a fictional bank (*Meridian Retail Bank*) through the whole
+contestability loop. Both views are driven by live calls to the vertical-slice service — no
+outcome is hardcoded.
+
+| Step | Actor | What happens |
+|---|---|---|
+| 1 | Customer | Applies for a personal loan. |
+| 2 | Bank | Policy engine checks hard regulatory clauses (RBI FOIR cap). |
+| 3 | Bank | Credit model scores the application — **once**. |
+| 4 | **RegContest** | Co-emits a signed contestability artifact; refuses to emit if it would be incomplete. |
+| 5 | Customer | Receives the rejection **plus** the minimal, actionable changes that would flip it. |
+| 6 | Customer | Makes one change and contests. |
+| 7 | **RegContest** | Re-decides from the artifact alone — approved, `model_invoked = false`, ~1 ms. Escalates instead of guessing when the bound doesn't settle it. |
+| 8 | Auditor | Verifies signature, completeness and RBI §6 coverage, with per-field Merkle disclosure. |
+
+Two ways to view the same journey:
+
+- **Mode A — guided journey** (`#/demo/journey`): the eight steps above, narrated, with a swimlane
+  strip showing which actor is active and where RegContest sits relative to the bank's stack.
+- **Mode B — live console** (`#/demo/console`): the same journey as working screens — customer app,
+  underwriter console, auditor view. Contest values are editable, so the fail-closed escalation
+  path is reachable by hand.
 
 ## Current status (July 2026)
 

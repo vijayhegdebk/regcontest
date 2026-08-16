@@ -83,6 +83,15 @@ class Artifact(BaseModel):
     agent_trace: Optional[List[Dict[str, Any]]] = None          # multi-agent provenance
     merkle_root: Optional[str] = None                           # selective disclosure
     merkle_root_signature: Optional[str] = None
+    # v2.0 — Pedersen commitments to each certificate coordinate, so dominance
+    # can be proved in zero knowledge WITHOUT disclosing the certificate point.
+    # Certificate points are applicant-derived, so publishing them (as the v0.2
+    # ZK path had to) leaked the applicant's position at decision time. This
+    # field is what a third-party verifier receives instead, via selective
+    # disclosure; `score_certificates` stays in the artifact for the ordinary
+    # re-decision runtime and is simply never disclosed on the ZK path.
+    #   [{cert_id, score, commitments: {feature: "<decimal group element>"}}]
+    certificate_commitments: Optional[List[Dict[str, Any]]] = None
     signature: Optional[str] = None
 
     def signing_payload(self) -> dict:

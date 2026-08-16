@@ -5,7 +5,29 @@
   order-theoretic, so we mechanize it over `Int` using core Lean 4 only (no
   Mathlib). This keeps the development self-contained and machine-checkable
   with a stock toolchain; the identical proof goes through verbatim over any
-  linearly ordered additive commutative group, in particular the reals.
+  linearly ordered additive commutative group, in particular the reals with
+  exact (infinite-precision) arithmetic.
+
+  What this does NOT cover: the deployed accumulator (regcontest/boxbounds.py)
+  computes in float64, which is not exactly a linearly ordered additive group
+  -- summation there is neither associative nor exact, so this theorem does
+  not transfer verbatim to the floating-point implementation. That residual
+  gap is closed empirically, not by this proof: boxbounds.py outward-rounds
+  the accumulated margin by a standard forward-error bound for sequential
+  float summation before applying the sigmoid, so the returned interval is a
+  superset of the bound this theorem guarantees rather than a float64
+  approximation that could fall inside the true score and silently overclaim.
+  The XGBoost/LightGBM missing-value ("default direction") mechanism is a
+  further gap not modelled here: it is not currently exercised because the
+  shipped datasets encode "no data" as an ordinary negative sentinel value
+  screened out of the monotone-feature columns before training and box
+  construction (regcontest/datasets.py), never as an actual NaN -- so no
+  dataset row reaches this code path via the missing-child branch XGBoost
+  would otherwise take. That is a data-hygiene precondition of the current
+  experiments, not a property proved here; widening dataset coverage to
+  retain special-code rows (as future work on the HELOC exclusion may do)
+  would need this theorem's tree model extended with an explicit missing
+  branch before the same soundness claim could be made for those rows.
 
   What is proved here is the ENSEMBLE statement actually used by the system:
     1. `tree_bounds_sound` — for a recursive axis-aligned decision tree, the

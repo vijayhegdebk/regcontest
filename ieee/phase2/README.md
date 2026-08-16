@@ -35,6 +35,35 @@ node ieee/phase2/presentations/build_decks.js                         # 3 decks
 ieee/.venv/Scripts/python.exe ieee/phase2/notebook/build_notebook.py
 ```
 
+## 📄 PDFs — [`pdf/`](pdf/)
+
+Every deliverable as PDF, ready to hand over.
+
+| File | Pages |
+|---|---|
+| `RegContest_IEEE_Phase2_Report.pdf` | **70** — the detailed research record |
+| `RegContest_IEEE_Conference_Paper.pdf` | 8 — the brief paper |
+| `RegContest_IEEE_Phase2_Report_Concise.pdf` | 8 — middle summary |
+| `RegContest_IEEE_Phase2_First_Review.pdf` | 6 |
+| `RegContest_IEEE_Phase2_Second_Review.pdf` | 6 |
+| `RegContest_IEEE_Phase2_Third_Review.pdf` | 7 |
+
+Regenerate:
+
+```bash
+# detailed report — typeset directly with XeLaTeX (contents pages auto-populate)
+ieee/.venv/Scripts/python.exe ieee/phase2/report/build_report_pdf.py
+# decks + concise report + paper copy
+powershell -ExecutionPolicy Bypass -File ieee/phase2/export_pdf.ps1
+```
+
+The detailed report goes through LaTeX rather than Word for two reasons that
+both showed up in practice: its table of contents and list of figures populate
+automatically (no "right-click → Update Field" step), and the Lean/Python
+listings keep their Unicode operators — `∀`, `≤`, `∧`, `⟨⟩` — which every
+monospace font installed on this machine lacks and which Word therefore drops
+silently from the PDF.
+
 ### The deliverable split
 
 | Document | Length | Role |
@@ -101,7 +130,7 @@ one draw is not a defensible number.
 | Box soundness | proved **and machine-checked in Lean 4** |
 | Products at portfolio scale | 3 products, 9,000 applications → 8,342 artifacts, 100% clause coverage, 0 unsound |
 | Systems | re-decision ≤ 0.73 ms p95; artifact overhead 85.8 → 22.3 ms p95; 500-client decide p95 10.2 s → 3.79 s |
-| Test suite / coverage | 32 tests pass; 80% statements (re-decision core 82%) |
+| Test suite / coverage | 34 tests pass; 80% statements (re-decision core 82%) |
 
 ## Explicitly NOT claimed
 

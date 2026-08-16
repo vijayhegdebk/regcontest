@@ -281,7 +281,7 @@ def proof(head, statement, steps):
         p = doc.add_paragraph(f"({i})  {s}")
         p.paragraph_format.left_indent = Inches(0.3)
         p.paragraph_format.space_after = Pt(3)
-    para("□", after=8)
+    para("QED", after=8)
 
 
 # ---- helper + data bundles handed to sections.py -----------------------------
@@ -379,10 +379,12 @@ doc.add_page_break()
 
 # ============================ ABSTRACT ========================================
 para("ABSTRACT", WD_ALIGN_PARAGRAPH.CENTER, bold=True, size=16, after=16, before=10)
-para("Banking decisions made by artificial-intelligence systems are contestable in law but not in mechanism: "
-     "the Reserve Bank of India's Guidelines on Digital Lending (Section 6), Article 86 of the EU AI Act and "
-     "the US FCRA/ECOA adverse-action regime assert a right to contest automated credit decisions, yet none "
-     "prescribes a decision-time mechanism. Two obstacles have kept such mechanisms out of production: "
+para("Banking decisions made by artificial-intelligence systems face regulatory disclosure and redress "
+     "obligations but no decision-time contestation mechanism: the Reserve Bank of India's Guidelines on "
+     "Digital Lending (Section 6) mandate a grievance-redressal channel, Article 86 of the EU AI Act a right "
+     "to explanation, and the US FCRA/ECOA adverse-action regime a notice of reasons -- none prescribes a "
+     "decision-time mechanism, and none should be read as mandating the particular design proposed here. "
+     "Two obstacles have kept such mechanisms out of production: "
      "soundness (answering a contestation without the model risks answering wrongly) and confidentiality "
      "(any artifact rich enough to answer is a potential model-extraction oracle). This research phase "
      "resolves a large part of both. First, box certificates — exact tree-ensemble score bounds over feature "
@@ -430,9 +432,10 @@ doc.add_heading("1  INTRODUCTION", level=1)
 doc.add_heading("1.1  Background", level=2)
 para("An automated adverse credit decision is among the highest-stakes interactions a person has with an "
      "algorithmic system, yet the affected applicant rarely receives a precise, actionable, verifiable "
-     "account of what would change the outcome. Regulators assert a right to contest — RBI Digital Lending "
-     "Guidelines §6, EU AI Act Article 86, the US FCRA/ECOA adverse-action regime — but specify no "
-     "decision-time mechanism by which that right is enacted.")
+     "account of what would change the outcome. Regulators require adjacent protections — RBI Digital "
+     "Lending Guidelines §6 a grievance-redressal channel, EU AI Act Article 86 a right to explanation, "
+     "the US FCRA/ECOA adverse-action regime a notice of reasons — but none specifies a decision-time "
+     "contestation mechanism, and none should be read as mandating the particular design proposed here.")
 
 doc.add_heading("1.2  Relation to the Graded M.Tech Phases", level=2)
 para("Project Phases 1 and 2 delivered and evaluated the RegContest vertical slice on disclosed synthetic "
@@ -524,10 +527,10 @@ para("A1: derivation completeness (the artifact pins every input). A2: hard poli
      "is monotone in the score. Constraint: evaluation uses synthetic and public credit data; no production "
      "data was available or used.")
 doc.add_heading("3.4  Test Case Specification", level=2)
-para("The property suite comprises 32 tests: tamper detection, emission-gate refusals, drift blocking, "
+para("The property suite comprises 34 tests: tamper detection, emission-gate refusals, drift blocking, "
      "Merkle round-trip and forgery rejection, monotonicity-verifier positive and negative controls, "
      "box-bound soundness on sampled boxes and exactness on point boxes, and randomised oracle checks. "
-     "Statement coverage is 80% overall and 82% on the re-decision core. All 32 tests pass.")
+     "Statement coverage is 80% overall and 82% on the re-decision core. All 34 tests pass.")
 
 # ============================ CH 4 ============================================
 # ---- Chapter 4 (full formal development) lives in sections.py
@@ -573,7 +576,7 @@ figure(F_ESC, "Figure 6.1: Escalation on the random battery — witness mode, do
               "the band+box artifact (10 seeds).")
 para(f"Across every battery, placement, cutoff regime, model family and dataset — {GRAND['evaluations']:,} "
      f"guarantee-mode evaluations — unsound automatic decisions: {GRAND['unsound']} (Wilson 95% upper bound "
-     "0.213% per battery). Witness-to-certificate reductions are significant at Holm-adjusted p < 10⁻⁷ with "
+     "0.213% per battery). Witness-to-certificate reductions are significant at Holm-adjusted p < 10^-7 with "
      "Cohen's d between 5.0 and 13.8.")
 doc.add_heading("6.3  Breaking the Non-Monotone Floor", level=2)
 figure(F_BOX, "Figure 6.2: Mixed-feature escalation — dominance certificates alone vs. the band+box "

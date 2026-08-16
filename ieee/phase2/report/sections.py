@@ -18,8 +18,8 @@ def ch4_formal(H, D):
     para("Let X be the feature domain and s : X → [0,1] the scoring function. Let τ_r < τ_a be the "
          "review and approve cutoffs, and let b(v) denote the decision band of a score v: REJECT if "
          "v < τ_r, REVIEW if τ_r ≤ v < τ_a, APPROVE if v ≥ τ_a. Let F_μ ⊆ F be the subset of features "
-         "carrying a declared monotone approval direction μ(f) ∈ {+1, −1}, and let ⪰_μ denote the "
-         "dominance partial order induced by μ: x' ⪰_μ x iff μ(f)·x'_f ≥ μ(f)·x_f for every f ∈ F_μ.")
+         "carrying a declared monotone approval direction μ(f) ∈ {+1, −1}, and let ≥_μ denote the "
+         "dominance partial order induced by μ: x' ≥_μ x iff μ(f)·x'_f ≥ μ(f)·x_f for every f ∈ F_μ.")
     table(["Assumption", "Statement", "How it is discharged"], [
         ["A1", "Derivation completeness: the artifact records every input the decision depended on",
          "Enforced by an emission gate; the assembler refuses to emit an incomplete derivation tree"],
@@ -39,10 +39,10 @@ def ch4_formal(H, D):
 
     doc.add_heading("4.2  The Dominance Construction and Its Limit", level=2)
     para("A counterfactual witness w is a point verified at generation time to clear every hard clause "
-         "and the approval cutoff. Under A1–A4, any contested point x' ⪰_μ w is also approved: by A2 "
+         "and the approval cutoff. Under A1–A4, any contested point x' ≥_μ w is also approved: by A2 "
          "the hard clauses still pass, by A3 s(x') ≥ s(w), and by A4 the band can only move toward "
          "approval. A score certificate generalises this to two-sided bounds: for a certificate c with "
-         "verified score s(c), x' ⪰_μ c implies s(x') ≥ s(c) and c ⪰_μ x' implies s(x') ≤ s(c). "
+         "verified score s(c), x' ≥_μ c implies s(x') ≥ s(c) and c ≥_μ x' implies s(x') ≤ s(c). "
          "Combining all comparable certificates yields an interval for s(x'); when that interval lies "
          "inside one band the runtime decides, otherwise it escalates.")
     para("The limit is structural: every step above quantifies over F_μ. A contestation that changes a "
@@ -62,15 +62,15 @@ def ch4_formal(H, D):
         "let f = split feature of T, θ = split threshold",
         "if h_f < θ:                   return bounds(T.left,  B)      # box entirely left",
         "if l_f ≥ θ:                   return bounds(T.right, B)      # box entirely right",
-        "(a₁,b₁) ← bounds(T.left,  B)",
-        "(a₂,b₂) ← bounds(T.right, B)",
-        "return (min(a₁,a₂), max(b₁,b₂))                              # box straddles the split",
+        "(a1,b1) ← bounds(T.left,  B)",
+        "(a2,b2) ← bounds(T.right, B)",
+        "return (min(a1,a2), max(b1,b2))                              # box straddles the split",
     ])
     algo("Algorithm 4.2 — Ensemble bounds and certificate emission", [
-        "forestBounds(T₁..T_n, B):  return (Σᵢ bounds(Tᵢ,B).lo + m₀,  Σᵢ bounds(Tᵢ,B).hi + m₀)",
-        "                            where m₀ is the ensemble base margin",
+        "forestBounds(T1..T_n, B):  return (Σi bounds(Ti,B).lo + m0,  Σi bounds(Ti,B).hi + m0)",
+        "                            where m0 is the ensemble base margin",
         "for each candidate box B around the decision point x*:",
-        "    (lo, hi) ← σ(forestBounds(T₁..T_n, B))       # σ = logistic link, monotone",
+        "    (lo, hi) ← σ(forestBounds(T1..T_n, B))       # σ = logistic link, monotone",
         "    if b(lo) = b(hi):  ship signed certificate (B, b(lo))",
         "    else:              discard B (not decisive at this resolution)",
     ])
@@ -81,7 +81,7 @@ def ch4_formal(H, D):
 
     proof("Theorem 4.1 (Box soundness)",
           "For every tree ensemble s, every box B and every x ∈ B, the computed interval "
-          "[p̲, p̄] satisfies p̲ ≤ s(x) ≤ p̄. Per tree the bounds are attained; for a degenerate "
+          "[p_lo, p_hi] satisfies p_lo ≤ s(x) ≤ p_hi. Per tree the bounds are attained; for a degenerate "
           "(single-point) box the interval collapses to the exact score.",
           ["Per tree, by structural induction on T. If T is a leaf the claim is immediate. Otherwise "
            "let f be the split feature with threshold θ. If h_f < θ then every x ∈ B satisfies "
@@ -90,7 +90,7 @@ def ch4_formal(H, D):
            "the evaluation takes one of the two branches, and by the inductive hypothesis its value "
            "lies within that branch's interval, hence within the min/max of the two — which is what "
            "the algorithm returns.",
-           "For the ensemble, s(x) = σ(m₀ + Σᵢ Tᵢ(x)). Each Tᵢ(x) lies in its per-tree interval, so "
+           "For the ensemble, s(x) = σ(m0 + Σi Ti(x)). Each Ti(x) lies in its per-tree interval, so "
            "the sum lies between the sum of the minima and the sum of the maxima; σ is strictly "
            "increasing, so it preserves the ordering and the bound carries to the score.",
            "Exactness per tree: each returned endpoint is the value of some reachable leaf, attained "
@@ -107,9 +107,9 @@ def ch4_formal(H, D):
     proof("Proposition 4.2 (Equal decision power)",
           "For every artifact and every contestation over F_μ, the auto-decision computed from "
           "band certificates equals the one computed from raw-score certificates.",
-          ["The runtime consumes certificate scores only through three predicates: s̲ ≥ τ_a, "
-           "s̄ < τ_r, and (s̲ ≥ τ_r ∧ s̄ < τ_a), where s̲ is a maximum over dominated certificates "
-           "and s̄ a minimum over dominating ones.",
+          ["The runtime consumes certificate scores only through three predicates: s_lo ≥ τ_a, "
+           "s_hi < τ_r, and (s_lo ≥ τ_r and s_hi < τ_a), where s_lo is a maximum over dominated certificates "
+           "and s_hi a minimum over dominating ones.",
            "For any threshold τ ∈ {τ_r, τ_a}: max_j s_j ≥ τ holds iff some certificate has band at "
            "or above b(τ), and dually min_j s_j < τ holds iff some certificate has band strictly "
            "below b(τ). Each predicate is therefore determined by the band labels alone, so all "
@@ -121,23 +121,23 @@ def ch4_formal(H, D):
           "answer transcript on the certificate locations. Any adversary holding the artifact's "
           "certificates is simulated by one holding an equal number of contestation answers.",
           ["Contesting to exactly a dominance certificate's point c makes c comparable to itself in "
-           "both directions, so s̲ = s̄ = s(c) and the API returns precisely b(s(c)) — the band the "
+           "both directions, so s_lo = s_hi = s(c) and the API returns precisely b(s(c)) — the band the "
            "certificate stores. For a box certificate, the API's answer at any point inside the box "
            "is that box's band, by Theorem 4.1 and the decisiveness test.",
            "The simulation therefore replays k queries, one per certificate, and reconstructs the "
            "certificate set exactly."])
     proof("Theorem 4.4 (Leakage lower bound)",
           "Let R be any deterministic, sound, artifact-only responder whose auto-coverage includes a "
-          "query set Q. Then the artifact R reads functionally determines the band map q ↦ b(s(q)) "
+          "query set Q. Then the artifact R reads functionally determines the band map q → b(s(q)) "
           "on Q, and therefore encodes at least H(b|_Q) bits about the model.",
           ["Soundness forces R(A, q) = b(s(q)) for every q ∈ Q that R answers automatically.",
-           "Determinism makes A ↦ (R(A,q))_{q∈Q} a well-defined function, so the artifact A "
+           "Determinism makes A → (R(A,q))_{q∈Q} a well-defined function, so the artifact A "
            "determines the restriction b|_Q.",
            "By Shannon's source-coding bound, any encoding of a random variable requires at least "
            "its entropy in expectation, giving the stated floor. The band+box artifact meets this "
            "bound up to its geometry metadata: it stores exactly one band symbol per certificate."])
     para("A residual channel remains and is disclosed rather than ignored: which candidate boxes proved "
-         "decisive is itself model-dependent, leaking at most |F|·log₂(ρ+1) + γ bits for ρ slab radii "
+         "decisive is itself model-dependent, leaking at most |F|·log2(ρ+1) + γ bits for ρ slab radii "
          "and γ cubes. Uniform dominance lattices leak nothing extra because their positions are a "
          "deterministic public function of the decision point and the feature ranges. Both terms are "
          "priced into the disclosure axis of the frontier in §6.6.")
@@ -150,7 +150,7 @@ def ch4_formal(H, D):
           ["Each certificate c decides a fixed set U_c ⊆ X: an upper dominance cone if its band is "
            "APPROVE, a lower cone if REJECT, and ∅ otherwise. These sets do not depend on which other "
            "certificates are present.",
-           "Hence Cov(S) = D(⋃_{c ∈ S ∪ {x*}} U_c) is a weighted coverage function. Coverage "
+           "Hence Cov(S) = D(∪_{c ∈ S ∪ {x*}} U_c) is a weighted coverage function. Coverage "
            "functions are monotone (adding a set cannot shrink a union) and submodular (the marginal "
            "gain of U_c can only shrink as more sets are already covered).",
            "The classical Nemhauser–Wolsey–Fisher bound for greedy maximisation of a monotone "
@@ -162,7 +162,7 @@ def ch4_formal(H, D):
          "them heuristically, and the plotted total escalation upper-bounds the quantity the theorem "
          "governs. This distinction is stated wherever the curve appears.")
     proof("Theorem 4.6 (Gap bound: O(1/k) escalation on rays)",
-          "Along a favourable ray t ↦ x* + tΔ with certificates at 0 = t₀ < … < t_k = 1, the escalated "
+          "Along a favourable ray t → x* + tΔ with certificates at 0 = t0 < … < t_k = 1, the escalated "
           "set is contained in the at most two gaps in which s crosses a cutoff. With even spacing and "
           "ray density at most ρ, the escalation rate is at most 2ρ/k.",
           ["Under A3, s is nondecreasing along a favourable ray, so it crosses each of the two cutoffs "
@@ -175,17 +175,17 @@ def ch4_formal(H, D):
     para("A distributionally robust variant was investigated. The max–min objective over an ambiguity "
          "set is not submodular and admits no constant-factor guarantee. A bound of the form "
          "(1/m)(1−1/e)·OPT_robust was proposed and found to be FALSE: with m = 2, budget 1, and "
-         "candidates a, c where Cov_{D₁}(a) = 1.00, Cov_{D₂}(a) = 0.02 and Cov_{D_j}(c) = 0.5, "
+         "candidates a, c where Cov_{D1}(a) = 1.00, Cov_{D2}(a) = 0.02 and Cov_{D_j}(c) = 0.5, "
          "mixture-greedy selects a (0.51 > 0.50) for a robust value of 0.02 against OPT_robust = 0.5 — "
          "far below the claimed floor of 0.158. The counterexample was verified numerically. What is "
          "provable is an average-case guarantee.")
     proof("Proposition 4.7 (Mixture guarantee)",
-          "Let S_g be greedy for the mixture objective Cov_D̄ with D̄ = (1/m)Σ_j D_j. Then "
-          "Cov_D̄(S_g) ≥ (1−1/e)·OPT_robust.",
-          ["Cov_D̄ is a nonnegative weighted sum of the monotone submodular Cov_{D_j}, hence itself "
+          "Let S_g be greedy for the mixture objective Cov_D_avg with D_avg = (1/m)Σ_j D_j. Then "
+          "Cov_D_avg(S_g) ≥ (1−1/e)·OPT_robust.",
+          ["Cov_D_avg is a nonnegative weighted sum of the monotone submodular Cov_{D_j}, hence itself "
            "monotone submodular, so greedy attains (1−1/e) of the best mixture value.",
-           "For any set S, Cov_D̄(S) ≥ min_j Cov_{D_j}(S); applying this at the robust optimiser S* "
-           "gives max_S Cov_D̄(S) ≥ Cov_D̄(S*) ≥ OPT_robust, and the claim follows.",
+           "For any set S, Cov_D_avg(S) ≥ min_j Cov_{D_j}(S); applying this at the robust optimiser S* "
+           "gives max_S Cov_D_avg(S) ≥ Cov_D_avg(S*) ≥ OPT_robust, and the claim follows.",
            "Verified numerically over 20,000 random instances with no violation."])
     para("The robust arm is therefore reported as a heuristic with its measured worst-case behaviour, "
          "not as a guaranteed method. This is a deliberate choice: publishing a false theorem would be "
@@ -198,7 +198,7 @@ def ch4_formal(H, D):
           "If at every split on feature f with μ(f) = +1 the maximum leaf value reachable in the "
           "branch x_f < θ is at most the minimum reachable in the branch x_f ≥ θ (and symmetrically "
           "for μ(f) = −1), then the tree is monotone in f. A sum of monotone trees is monotone.",
-          ["Take x ⪯ x' differing only in coordinate f. Their root-to-leaf paths agree until the first "
+          ["Take x ≤ x' differing only in coordinate f. Their root-to-leaf paths agree until the first "
            "split on f at which they diverge, with x taking the low branch and x' the high branch.",
            "Then T(x) ≤ max(low subtree) ≤ min(high subtree) ≤ T(x'), where the middle inequality is "
            "the hypothesis. Summation preserves the inequality."])
@@ -649,7 +649,7 @@ ieee/.venv/Scripts/python.exe ieee/phase2/docs/check_consistency.py""")
 
     doc.add_page_break()
     doc.add_heading("APPENDIX I — Test Suite", level=1)
-    para("32 tests pass; statement coverage is 80% overall and 82% on the re-decision core. The suite is "
+    para("34 tests pass; statement coverage is 80% overall and 82% on the re-decision core. The suite is "
          "property-oriented: tests assert invariants over randomised inputs rather than checking fixed "
          "expected values.")
     table(["Area", "What is asserted"], [

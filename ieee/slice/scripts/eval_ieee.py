@@ -37,6 +37,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 warnings.filterwarnings("ignore")
 
+from regcontest import assembler
 from regcontest import boxbounds
 from regcontest import datasets as ds_mod
 from regcontest import placement
@@ -471,17 +472,16 @@ def run_seed(spec, X, y, seed, cfg):
                  for j, p in enumerate(uniq)]
         art = sign_artifact(x, base_score, spec, cutoffs, certs, cfs, model.kind)
         # A1 + B2: cutoff-free artifact — band certificates + decisive box
-        # certificates; NO raw scores, NO numeric cutoffs anywhere in it.
+        # certificates; NO raw scores, NO numeric cutoffs anywhere in it. The
+        # strip lives in assembler.to_cutoff_free_artifact (single source of
+        # truth) so this call site can't silently drift from what
+        # assembler.assert_cutoff_free checks in tests.
         box_certs = boxbounds.make_box_certificates(bounder, x, spec.features,
                                                     ranges, cutoffs)
-        band_art = {k2: v2 for k2, v2 in art.items()
-                    if k2 not in ("signature", "score", "decision_cutoffs",
-                                  "score_certificates")}
-        band_art["band_certificates"] = [
-            {"cert_id": c["cert_id"], "point": c["point"],
-             "band": placement.band_of(c["score"], cutoffs)} for c in certs]
-        band_art["box_certificates"] = box_certs
-        band_art["signature"] = SIGNER.sign(band_art)
+        band_certs = [{"cert_id": c["cert_id"], "point": c["point"],
+                       "band": placement.band_of(c["score"], cutoffs)} for c in certs]
+        band_art = assembler.to_cutoff_free_artifact(art, band_certs, box_certs)
+        assembler.assert_cutoff_free(band_art)
         artifacts.append({"x": x, "art": art, "band_art": band_art,
                           "certs": certs, "cfs": cfs, "base_score": base_score,
                           "n_box_certs": len(box_certs)})
@@ -1048,7 +1048,13 @@ def main():
             "aggregate": aggregate(per_seed),
             "per_seed": per_seed,
         }
-    # Holm correction across all paired witness-vs-certificate tests
+    # Holm-Bonferroni step-down correction across all paired witness-vs-certificate
+    # tests. Statistical unit: one paired observation per (dataset, battery, seed) --
+    # the witness-mode vs certificate-mode escalation rate on that seed's fixed
+    # contestation draw. n=10 seeds per test; Cohen's d below is d_z (mean paired
+    # difference / SD of paired differences), which is why effect sizes run large
+    # (d=5-13.8): the intervention is consistent across seeds, so between-seed
+    # variance is small relative to the mean effect -- not a sign of a miscomputed d.
     import scipy.stats as st  # noqa: F401
     tests = []
     for name, dsn in results["datasets"].items():
@@ -1056,11 +1062,21 @@ def main():
             tests.append((name, batt, dsn["aggregate"]["paired_stats"][batt]["p_raw"]))
     tests.sort(key=lambda t: t[2])
     m = len(tests)
+    running_max = 0.0
     for rank, (name, batt, p) in enumerate(tests):
-        adj = min(1.0, (m - rank) * p)
+        # Step-down Holm: adjusted p must be non-decreasing in rank, so each step
+        # takes the max with the previous adjusted value (plain (m-rank)*p without
+        # this can violate monotonicity and is not a valid Holm adjustment).
+        running_max = max(running_max, min(1.0, (m - rank) * p))
+        adj = running_max
         results["datasets"][name]["aggregate"]["paired_stats"][batt]["p_holm"] = float(adj)
         results["datasets"][name]["aggregate"]["paired_stats"][batt]["significant_at_0.01"] = \
             bool(adj < 0.01)
+    results["holm_family_note"] = (
+        f"Holm correction family = {m} tests (4 datasets x 2 batteries: "
+        "E4_random, E4_selfint paired witness-vs-certificate escalation). "
+        "Regime, LightGBM-replication, and band+box-vs-dominance comparisons "
+        "reported elsewhere are descriptive (CIs only), not in this Holm family.")
 
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
     with open(args.out, "w") as fh:

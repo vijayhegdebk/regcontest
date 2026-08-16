@@ -176,8 +176,9 @@ doc.add_page_break()
 # ---- abstract
 h("Abstract", 1)
 para(
-    "Regulators grant a right to contest automated credit decisions, but no published "
-    "system enacts it at decision time without creating a disclosure problem. RegContest "
+    "Regulators require disclosure and redress for automated adverse credit decisions, "
+    "but no published system enacts contestation at decision time without creating a "
+    "disclosure problem. RegContest "
     "co-emits with every decision a signed contestability artifact from which a runtime "
     "answers later contestations without re-invoking the model, escalating whenever "
     "soundness cannot be proven. This phase contributes: (i) box certificates — exact "
@@ -201,8 +202,10 @@ h("1. Introduction and Objectives", 1)
 para("An automated adverse credit decision is among the highest-stakes interactions a "
      "person has with an algorithmic system, yet the applicant rarely receives a precise, "
      "actionable, verifiable account of what would change the outcome. RBI Digital Lending "
-     "Guidelines §6, EU AI Act Article 86 and the US FCRA/ECOA adverse-action regime all "
-     "assert a right to contest; none specifies a decision-time mechanism.")
+     "Guidelines §6 mandates a grievance-redressal channel, EU AI Act Article 86 a right "
+     "to explanation, and the US FCRA/ECOA adverse-action regime a notice of reasons; "
+     "none specifies a decision-time mechanism, and none should be read as mandating the "
+     "particular design proposed here.")
 para("Two obstacles have kept such mechanisms out of production. Soundness: answering a "
      "contestation without the model risks answering wrongly. Confidentiality: any artifact "
      "rich enough to answer is a potential model-extraction oracle. This phase resolves a "

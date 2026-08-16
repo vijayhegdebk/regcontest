@@ -5,9 +5,16 @@ import { docCount } from "../lib/docs.js";
 
 const SECTIONS = [
   { id: "portal", label: "Portal", to: "/", ic: "◆" },
+  { id: "demo", label: "Demo", to: "/demo/journey", ic: "◉" },
   { id: "results", label: "Results", to: "/results", ic: "▤" },
   { id: "docs", label: "Docs", to: "/docs", ic: "❏" },
   { id: "execution", label: "Execution", to: "/execution", ic: "▶" },
+];
+
+const DEMO_NAV = [
+  { to: "/demo/journey", label: "Mode A · Guided journey" },
+  { to: "/demo/journey-v2", label: "Mode A · Guided journey (v2)" },
+  { to: "/demo/console", label: "Mode B · Live console" },
 ];
 
 const RESULTS_NAV = [
@@ -29,6 +36,7 @@ function sectionOf(p) {
   if (p.startsWith("/results")) return "results";
   if (p.startsWith("/docs")) return "docs";
   if (p.startsWith("/execution")) return "execution";
+  if (p.startsWith("/demo")) return "demo";
   return "portal";
 }
 
@@ -64,7 +72,7 @@ export default function Layout() {
 
   useEffect(() => { setOpen(false); }, [loc.pathname]);
 
-  const sideHead = { results: "Results", docs: "Repository docs", execution: "Execution" }[sec];
+  const sideHead = { results: "Results", docs: "Repository docs", execution: "Execution", demo: "Demo" }[sec];
 
   return (
     <div className={"app" + (full ? " full" : "") + (sec === "docs" ? " wide" : "")}>
@@ -97,6 +105,7 @@ export default function Layout() {
           </div>
           {sec === "docs" ? <DocTree />
             : sec === "results" ? <SimpleNav items={RESULTS_NAV} />
+            : sec === "demo" ? <SimpleNav items={DEMO_NAV} />
             : <SimpleNav items={EXEC_NAV} />}
         </aside>
       )}

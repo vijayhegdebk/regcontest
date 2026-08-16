@@ -40,6 +40,17 @@ function repoDocsSync() {
 export default defineConfig({
   plugins: [react(), repoDocsSync()],
   base: "./",
-  server: { port: 5180, open: true },
+  server: {
+    port: 5180,
+    open: true,
+    // The live demo talks to the vertical-slice FastAPI service
+    // (`make serve` in regcontest-vertical-slice/, port 8000). Proxying keeps
+    // the browser on one origin so no CORS preflight is involved in dev.
+    proxy: {
+      "/v1": { target: "http://127.0.0.1:8000", changeOrigin: true },
+      // v2 journey surface (regcontest/service_v2.py), same service.
+      "/v2": { target: "http://127.0.0.1:8000", changeOrigin: true },
+    },
+  },
   build: { outDir: "dist", emptyOutDir: true },
 });
