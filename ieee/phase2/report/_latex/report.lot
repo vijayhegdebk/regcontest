@@ -1,0 +1,34 @@
+\contentsline {table}{Table 1.1: Phase objectives and verified status.}{12}{table.2}%
+\contentsline {table}{Table 4.1: Assumptions and their discharge. A3 moved from 'sampled' to 'proven' this phase, and the box constr}{16}{table.3}%
+\contentsline {table}{Table 5.1: Implementation surface (IEEE track, all inside ieee/).}{21}{table.4}%
+\contentsline {table}{Table 6.1: Datasets. Monotonicity of all 80 trained models (40 XGBoost, 40 LightGBM) is statically proven, not}{22}{table.5}%
+\contentsline {table}{Table 6.2: Escalation by construction, random battery (10-seed means).}{23}{table.6}%
+\contentsline {table}{Table 6.3: The coverage limit of the monotone region, and its removal.}{23}{table.7}%
+\contentsline {table}{Table 6.4: Global extraction fidelity by channel. On real data the certificate channel is weaker than equal-bu}{24}{table.8}%
+\contentsline {table}{Table 6.5: Component ablations - every mechanism is load-bearing for a named property.}{25}{table.9}%
+\contentsline {table}{Table 6.7: Escalation by contestation distribution (dominance certificates), and the boundary information a bi}{26}{table.10}%
+\contentsline {table}{Tables 6.8a--d: Full sensitivity grid --- five budgets $\times $ three placement strategies $\times $ four datasets, ten seeds ea}{28}{table.14}%
+\contentsline {table}{Table 6.9: Global KD-box mesh feasibility. The result is negative and instructive.}{28}{table.15}%
+\contentsline {table}{Table 6.10: Warm-started witness index --- refuted. Grid-keyed caching cannot hit in high dimensions.}{29}{table.16}%
+\contentsline {table}{Table 6.11: Decision-time optimisation. Timing is a noisy single-process measurement, so medians of five runs }{29}{table.17}%
+\contentsline {table}{Table 7.1: Limitations, their consequence, and what would resolve each.}{31}{table.18}%
+\contentsline {table}{Table A.1: Artifact schema. Absent by design: raw certificate scores and numeric decision cutoffs.}{35}{table.19}%
+\contentsline {table}{Table C.1: Synthetic --- per-seed escalation and soundness. 'Mono' is the static monotonicity proof result for t}{39}{table.20}%
+\contentsline {table}{Table C.1b: Synthetic --- extraction surrogate fidelity per seed. (G) global evaluation set, (L) local perturbat}{39}{table.21}%
+\contentsline {table}{Table C.1c: Synthetic --- cutoff-regime ablation, component-ablation consequences, and DiCE baseline, per seed. }{40}{table.22}%
+\contentsline {table}{Table C.2: German Credit --- per-seed escalation and soundness. 'Mono' is the static monotonicity proof result f}{40}{table.23}%
+\contentsline {table}{Table C.2b: German Credit --- extraction surrogate fidelity per seed. (G) global evaluation set, (L) local pertu}{41}{table.24}%
+\contentsline {table}{Table C.2c: German Credit --- cutoff-regime ablation, component-ablation consequences, and DiCE baseline, per se}{41}{table.25}%
+\contentsline {table}{Table C.3: FICO HELOC --- per-seed escalation and soundness. 'Mono' is the static monotonicity proof result for }{41}{table.26}%
+\contentsline {table}{Table C.3b: FICO HELOC --- extraction surrogate fidelity per seed. (G) global evaluation set, (L) local perturba}{42}{table.27}%
+\contentsline {table}{Table C.3c: FICO HELOC --- cutoff-regime ablation, component-ablation consequences, and DiCE baseline, per seed.}{42}{table.28}%
+\contentsline {table}{Table C.4: Taiwan Default --- per-seed escalation and soundness. 'Mono' is the static monotonicity proof result }{42}{table.29}%
+\contentsline {table}{Table C.4b: Taiwan Default --- extraction surrogate fidelity per seed. (G) global evaluation set, (L) local pert}{43}{table.30}%
+\contentsline {table}{Table C.4c: Taiwan Default --- cutoff-regime ablation, component-ablation consequences, and DiCE baseline, per s}{43}{table.31}%
+\contentsline {table}{Table D.1: Synthetic feature accounting.}{44}{table.32}%
+\contentsline {table}{Table D.2: German Credit feature accounting.}{44}{table.33}%
+\contentsline {table}{Table D.3: FICO HELOC feature accounting.}{45}{table.34}%
+\contentsline {table}{Table D.4: Taiwan Default feature accounting.}{45}{table.35}%
+\contentsline {table}{Table F.1: Claims ledger (abridged; full version in ieee/phase2/docs/claims-status.md).}{48}{table.36}%
+\contentsline {table}{Table H.1: Threat model with measured defences. Out of scope: denial of service, serving-stack side channels, }{50}{table.37}%
+\contentsline {table}{Table I.1: Test suite coverage by area.}{69}{table.38}%

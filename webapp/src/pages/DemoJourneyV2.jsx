@@ -14,11 +14,54 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { PageHead, Badge, Callout, Metric } from "../lib/ui.jsx";
-import { api, bandLabel, featureLabel, featureValue } from "../lib/api.js";
+import { api, ApiDown, bandLabel, featureLabel, featureValue } from "../lib/api.js";
 
 const LANE_TONE = { customer: "info", bank: "mut", regcontest: "acc", oversight: "warn" };
 
+/**
+ * Two different failures look identical if you only print the message, and the
+ * distinction is the whole diagnosis:
+ *
+ *   ApiDown  — nothing is listening; the service was never started.
+ *   404      — the service IS running, but it predates the /v2 router. `make serve`
+ *              runs uvicorn without --reload, so a process started before the v2
+ *              code existed will serve /v1 happily and 404 every /v2 route.
+ *
+ * The second is the common one during development, and telling the user their
+ * service "isn't running" when /v1 works fine sends them the wrong way.
+ */
 function ServiceDown({ err }) {
+  const msg = String(err?.message || err || "");
+  const stale = !(err instanceof ApiDown) && /404|not found/i.test(msg);
+
+  if (stale) {
+    return (
+      <Callout tone="warn">
+        <strong>The service is running, but it doesn’t have the v2 routes yet.</strong>
+        <div style={{ marginTop: 8, color: "var(--muted)", fontSize: 14.5, lineHeight: 1.6 }}>
+          Every <code>/v2</code> endpoint returns 404 while <code>/v1</code> works, which means the
+          backend process was started before the v2 router existed. <code>make serve</code> runs
+          uvicorn <em>without</em> <code>--reload</code>, so it will never pick the change up on its
+          own. Restart both processes:
+          <pre style={{ margin: "10px 0 0", padding: "10px 12px", background: "var(--code-bg, rgba(127,127,127,.10))", borderRadius: 8, overflowX: "auto", fontSize: 13 }}>
+{`# terminal 1 — stop it (Ctrl-C), then:
+cd regcontest-vertical-slice
+make serve
+
+# terminal 2 — stop it (Ctrl-C), then:
+cd webapp
+npm run dev`}
+          </pre>
+          <div style={{ marginTop: 8 }}>
+            The dev server needs restarting too: the <code>/v2</code> proxy was added to{" "}
+            <code>vite.config.js</code>, and Vite does not hot-reload proxy configuration.
+          </div>
+          <div style={{ marginTop: 8, fontSize: 13 }} className="muted">{msg}</div>
+        </div>
+      </Callout>
+    );
+  }
+
   return (
     <Callout tone="bad">
       <strong>The RegContest service isn’t running.</strong>
@@ -28,7 +71,7 @@ function ServiceDown({ err }) {
 {`cd regcontest-vertical-slice
 make serve      # or: python -m uvicorn regcontest.service:app --port 8000`}
         </pre>
-        <div style={{ marginTop: 8, fontSize: 13 }} className="muted">{String(err?.message || err)}</div>
+        <div style={{ marginTop: 8, fontSize: 13 }} className="muted">{msg}</div>
       </div>
     </Callout>
   );
@@ -74,6 +117,49 @@ function Points({ items, tone }) {
   );
 }
 
+/**
+ * Per-step accountability: what this step claims, how that claim is checked,
+ * how it is achieved, and what it is worth to each side. Served from
+ * `journey_v2.STEP_EVIDENCE` so the prose and the code cannot drift apart.
+ */
+function Evidence({ ev }) {
+  if (!ev) return null;
+  const row = (label, text, tone) => (
+    <div style={{ marginBottom: 12 }}>
+      <div className="section-title" style={{ marginTop: 0, marginBottom: 4, color: `var(--${tone || "muted"})` }}>
+        {label}
+      </div>
+      <div style={{ fontSize: 13.8, lineHeight: 1.65 }}>{text}</div>
+    </div>
+  );
+  return (
+    <>
+      <Callout tone="accent"><strong>Claim.</strong> {ev.claim}</Callout>
+      <div style={{ marginTop: 14 }}>
+        {row("How this is verified", ev.verified_by, "green")}
+        {row("How it is achieved", ev.mechanism)}
+      </div>
+      <div className="grid cols-2">
+        <div className="card">
+          <div className="card-pad">
+            <Badge tone="mut">What the bank gets</Badge>
+            <div style={{ marginTop: 8, fontSize: 13.8, lineHeight: 1.65 }}>{ev.for_bank}</div>
+          </div>
+        </div>
+        <div className="card">
+          <div className="card-pad">
+            <Badge tone="info">What the customer gets</Badge>
+            <div style={{ marginTop: 8, fontSize: 13.8, lineHeight: 1.65 }}>{ev.for_customer}</div>
+          </div>
+        </div>
+      </div>
+      {ev.honest_note && (
+        <Callout tone="warn"><strong>Scope.</strong> {ev.honest_note}</Callout>
+      )}
+    </>
+  );
+}
+
 export default function DemoJourneyV2() {
   const [bank, setBank] = useState(null);
   const [steps, setSteps] = useState([]);
@@ -85,6 +171,8 @@ export default function DemoJourneyV2() {
   const [weak, setWeak] = useState(null);
   const [verify, setVerify] = useState(null);
   const [drift, setDrift] = useState(null);
+  const [driftScenario, setDriftScenario] = useState("clause_threshold");
+  const [driftBusy, setDriftBusy] = useState(false);
   const [second, setSecond] = useState(null);
   const [zk, setZk] = useState(null);
   const [zkBusy, setZkBusy] = useState(false);
@@ -128,6 +216,17 @@ export default function DemoJourneyV2() {
     })();
     return () => { alive = false; };
   }, []);
+
+  async function runDrift(scenario) {
+    if (!decided || !changes.length) return;
+    setDriftScenario(scenario);
+    setDriftBusy(true);
+    try {
+      setDrift(await api.v2.drift(decided.artifact.decision_id, changes, scenario));
+    } finally {
+      setDriftBusy(false);
+    }
+  }
 
   async function runZk() {
     if (!decided || !changes.length) return;
@@ -403,25 +502,68 @@ export default function DemoJourneyV2() {
           ) : <div className="muted">—</div>,
         };
 
-      case "drift":
+      case "drift": {
+        const SCENARIOS = [
+          ["clause_threshold", "Threshold moves"],
+          ["policy_bundle", "Policy bundle revised"],
+          ["model", "Scorer retrained"],
+        ];
         return {
           title: "Stale-promise guard",
-          body: drift ? (
+          body: (
             <>
-              <Callout tone="mut">{drift.scenario_description}</Callout>
-              <div className="grid cols-2" style={{ margin: "12px 0" }}>
-                <Metric k="Under current policy" value={bandLabel(drift.under_current_policy.result)}
-                        tone={drift.under_current_policy.result === "approved" ? "green" : "amber"} />
-                <Metric k="Under drifted policy" value={bandLabel(drift.under_drifted_policy.result)}
-                        tone={drift.under_drifted_policy.result === "escalated" ? "amber" : "red"} />
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
+                {SCENARIOS.map(([id, label]) => (
+                  <button
+                    key={id}
+                    className={"btn sm" + (driftScenario === id ? " primary" : "")}
+                    onClick={() => runDrift(id)}
+                    disabled={driftBusy}
+                  >
+                    {label}
+                  </button>
+                ))}
               </div>
-              <Callout tone={drift.blocked ? "ok" : "bad"}>
-                {drift.under_drifted_policy.reason}
-              </Callout>
-              <div className="muted" style={{ fontSize: 13.5, marginTop: 8 }}>{drift.note}</div>
+
+              {!drift ? <div className="muted">—</div> : (
+                <>
+                  <Callout tone="mut">{drift.scenario_description}</Callout>
+                  <div className="grid cols-2" style={{ margin: "12px 0" }}>
+                    <Metric k="Under current deployment" value={bandLabel(drift.under_current_policy.result)}
+                            tone={drift.under_current_policy.result === "approved" ? "green" : "amber"} />
+                    <Metric k="Under drifted deployment" value={bandLabel(drift.under_drifted_policy.result)}
+                            tone={drift.under_drifted_policy.result === "escalated" ? "amber" : "red"} />
+                  </div>
+                  <div className="grid cols-2" style={{ marginBottom: 12 }}>
+                    <Metric k="Drift grade" value={drift.drift_grade} tone="amber" />
+                    <Metric k="Findings" value={(drift.findings || []).join(", ") || "—"} />
+                  </div>
+
+                  {driftScenario === "model" && (
+                    <KV rows={[
+                      ["Artifact scored by", <code key="a">{drift.artifact_model_version}</code>],
+                      ["Currently deployed", <code key="b">{drift.current_model_version}</code>],
+                    ]} />
+                  )}
+
+                  <Callout tone={drift.blocked ? "ok" : "bad"}>
+                    {drift.under_drifted_policy.reason}
+                  </Callout>
+
+                  {driftScenario === "model" && (
+                    <Callout tone="warn">
+                      <strong>What “model drift” means here.</strong>{" "}
+                      <span className="muted">{drift.what_model_drift_means}</span>
+                    </Callout>
+                  )}
+
+                  <div className="muted" style={{ fontSize: 13.5, marginTop: 8 }}>{drift.note}</div>
+                </>
+              )}
             </>
-          ) : <div className="muted">—</div>,
+          ),
         };
+      }
 
       case "zk": {
         const scope = gaps?.zk_scope;
@@ -455,12 +597,39 @@ export default function DemoJourneyV2() {
                     <Metric k="Verify" value={Math.round(zk.checked.verify_ms)} unit="ms" tone="amber" />
                     <Metric k="Proof size" value={(zk.built.size_bytes / 1024).toFixed(0)} unit=" KiB" />
                   </div>
+
+                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
+                    <Badge tone={zk.built.mode === "committed" ? "ok" : "warn"} dot>
+                      {zk.built.mode === "committed"
+                        ? "Schema v2 — committed certificate"
+                        : "Legacy — cleartext certificate point"}
+                    </Badge>
+                    <Badge tone="mut">disclosed leaf: {zk.built.disclosed_leaf}</Badge>
+                  </div>
+
                   <Callout tone="ok">
                     The verifier used the proof and the public statement only — no artifact lookup,
                     no model, no bank cooperation. Compare with the plain re-decision at{" "}
                     <strong>{contest?.latency_ms} ms</strong>: zero knowledge costs roughly three
                     orders of magnitude more.
                   </Callout>
+
+                  {zk.built.mode === "committed" ? (
+                    <Callout tone="accent">
+                      Because this artifact is <strong>schema v2</strong>, the certificate point is
+                      published only as a Pedersen commitment. Dominance is proved against the
+                      committed point homomorphically, so <strong>nothing applicant-derived</strong> —
+                      not her contested values, not her position at decision time — reaches the
+                      verifier. Only <code>certificate_commitments</code> is disclosed;{" "}
+                      <code>inputs</code> and <code>score_certificates</code> stay sealed.
+                    </Callout>
+                  ) : (
+                    <Callout tone="warn">
+                      This artifact predates schema v2, so the certificate point travels in the
+                      clear. Certificate points are applicant-derived, so this mode discloses her
+                      position at decision time.
+                    </Callout>
+                  )}
 
                   {scope && (
                     <div className="grid cols-2" style={{ marginTop: 14 }}>
@@ -481,10 +650,10 @@ export default function DemoJourneyV2() {
                       </div>
                     </div>
                   )}
-                  {scope && (
-                    <Callout tone="warn">
-                      <strong>Next step to close that:</strong>{" "}
-                      <span className="muted">{scope.next_step_to_close_that}</span>
+                  {scope?.closed_in_schema_v2 && (
+                    <Callout tone="mut">
+                      <strong>How schema v2 closes the decision-time leak:</strong>{" "}
+                      <span className="muted">{scope.closed_in_schema_v2}</span>
                     </Callout>
                   )}
                 </>
@@ -560,7 +729,8 @@ export default function DemoJourneyV2() {
       default:
         return null;
     }
-  }, [step, decided, model, region, gaps, contest, weak, verify, drift, second, zk, zkBusy, zkErr, bank, cfs, changes]);
+  }, [step, decided, model, region, gaps, contest, weak, verify, drift, driftScenario,
+      driftBusy, second, zk, zkBusy, zkErr, bank, cfs, changes]);
 
   if (err) {
     return (
@@ -630,6 +800,13 @@ export default function DemoJourneyV2() {
               <div className="card-pad" style={{ borderTop: "1px solid var(--line, rgba(127,127,127,.18))" }}>
                 <div className="section-title" style={{ marginTop: 0 }}>{panel.title}</div>
                 {panel.body}
+              </div>
+            )}
+
+            {step.evidence && (
+              <div className="card-pad" style={{ borderTop: "1px solid var(--line, rgba(127,127,127,.18))", background: "var(--surface-2)" }}>
+                <div className="section-title" style={{ marginTop: 0 }}>Evidence &amp; impact</div>
+                <Evidence ev={step.evidence} />
               </div>
             )}
           </div>

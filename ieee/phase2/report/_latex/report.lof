@@ -1,0 +1,5 @@
+\contentsline {figure}{\numberline {1}{\ignorespaces Figure 6.1: Escalation on the random battery - witness mode, dominance certificates, and the band+box artifact (10 seeds).}}{22}{figure.1}%
+\contentsline {figure}{\numberline {2}{\ignorespaces Figure 6.2: Mixed-feature escalation - dominance certificates alone versus the band+box artifact (10 seeds, 95\% CIs).}}{23}{figure.2}%
+\contentsline {figure}{\numberline {3}{\ignorespaces Figure 6.3: Extraction surrogate fidelity by leak channel, global and local (10 seeds, 95\% CIs).}}{24}{figure.3}%
+\contentsline {figure}{\numberline {4}{\ignorespaces Figure 6.4: The measured contestability-confidentiality frontier, geometry side channel included; stars mark the band+box artifact.}}{25}{figure.4}%
+\contentsline {figure}{\numberline {5}{\ignorespaces Figure 6.6: Escalation against certificate budget k for uniform, greedy and robust placement, per dataset (10-seed means).}}{27}{figure.5}%

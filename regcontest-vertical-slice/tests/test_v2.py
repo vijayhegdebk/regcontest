@@ -318,14 +318,36 @@ def test_multi_agent_flow_matches_single_pipeline():
         "agent_intake", "agent_policy", "agent_scoring", "agent_adjudication"]
 
 
-@pytest.mark.parametrize("scenario", ["policy_bundle", "clause_threshold"])
-def test_drift_blocks_stale_replay(decided, scenario):
+@pytest.mark.parametrize("scenario,expected_finding", [
+    ("policy_bundle", "policy_bundle_drift"),
+    ("clause_threshold", "clause_threshold_drift"),
+    ("model", "model_drift"),
+])
+def test_drift_blocks_stale_replay(decided, scenario, expected_finding):
     did, changes = decided
     r = CLIENT.post("/v2/demo/drift", json={
         "decision_id": did, "proposed_changes": changes, "scenario": scenario}).json()
     assert r["under_current_policy"]["result"] == "approved"
     assert r["under_drifted_policy"]["result"] == "escalated"
     assert r["blocked"]
+    assert r["drift_grade"] == "stale"
+    assert expected_finding in r["findings"], r["findings"]
+
+
+def test_model_drift_is_version_identity_not_statistical(decided):
+    """The scorer is retrained; the policy bundle is untouched.
+
+    Guards the distinction the term invites confusion about: this detects that
+    the deployed model is no longer the one that issued the certificates. It is
+    NOT distribution or concept drift, and the response says so.
+    """
+    did, changes = decided
+    r = CLIENT.post("/v2/demo/drift", json={
+        "decision_id": did, "proposed_changes": changes, "scenario": "model"}).json()
+    assert r["findings"] == ["model_drift"], \
+        "the model scenario must not also trip a policy finding"
+    assert r["artifact_model_version"] != r["current_model_version"]
+    assert "NOT implemented" in r["what_model_drift_means"]
 
 
 def test_zk_endpoints_round_trip(decided):
@@ -379,6 +401,179 @@ def test_gaps_endpoint_names_the_unfinished_work():
     # The ZK scope must keep stating what it does not hide.
     assert g["zk_scope"]["still_reveals"]
     assert any("learns nothing" in c for c in g["zk_scope"]["does_not_claim"])
+
+
+# ------------------------------------- 8. schema v2 / committed mode --------
+
+
+@pytest.fixture(scope="module")
+def committed():
+    """A live artifact-2.0 decision plus the pieces a committed proof needs."""
+    from regcontest import assembler, decision as decision_mod, zkp as _z
+    from regcontest.certificates import _dominates
+    from regcontest.model import load_model
+
+    ctx = decision_mod.decide({
+        "monthly_income": 62000.0, "existing_emi_monthly": 14000.0,
+        "requested_emi": 12000.0, "cibil_score": 706.0,
+        "employment_tenure_months": 28.0}, load_model())
+    art = assembler.generate_artifact(ctx, load_model())
+    a = art.model_dump()
+
+    dirs, cutoffs = a["monotone_features"], a["decision_cutoffs"]
+    x_prime = dict(a["inputs"])
+    for ch in a["minimal_counterfactuals"][0]["changes"]:
+        x_prime[ch["feature"]] = float(ch["to"])
+
+    certs = {c["cert_id"]: c for c in a["score_certificates"]}
+    blocks = {c["cert_id"]: c for c in a["certificate_commitments"]}
+    usable = [k for k, c in certs.items()
+              if c["score"] >= cutoffs["approve"] and _dominates(x_prime, c["point"], dirs)]
+    cid = max(usable, key=lambda k: certs[k]["score"])
+
+    openings = _z.certificate_openings(certs[cid], dirs, a["decision_id"])
+    proof = _z.prove_dominance_committed(
+        x_prime, blocks[cid], blocks[cid]["commitments"], openings,
+        dirs, cutoffs, a["manifest_version"], a["decision_id"])
+    return {"artifact": a, "proof": proof, "dirs": dirs, "cid": cid,
+            "openings": openings, "blocks": blocks, "certs": certs,
+            "cutoffs": cutoffs, "x_prime": x_prime}
+
+
+def test_artifact_is_schema_v2(committed):
+    a = committed["artifact"]
+    assert a["artifact_version"] == "2.0"
+    assert a["certificate_commitments"], "schema v2 must publish certificate commitments"
+    assert len(a["certificate_commitments"]) == len(a["score_certificates"])
+    for blk in a["certificate_commitments"]:
+        assert set(blk["commitments"]) == set(a["monotone_features"])
+
+
+def test_schema_v2_artifact_still_validates(committed):
+    """Adding a Merkle leaf must not break the signature or the root."""
+    from regcontest import assembler
+    from regcontest.schema import Artifact
+    art = Artifact(**committed["artifact"])
+    assert all(assembler.validate(art).values())
+
+
+def test_commitments_are_disclosable_and_forgery_fails(committed):
+    """The commitments leaf is what the ombudsman actually receives."""
+    from regcontest import assembler
+    from regcontest.schema import Artifact
+    art = Artifact(**committed["artifact"])
+    d = assembler.disclose(art, "certificate_commitments")
+    assert assembler.verify_disclosure(d)
+    d["value"] = [{"cert_id": "forged", "score": 1.0, "commitments": {}}]
+    assert not assembler.verify_disclosure(d)
+
+
+def test_committed_proof_verifies(committed):
+    out = zkp.verify_dominance_committed(committed["proof"])
+    assert out["ok"], out["reasons"]
+
+
+def test_committed_statement_hides_the_certificate_point(committed):
+    """The whole reason schema v2 exists."""
+    stmt = committed["proof"]["statement"]
+    assert "cert_point" not in stmt
+    out = zkp.verify_dominance_committed(committed["proof"])
+    assert out["revealed_by_statement"] == []
+
+
+def test_committed_proof_leaks_no_applicant_value(committed):
+    """Neither the contested vector NOR the certificate point may appear."""
+    a, proof = committed["artifact"], committed["proof"]
+    secret = set()
+    for v in committed["x_prime"].values():
+        secret.add(float(v))
+    for v in committed["certs"][committed["cid"]]["point"].values():
+        secret.add(float(v))
+    for v in a["inputs"].values():
+        secret.add(float(v))
+
+    wire = json.loads(json.dumps(proof))
+    for path, leaf in _leaves(wire):
+        if isinstance(leaf, bool) or leaf is None:
+            continue
+        if isinstance(leaf, int) and leaf.bit_length() > 64:
+            continue                                  # group element
+        if isinstance(leaf, (int, float)):
+            assert float(leaf) not in secret, f"applicant value leaked at {path}"
+
+
+@pytest.mark.parametrize("mutate", ["contested_commitment", "cert_commitment"])
+def test_committed_mode_rejects_tampering(committed, mutate):
+    t = copy.deepcopy(committed["proof"])
+    f = sorted(committed["dirs"])[0]
+    if mutate == "contested_commitment":
+        blk = t["per_feature"][f]
+        blk["contested_commitment"] = str(int(blk["contested_commitment"]) + 1)
+    else:
+        cc = t["statement"]["cert_commitments"]
+        cc[f] = str(int(cc[f]) + 1)
+    assert not zkp.verify_dominance_committed(t)["ok"]
+
+
+def test_committed_mode_refuses_non_dominating_point(committed):
+    from regcontest import zkp as _z
+    bad = dict(committed["x_prime"])
+    bad["cibil_score"] = 600.0
+    with pytest.raises(ValueError, match="does not dominate"):
+        _z.prove_dominance_committed(
+            bad, committed["blocks"][committed["cid"]],
+            committed["blocks"][committed["cid"]]["commitments"], committed["openings"],
+            committed["dirs"], committed["cutoffs"], "m", "d")
+
+
+def test_mismatched_opening_is_caught(committed):
+    """A wrong opening must fail loudly rather than produce a bad proof."""
+    from regcontest import zkp as _z
+    bogus = {f: {"value": o["value"], "blinding": (o["blinding"] + 1) % zkp._Q}
+             for f, o in committed["openings"].items()}
+    with pytest.raises(ValueError, match="does not match the published commitment"):
+        _z.prove_dominance_committed(
+            committed["x_prime"], committed["blocks"][committed["cid"]],
+            committed["blocks"][committed["cid"]]["commitments"], bogus,
+            committed["dirs"], committed["cutoffs"], "m", "d")
+
+
+def test_service_uses_committed_mode(decided):
+    """Freshly issued artifacts are schema v2, so the API must pick committed mode."""
+    did, changes = decided
+    built = CLIENT.post("/v2/zk/prove", json={
+        "decision_id": did, "proposed_changes": changes}).json()
+    assert built["mode"] == "committed"
+    assert built["disclosed_leaf"] == "certificate_commitments"
+    assert built["certificate_point_revealed"] is None
+    v = CLIENT.post("/v2/zk/verify", json={"proof": built["proof"]}).json()
+    assert v["ok"] and v["mode"] == "committed"
+    assert v["implies_redecision"] == "approved"
+
+
+# ------------------------------------- 9. per-step evidence -----------------
+
+
+def test_every_step_carries_evidence():
+    steps = CLIENT.get("/v2/demo/journey").json()["steps"]
+    assert len(steps) == 14
+    for s in steps:
+        ev = s.get("evidence")
+        assert ev, f"step '{s['key']}' has no evidence block"
+        for field in ("claim", "verified_by", "mechanism", "for_bank", "for_customer"):
+            assert ev.get(field), f"step '{s['key']}' is missing '{field}'"
+
+
+def test_evidence_points_at_something_checkable():
+    """`verified_by` must name a test, a committed run, or a code gate."""
+    steps = CLIENT.get("/v2/demo/journey").json()["steps"]
+    anchors = ("test_", "eval_results.json", "eval_recourse_results.json",
+               "model_comparison_real.json", "tests/", "OPEN_GAPS",
+               "assembler.validate", "derivation.is_input_complete")
+    for s in steps:
+        vb = s["evidence"]["verified_by"]
+        assert any(x in vb for x in anchors), \
+            f"step '{s['key']}' cites no checkable source: {vb[:80]}"
 
 
 # ------------------------------------------------- 7. cost ------------------

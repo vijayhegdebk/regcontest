@@ -215,8 +215,8 @@ para("Banking decisions made by artificial-intelligence systems face regulatory 
      "coverage with a greedy (1-1/e) guarantee and an O(1/k) escalation law), scorer monotonicity "
      "is proven statically for all eighty shipped models, and box soundness is additionally "
      "machine-checked in Lean 4. Across four credit datasets (three real, AUC 0.736-0.797), ten "
-     "seeds, Holm-corrected paired tests and effect sizes exceeding d = 5, the runtime produced "
-     f"zero unsound automatic decisions in {GRAND['evaluations']:,} evaluations. Artifact-generation "
+     "seeds, Holm-corrected paired tests and effect sizes exceeding d = 5, no unsound automatic "
+     f"decision was observed in {GRAND['evaluations']:,} tested evaluations. Artifact-generation "
      f"overhead is {TIMING['overhead_p95_ms']['median']:.1f} ms at the 95th percentile (median of "
      "five runs) and contest-time re-decision remains sub-millisecond. Three banking products run "
      "at portfolio scale through the identical pipeline. Three negative results are reported "
@@ -520,6 +520,6 @@ for i in (1, 2, 3):
 pdf = os.path.join(BUILD, "report.pdf")
 if not os.path.exists(pdf):
     raise SystemExit("no PDF produced")
-target = os.path.join(OUTDIR, "RegContest_IEEE_Phase2_Report.pdf")
+target = os.path.join(OUTDIR, "RegContest_Phase2_Report_Detailed_IEEE.pdf")
 shutil.copyfile(pdf, target)
 print("Saved ->", target)

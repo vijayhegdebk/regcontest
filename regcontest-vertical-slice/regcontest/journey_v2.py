@@ -121,10 +121,15 @@ JOURNEY_STEPS_V2: List[Dict] = [
         "n": 10, "key": "drift", "actor": "regcontest",
         "title": "A promise that has gone stale is not honoured",
         "body": "An artifact's counterfactuals and certificates are promises made against "
-                "a specific policy bundle, model version and moment. The drift detector "
-                "grades an artifact valid / degraded / stale against the current "
-                "deployment; a stale artifact escalates rather than being replayed. Here "
-                "the same contest is replayed under a shifted FOIR threshold.",
+                "a specific policy bundle, a specific model version and a specific "
+                "moment. The detector grades an artifact valid / degraded / stale against "
+                "the current deployment, and a stale artifact escalates rather than being "
+                "replayed. Three things can invalidate it: the policy bundle is "
+                "superseded, a clause threshold moves, or the scorer is retrained. Note "
+                "what 'model drift' means here — the deployed model is no longer the one "
+                "that issued these certificates. That is version-identity drift, not "
+                "statistical drift; distribution monitoring is a separate concern and is "
+                "not implemented.",
         "api": "POST /v2/demo/drift", "covers": "2. Policy-relevance drift detector",
     },
     {
@@ -168,6 +173,260 @@ JOURNEY_STEPS_V2: List[Dict] = [
         "api": "GET /v2/demo/gaps", "covers": "6. User study + real-bank integration",
     },
 ]
+
+
+# ------------------------------------------------- evidence & impact ---------
+# For every step: the CLAIM it makes, HOW that claim is verified (a committed
+# run, a named test, or a gate in the code), the MECHANISM that achieves it, and
+# what it is worth to each side. Merged into the step dicts below.
+#
+# Rule applied throughout: `verified_by` names something a reader can go and
+# execute or open. Where a step asserts nothing checkable, it says so.
+
+STEP_EVIDENCE: Dict[str, Dict] = {
+    "apply": {
+        "claim": "The decision rests only on what the applicant supplied — no field "
+                 "appears later that she never provided.",
+        "verified_by": "The assembler's input-completeness gate: every leaf of the "
+                       "derivation tree must trace to a declared manifest feature, or "
+                       "emission is refused (`derivation.is_input_complete`, exercised "
+                       "in tests/test_assembler.py).",
+        "mechanism": "The manifest fixes the feature set; `derive_features` computes "
+                     "derived metrics (FOIR) from those inputs alone, and the artifact "
+                     "records the raw `inputs` it used.",
+        "for_bank": "A fixed, auditable input surface per product — no silent feature "
+                    "creep between the model and the adverse-action notice.",
+        "for_customer": "Nothing she cannot see can have counted against her.",
+    },
+    "policy": {
+        "claim": "Hard regulatory clauses are evaluated before, and independently of, "
+                 "the model; a breach is decisive and no score can override it.",
+        "verified_by": "E5 RBI §6 coverage = 100% in the committed eval run "
+                       "(`eval_results.json → E5_rbi6_coverage`); the persona `vikram` "
+                       "exercises the hard-rejection path; `reeval_hard_clauses` is "
+                       "re-checked at contest time in tests/test_phase2.py §1.",
+        "mechanism": "The manifest declares each clause as (metric_id, op, threshold). "
+                     "`policy.evaluate` computes the metric analytically and compares — "
+                     "no learned component is involved, at decision time or at contest "
+                     "time.",
+        "for_bank": "Bright-line regulatory limits are provably enforced rather than "
+                    "approximated by a model, which is what a supervisor asks for.",
+        "for_customer": "She cannot be refused by an opaque score when the real reason "
+                        "is a rule — and the rule is named, with its regulatory anchor.",
+    },
+    "model": {
+        "claim": "The scorer is a trained monotone gradient-boosted ensemble, and the "
+                 "monotone constraint — the assumption everything downstream depends on "
+                 "— cost a measured 3.6 AUC points.",
+        "verified_by": "Committed run on real Kaggle labels, n=4,269 "
+                       "(`data/model_comparison_real.json`): unconstrained XGBoost "
+                       "0.9932 AUC but grid-verified NON-monotone; chosen monotone model "
+                       "0.9574. `test_v2.py::test_model_card_reports_the_trade_off` "
+                       "asserts the gap is real, so the claim cannot silently invert.",
+        "mechanism": "XGBoost `monotone_constraints` set to the manifest's "
+                     "MONOTONE_DIRECTIONS, then verified on a grid rather than assumed.",
+        "for_bank": "The governance cost of a sound model is quantified instead of "
+                    "hand-waved — a defensible answer to 'why not the better model?'",
+        "for_customer": "Monotonicity is a guarantee in her favour: improving a feature "
+                        "can never move her decision the wrong way.",
+    },
+    "flow": {
+        "claim": "The decision is produced by a pipeline of typed agents with complete "
+                 "per-step provenance, and the result is identical to the single-call "
+                 "pipeline.",
+        "verified_by": "tests/test_phase2.py §3 and "
+                       "`test_v2.py::test_multi_agent_flow_matches_single_pipeline` — "
+                       "outcome equality is asserted, and `trace_is_complete` requires "
+                       "every manifest feature to be consumed by some agent.",
+        "mechanism": "`flows.run_flow` records (agent_id, role, consumed, produced, "
+                     "duration) per step into `agent_trace`, which the artifact carries.",
+        "for_bank": "As decisioning moves to agentic stacks, there is no longer one "
+                    "model to inspect. This gives the artifact something to span.",
+        "for_customer": "The chain from her inputs to the outcome stays reconstructible "
+                        "even when no single component made the decision.",
+        "honest_note": "These agents are deterministic. Autonomy is NOT claimed — the "
+                       "point is the provenance abstraction, not agent behaviour.",
+    },
+    "emit": {
+        "claim": "Every decision ships with a signed artifact, or it is not released at "
+                 "all — no partial or non-compliant artifact ever reaches a customer.",
+        "verified_by": "`assembler.validate()` returns four independent checks "
+                       "(signature, derivation completeness, §6 coverage, Merkle root); "
+                       "the refusal path raises `AssemblyRefused` and downgrades to "
+                       "manual review, covered in tests/test_assembler.py.",
+        "mechanism": "Two gates run before signing: derivation input-completeness and "
+                     "RBI §6 coverage. Then an Ed25519 signature over the canonical "
+                     "payload, plus a separately signed Merkle root.",
+        "for_bank": "Refusing to emit is far cheaper than emitting something it cannot "
+                    "later defend to an ombudsman.",
+        "for_customer": "She never receives a decision without simultaneously receiving "
+                        "the means to contest it.",
+    },
+    "recourse": {
+        "claim": "The counterfactuals are verified witnesses — each was run through the "
+                 "full pipeline and observed to return APPROVED — not post-hoc "
+                 "explanations that might not hold.",
+        "verified_by": "E6 (`eval_recourse_results.json`): artifact recourse is 100% "
+                       "quantified, 100% oracle-verified flips, 100% evidence-mapped, "
+                       "against 0/0/0 for a post-hoc reason-code baseline.",
+        "mechanism": "`counterfactual.generate` performs a monotone-aware search and "
+                     "calls `oracle_decision` on each candidate; only points that "
+                     "actually flip are kept, each with an evidence type and an SLA.",
+        "for_bank": "Recourse it can stand behind, because it was tested before it was "
+                    "offered — the difference between advice and a commitment.",
+        "for_customer": "She is told exactly what would change the outcome, what "
+                        "document proves it, and how long the answer will take.",
+    },
+    "region": {
+        "claim": "The certificate lattice enlarges the region that can be re-decided "
+                 "without the model, cutting escalation from 72.94% to 17.89% with zero "
+                 "unsound automatic decisions in either mode.",
+        "verified_by": "Both modes measured on the SAME contestation battery in the "
+                       "committed run (`eval_results.json → E4_escalation_completeness`, "
+                       "`E4_region_enlargement`); randomised oracle checks in "
+                       "tests/test_phase2.py §1; the endpoint is asserted in "
+                       "`test_v2.py::test_region_enlargement_endpoint`.",
+        "mechanism": "Every certificate is a point whose score was verified while the "
+                     "model was still in hand. Monotonicity turns each comparable "
+                     "certificate into a two-sided bound on the contested point's score; "
+                     "if the bounds fall inside one band, the answer is proved.",
+        "for_bank": "Roughly four times fewer contestations reach a human underwriter, "
+                    "without accepting a single unsound automatic decision.",
+        "for_customer": "Far more contests are answered immediately instead of joining "
+                        "a manual queue.",
+    },
+    "contest": {
+        "claim": "Contesting requires only the artifact and the changed values — the "
+                 "bank does not have to re-serve the model.",
+        "verified_by": "Design invariant: `redecision.py` imports no model, and the "
+                       "response reports `model_invoked: false`. E2 compares re-decision "
+                       "against a full re-run (`eval_results.json → "
+                       "E2_redecision_vs_rerun`).",
+        "mechanism": "`proposed_changes` are applied to the artifact's recorded inputs; "
+                     "everything downstream reads the artifact only.",
+        "for_bank": "Contestation load is decoupled from model-serving capacity, and "
+                    "from whether that model version still exists.",
+        "for_customer": "She can contest immediately, without the bank rebuilding "
+                        "anything.",
+        "honest_note": "x' is ASSERTED by the customer. Its truthfulness is the evidence "
+                       "catalog's job, not the runtime's — the runtime proves the step "
+                       "from x' to the outcome.",
+    },
+    "redecide": {
+        "claim": "The runtime returns an answer only when that answer is provably "
+                 "correct; otherwise it escalates rather than guessing.",
+        "verified_by": "E3 inside-region soundness = 100% and 0 unsound automatic "
+                       "decisions across the E4 battery (`eval_results.json`); the "
+                       "escalation path is shown live on this very step using a "
+                       "deliberately insufficient contest.",
+        "mechanism": "Certificate bounds are compared against the decision cutoffs. "
+                     "Approve, reject and manual-review are each emitted only when the "
+                     "bounds pin that band; anything unpinned escalates (fail-closed).",
+        "for_bank": "Automation with a proof obligation attached — the escalation rate "
+                    "is the honest measure of what it cannot yet prove.",
+        "for_customer": "A millisecond-scale answer when it is provable, and a human "
+                        "when it is not. She is never given a confident guess.",
+    },
+    "drift": {
+        "claim": "Recourse invalidated by a policy change, a threshold move, a model "
+                 "retrain or the passage of time is never silently honoured or silently "
+                 "denied — it escalates.",
+        "verified_by": "tests/test_phase2.py §2 (including "
+                       "`test_model_drift_blocks_redecision`) and "
+                       "`test_v2.py::test_drift_blocks_stale_replay`, which runs ALL "
+                       "THREE scenarios — revised policy bundle, tightened FOIR "
+                       "threshold, retrained scorer — and asserts the same contest flips "
+                       "from approved to escalated in each.",
+        "mechanism": "`drift.check` compares the artifact's policy bundle version, "
+                     "clause thresholds, model version and counterfactual validity "
+                     "windows against the current deployment, grading it "
+                     "valid / degraded / stale. Five finding kinds are BLOCKING; a stale "
+                     "grade makes `redecide` escalate before any bound is consulted.",
+        "for_bank": "A policy change or a model retrain cannot be retroactively defeated "
+                    "by an old artifact — its promises are recognised as expired instead "
+                    "of being replayed against a system that no longer exists.",
+        "for_customer": "She is not held to a superseded rule, and not quietly refused "
+                        "under one either; the case goes to a human who can explain it.",
+        "honest_note": "'Model drift' here means VERSION-IDENTITY drift: the deployed "
+                       "scorer is no longer the one that issued these certificates, so "
+                       "the bounds they carry no longer bind. This is NOT statistical or "
+                       "concept drift — no PSI, KS or performance-decay monitoring is "
+                       "implemented, and none is claimed.",
+    },
+    "zk": {
+        "claim": "A third party can confirm the re-decision is correct without the "
+                 "model, without the bank's cooperation, and without the applicant's "
+                 "financial data.",
+        "verified_by": "tests/test_v2.py sections 2–4: completeness; seven soundness "
+                       "attacks (forged bit response, tampered commitment, tampered "
+                       "statement, dropped feature, coarsened unit, widened width, "
+                       "replay against another decision) all rejected; and a structural "
+                       "leakage test walking the serialised proof's JSON leaves. The "
+                       "group parameters are re-verified at import, not trusted.",
+        "mechanism": "Pedersen commitments with a nothing-up-my-sleeve second generator; "
+                     "each dominance inequality becomes a bit-decomposition range proof "
+                     "whose bits are proved via Chaum–Pedersen OR-proofs; Fiat–Shamir "
+                     "binds every challenge to the full public statement. Schema v2 also "
+                     "commits the certificate coordinates, so dominance is proved "
+                     "homomorphically against a committed point.",
+        "for_bank": "It can demonstrate compliance to an ombudsman or regulator without "
+                    "exposing model internals, cutoffs, or customer PII — the three "
+                    "things it is least willing to hand over.",
+        "for_customer": "She can have the outcome independently confirmed without "
+                        "surrendering her income and debts to a third party.",
+        "honest_note": "Zero knowledge costs ~1,000× the plain re-decision (about a "
+                       "second each way versus under a millisecond). The demo reports "
+                       "both numbers.",
+    },
+    "audit": {
+        "claim": "The whole exchange is independently verifiable, and any single field "
+                 "can be proved in isolation without revealing the rest.",
+        "verified_by": "`assembler.validate()`'s four checks, all shown live on this "
+                       "step; tests/test_phase2.py §4 round-trips a disclosure on EVERY "
+                       "artifact field and asserts forged values are rejected.",
+        "mechanism": "Artifact fields are Merkle leaves; the root is embedded and "
+                     "separately signed. `disclose(field)` returns the value plus an "
+                     "inclusion path that checks against the signed root.",
+        "for_bank": "Regulator-ready evidence that does not require opening the model, "
+                    "and retention that satisfies the RBI §6.4 five-year floor.",
+        "for_customer": "Her artifact is tamper-evident: neither she nor the bank can "
+                        "alter it after the fact without detection.",
+    },
+    "second": {
+        "claim": "This is a platform, not a personal-loan demo — a different product "
+                 "runs end to end through the identical code path.",
+        "verified_by": "tests/test_phase2.py §5, including 300 randomised oracle checks "
+                       "on the card manifest, plus "
+                       "`test_v2.py::test_second_use_case_runs_the_same_pipeline`, which "
+                       "asserts the card case is rejected, offers recourse, and is "
+                       "re-decided with `model_invoked: false`.",
+        "mechanism": "A `Manifest` declares features, monotone directions, derived "
+                     "metrics, hard clauses, cutoffs and the evidence catalog. Nothing "
+                     "in the pipeline is product-specific; the runtime resolves the "
+                     "manifest from the artifact's `manifest_version`.",
+        "for_bank": "One contestability layer across the retail book, rather than a "
+                    "bespoke grievance flow per product.",
+        "for_customer": "The same quality of recourse whichever product she was "
+                        "refused on.",
+    },
+    "gaps": {
+        "claim": "Nothing in this demo is claimed without evidence behind it.",
+        "verified_by": "This panel is generated from `OPEN_GAPS`, and "
+                       "`test_v2.py::test_gaps_endpoint_names_the_unfinished_work` fails "
+                       "if the E7 and real-bank entries are removed — the unfinished work "
+                       "cannot be edited out of the demo without breaking the suite.",
+        "mechanism": "The project's honesty guardrail: every reported number must trace "
+                     "to a committed, seeded run, and anything without one is listed "
+                     "here instead of being implied by a polished screen.",
+        "for_bank": "It knows precisely which properties are demonstrated and which are "
+                    "aspirations before betting anything on them.",
+        "for_customer": "Not applicable — this panel exists for the reviewer, and its "
+                        "purpose is to prevent the preceding thirteen from overclaiming.",
+    },
+}
+
+for _step_def in JOURNEY_STEPS_V2:
+    _step_def["evidence"] = STEP_EVIDENCE[_step_def["key"]]
 
 
 # ------------------------------------------------------ the honesty panel ----

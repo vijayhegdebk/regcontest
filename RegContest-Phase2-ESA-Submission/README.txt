@@ -12,18 +12,18 @@ Date    : July 2026
 
 CONTENTS
 --------------------------------------------------------------------------------
-1. PES2PGE24DS217_Phase2_Final_Report.pdf
+1. PES2PGE24DS217_Phase2_Final_Report_PES.pdf
    Final Phase-2 ESA report (PES final-report format: certificate, declaration,
    abstract, chapters 1-7, bibliography). The .docx source is included alongside
    for any corrections indicated during assessment.
 
-2. PES2PGE24DS217_Phase2_ESA_Review_PPT.pptx
+2. PES2PGE24DS217_Phase2_ESA_Review_PPT_PES.pptx
    Phase-2 ESA review presentation (16 slides): Phase-1 recap, the Phase-2
    mandate item by item, the region-enlargement result (escalation 72.9% ->
    17.9% at zero unsound decisions), drift guard, Merkle selective disclosure,
    second use case, measured results E1-E6, demonstration plan, limitations.
 
-3. PES2PGE24DS217_RegContest_Phase2_Implementation.ipynb
+3. PES2PGE24DS217_RegContest_Phase2_Implementation_PES.ipynb
    Jupyter notebook containing the COMPLETE code implementation - every source
    file of the reference implementation embedded as executable cells - followed
    by an end-to-end executed run: model training (monotone XGBoost), the 9-step
@@ -32,11 +32,11 @@ CONTENTS
    cells top-to-bottom in an empty folder (Python 3.10+; pip install pydantic
    cryptography numpy xgboost scikit-learn pytest).
 
-4. PES2PGE24DS217_Journal_Paper_Overleaf.zip
+4. PES2PGE24DS217_Journal_Paper_Overleaf_PES.zip
    Overleaf-ready journal paper (IEEEtran). Upload the zip on overleaf.com via
    New Project -> Upload Project; compiler pdfLaTeX; main document main.tex.
    The same files are in the overleaf-journal-paper/ folder for direct reading,
-   and a compiled preview is included: PES2PGE24DS217_Journal_Paper_Preview.pdf
+   and a compiled preview is included: PES2PGE24DS217_Journal_Paper_Preview_PES.pdf
 
 INTEGRITY NOTE
 --------------------------------------------------------------------------------

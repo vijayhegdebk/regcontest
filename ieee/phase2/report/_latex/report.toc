@@ -1,0 +1,76 @@
+\contentsline {section}{List of Tables}{10}{section*.3}%
+\contentsline {section}{1 INTRODUCTION}{12}{section*.5}%
+\contentsline {section}{1.1 Background}{12}{section*.6}%
+\contentsline {section}{1.2 Relation to the Graded M.Tech Phases}{12}{section*.7}%
+\contentsline {section}{1.3 Problem Statement}{12}{section*.8}%
+\contentsline {section}{1.4 Objectives}{12}{section*.9}%
+\contentsline {section}{1.5 Organisation of the Report}{13}{section*.10}%
+\contentsline {section}{2 LITERATURE SURVEY}{14}{section*.11}%
+\contentsline {section}{2.1 Bank-side Runtime Governance}{14}{section*.12}%
+\contentsline {section}{2.2 Contestability Theory and Measurement}{14}{section*.13}%
+\contentsline {section}{2.3 Recourse and Its Fragility}{14}{section*.14}%
+\contentsline {section}{2.4 Model Extraction via Explanations}{14}{section*.15}%
+\contentsline {section}{2.5 Monotone and Verified Models}{14}{section*.16}%
+\contentsline {section}{2.6 Summary of the Gap}{14}{section*.17}%
+\contentsline {section}{3 SYSTEM REQUIREMENT SPECIFICATION}{15}{section*.18}%
+\contentsline {section}{3.1 Functional Requirements}{15}{section*.19}%
+\contentsline {section}{3.2 Non-Functional Requirements}{15}{section*.20}%
+\contentsline {section}{3.3 Assumptions and Constraints}{15}{section*.21}%
+\contentsline {section}{3.4 Test Case Specification}{15}{section*.22}%
+\contentsline {section}{4 METHODOLOGY AND FORMAL DEVELOPMENT}{16}{section*.23}%
+\contentsline {section}{4.1 Notation and Assumptions}{16}{section*.24}%
+\contentsline {section}{4.2 The Dominance Construction and Its Limit}{16}{section*.25}%
+\contentsline {section}{4.3 Box Certificates}{16}{section*.26}%
+\contentsline {section}{4.4 Leakage-Minimal, Cutoff-Free Artifacts}{18}{section*.27}%
+\contentsline {section}{4.5 Certificate Placement}{19}{section*.28}%
+\contentsline {section}{4.6 Verification and Mechanisation}{20}{section*.29}%
+\contentsline {section}{5 IMPLEMENTATION}{21}{section*.30}%
+\contentsline {section}{5.1 Modules Added or Extended This Phase}{21}{section*.31}%
+\contentsline {section}{5.2 Engineering Findings Fixed This Phase}{21}{section*.32}%
+\contentsline {section}{5.3 Reproducibility}{21}{section*.33}%
+\contentsline {section}{6 RESULTS}{22}{section*.34}%
+\contentsline {section}{6.1 Datasets and Models}{22}{section*.35}%
+\contentsline {section}{6.2 Escalation and the Core Guarantee}{22}{section*.36}%
+\contentsline {section}{6.3 Breaking the Non-Monotone Floor}{23}{section*.37}%
+\contentsline {section}{6.4 Leakage and Extraction}{24}{section*.38}%
+\contentsline {section}{6.5 Ablations}{25}{section*.39}%
+\contentsline {section}{6.6 Baseline Comparison (DiCE)}{25}{section*.40}%
+\contentsline {section}{6.7 Contestation Distributions in Detail}{25}{section*.41}%
+\contentsline {section}{6.8 Certificate Budget and Placement Strategy}{27}{section*.42}%
+\contentsline {section}{6.9 The Global Mesh Study (Negative Result)}{28}{section*.43}%
+\contentsline {section}{6.10 The Witness Index Study (Negative Result)}{29}{section*.44}%
+\contentsline {section}{6.11 Decision-Time Optimisation}{29}{section*.45}%
+\contentsline {section}{7 DISCUSSION}{30}{section*.46}%
+\contentsline {section}{7.1 Why By-Construction Beats Post-Hoc}{30}{section*.47}%
+\contentsline {section}{7.2 Escalation Is a Feature}{30}{section*.48}%
+\contentsline {section}{7.3 The Contestability--Confidentiality Frontier}{30}{section*.49}%
+\contentsline {section}{7.4 What the Negative Results Buy}{30}{section*.50}%
+\contentsline {section}{7.5 Limitations of the Evidence}{30}{section*.51}%
+\contentsline {section}{8 CONCLUSION AND FUTURE WORK}{32}{section*.52}%
+\contentsline {section}{8.1 Conclusion}{32}{section*.53}%
+\contentsline {section}{8.2 What This Work Does Not Claim}{32}{section*.54}%
+\contentsline {section}{8.3 Future Work}{32}{section*.55}%
+\contentsline {section}{BIBLIOGRAPHY}{33}{section*.56}%
+\contentsline {section}{APPENDIX A --- Contestability Artifact Schema}{35}{section*.57}%
+\contentsline {section}{APPENDIX B --- Mechanised Proof (Lean 4)}{36}{section*.58}%
+\contentsline {section}{APPENDIX C --- Per-Seed Results}{39}{section*.59}%
+\contentsline {section}{C.1 Synthetic}{39}{section*.60}%
+\contentsline {section}{C.2 German Credit}{40}{section*.61}%
+\contentsline {section}{C.3 FICO HELOC}{41}{section*.62}%
+\contentsline {section}{C.4 Taiwan Default}{42}{section*.63}%
+\contentsline {section}{APPENDIX D --- Data Cards}{44}{section*.64}%
+\contentsline {section}{D.1 Synthetic}{44}{section*.65}%
+\contentsline {section}{D.2 German Credit}{44}{section*.66}%
+\contentsline {section}{D.3 FICO HELOC}{44}{section*.67}%
+\contentsline {section}{D.4 Taiwan Default}{45}{section*.68}%
+\contentsline {section}{APPENDIX E --- Expert-Panel Study Pre-Registration (NOT RUN)}{46}{section*.69}%
+\contentsline {section}{APPENDIX F --- Claims Ledger}{48}{section*.70}%
+\contentsline {section}{APPENDIX G --- Reproduction}{49}{section*.71}%
+\contentsline {section}{APPENDIX H --- Threat Model}{50}{section*.72}%
+\contentsline {section}{APPENDIX I --- Core Source Listings}{51}{section*.73}%
+\contentsline {section}{J.1 boxbounds.py --- exact tree-ensemble bounds over boxes (Theorem 4.1)}{51}{section*.74}%
+\contentsline {section}{J.2 redecision.py --- the contest-time runtime (imports no model)}{56}{section*.75}%
+\contentsline {section}{J.3 placement.py --- band certificates and placement (Theorems 4.5--4.6)}{60}{section*.76}%
+\contentsline {section}{J.4 verify\_monotone.py --- static monotonicity verifier (Lemma 4.8)}{63}{section*.77}%
+\contentsline {section}{J.5 counterfactual.py --- witness search with batching and policy prefilter}{65}{section*.78}%
+\contentsline {section}{APPENDIX J --- Test Suite}{69}{section*.79}%

@@ -35,7 +35,7 @@ $wdExportFormatPDF = 17
 $ppSaveAsPDF = 32
 
 # ------------------------------------------------- concise report (Word) ----
-$src = Join-Path $here "report\RegContest_IEEE_Phase2_Report.docx"
+$src = Join-Path $here "report\RegContest_Phase2_Report_Concise_IEEE.docx"
 if (Test-Path $src) {
   try {
     $word = New-Object -ComObject Word.Application
@@ -46,9 +46,9 @@ if (Test-Path $src) {
     $doc = $word.Documents.Open($src, $false, $false, $false)
     foreach ($toc in $doc.TablesOfContents) { $toc.Update() }
     $pages = $doc.ComputeStatistics(2)
-    $doc.ExportAsFixedFormat((Join-Path $out "RegContest_IEEE_Phase2_Report_Concise.pdf"), $wdExportFormatPDF)
+    $doc.ExportAsFixedFormat((Join-Path $out "RegContest_Phase2_Report_Concise_IEEE.pdf"), $wdExportFormatPDF)
     $doc.Close($false); $word.Quit()
-    Write-Output ("wrote RegContest_IEEE_Phase2_Report_Concise.pdf  ({0} pages)" -f $pages)
+    Write-Output ("wrote RegContest_Phase2_Report_Concise_IEEE.pdf  ({0} pages)" -f $pages)
   } catch { Write-Output "Word export failed: $($_.Exception.Message)" }
 }
 
@@ -68,10 +68,10 @@ if ($decks) {
 }
 
 # ------------------------------------------------- conference paper copy ----
-$paper = Join-Path $here "..\paper\main.pdf"
+$paper = Join-Path $here "..\paper\RegContest_Conference_Paper_IEEE.pdf"
 if (Test-Path $paper) {
-  Copy-Item $paper (Join-Path $out "RegContest_IEEE_Conference_Paper.pdf") -Force
-  Write-Output "wrote RegContest_IEEE_Conference_Paper.pdf (copied from ieee/paper/main.pdf)"
+  Copy-Item $paper (Join-Path $out "RegContest_Conference_Paper_IEEE.pdf") -Force
+  Write-Output "wrote RegContest_Conference_Paper_IEEE.pdf (copied from ieee/paper/RegContest_Conference_Paper_IEEE.pdf)"
 }
 
 Write-Output ""

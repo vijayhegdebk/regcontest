@@ -3,7 +3,7 @@ format (.docx): title page, certificate, declaration, acknowledgement,
 abstract, TOC + lists of tables/figures (Word fields), chapters 1-7,
 bibliography — mirroring the exemplar used by the graded M.Tech reports.
 
-This is the PES-format COMPANION to RegContest_IEEE_Phase2_Report.docx
+This is the detailed COMPANION to RegContest_Phase2_Report_Concise_IEEE.docx
 (which stays as-is). Same discipline: every number is read from the
 committed runs; a missing run fails the build.
 
@@ -16,6 +16,7 @@ Run:
   ieee/.venv/Scripts/python.exe ieee/phase2/report/build_report_pes.py
 """
 
+import copy
 import json
 import os
 import sys
@@ -39,7 +40,7 @@ IEEE = os.path.dirname(os.path.dirname(HERE))
 EXP = os.path.join(IEEE, "experiments")
 PFIG = os.path.join(IEEE, "paper", "figures")
 FIGDIR = os.path.join(HERE, "figures")
-OUT = os.path.join(HERE, "RegContest_IEEE_Phase2_Report_PES.docx")
+OUT = os.path.join(HERE, "RegContest_Phase2_Report_Detailed_IEEE.docx")
 os.makedirs(FIGDIR, exist_ok=True)
 
 STUDENT = "Vijay Hegde"
@@ -402,8 +403,8 @@ para("Banking decisions made by artificial-intelligence systems face regulatory 
      "Certificate placement receives a theory (submodular coverage with a greedy (1−1/e) guarantee and an "
      "O(1/k) escalation law), scorer monotonicity is proven statically for all eighty shipped models, and "
      "box soundness is additionally machine-checked in Lean 4. Across four credit datasets (three real, "
-     "AUC 0.736–0.797), ten seeds, Holm-corrected paired tests and effect sizes exceeding d = 5, the runtime "
-     f"produced zero unsound automatic decisions in {GRAND['evaluations']:,} evaluations. Artifact-generation "
+     "AUC 0.736–0.797), ten seeds, Holm-corrected paired tests and effect sizes exceeding d = 5, no unsound "
+     f"automatic decision was observed in {GRAND['evaluations']:,} tested evaluations. Artifact-generation "
      f"overhead is {TIMING['overhead_p95_ms']['median']:.1f} ms at the 95th percentile (median of five runs) "
      "and contest-time re-decision remains sub-millisecond. Three banking products run at portfolio scale "
      "through the identical pipeline. Three negative results are reported alongside — a global box mesh that "
@@ -678,6 +679,80 @@ for i, ref in enumerate([
     para(f"[{i}] {ref}", after=4)
 
 sections.appendices(H, D)
+
+# ---------------------------------------------------------------------------
+# Glyph fallback. Times New Roman has no glyph for a handful of set/logic
+# operators used in the formal chapters, and Word renders a missing glyph as an
+# empty box. Rather than rewriting the mathematics in ASCII or moving the whole
+# report off the required body font, swap the font for *only those characters*;
+# everything around them stays Times New Roman, so the substitution is invisible
+# at a glance. Verified against the installed font's cmap, not assumed.
+# ---------------------------------------------------------------------------
+
+TNR_MISSING = "∀∅∈∧∪⊆⟨⟩"
+GLYPH_FALLBACK_FONT = "Cambria"
+
+
+def _force_font(r_element, name):
+    """Set every rFonts slot. python-docx's font.name writes only ascii/hAnsi;
+    Word picks the font for a non-Latin codepoint from cs/eastAsia, so leaving
+    those unset is what sends these characters to an arbitrary fallback."""
+    rPr = r_element.get_or_add_rPr()
+    rFonts = rPr.find(qn("w:rFonts"))
+    if rFonts is None:
+        rFonts = OxmlElement("w:rFonts")
+        rPr.insert(0, rFonts)
+    for slot in ("w:ascii", "w:hAnsi", "w:cs", "w:eastAsia"):
+        rFonts.set(qn(slot), name)
+
+
+def _split_run_for_glyphs(run):
+    text = run.text
+    if not text or not any(c in text for c in TNR_MISSING):
+        return
+    segments = []                      # [is_missing, text]
+    for ch in text:
+        flag = ch in TNR_MISSING
+        if segments and segments[-1][0] == flag:
+            segments[-1][1] += ch
+        else:
+            segments.append([flag, ch])
+
+    run.text = segments[0][1]
+    if segments[0][0]:
+        _force_font(run._r, GLYPH_FALLBACK_FONT)
+
+    anchor = run._r
+    for flag, seg in segments[1:]:
+        new_r = copy.deepcopy(run._r)
+        for t in new_r.findall(qn("w:t")):
+            new_r.remove(t)
+        t = OxmlElement("w:t")
+        t.text = seg
+        t.set(qn("xml:space"), "preserve")
+        new_r.append(t)
+        _force_font(new_r, GLYPH_FALLBACK_FONT if flag else "Times New Roman")
+        anchor.addnext(new_r)
+        anchor = new_r
+
+
+def _apply_glyph_fallback(document):
+    def walk(paragraphs):
+        for p in paragraphs:
+            for r in list(p.runs):
+                _split_run_for_glyphs(r)
+
+    walk(document.paragraphs)
+    for table in document.tables:
+        for row in table.rows:
+            for cell in row.cells:
+                walk(cell.paragraphs)
+    for section in document.sections:
+        for part in (section.header, section.footer):
+            walk(part.paragraphs)
+
+
+_apply_glyph_fallback(doc)
 
 doc.save(OUT)
 print("Saved ->", OUT)

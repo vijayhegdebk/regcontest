@@ -30,7 +30,7 @@ Two gaps in the Phase-2 demo, both presentation-level except one:
 | 1 | Enlarge the re-decidable region | ✅ **done** — escalation 72.94% → 17.89%, **0** unsound in both modes | v2 step 7, `GET /v2/demo/region` |
 | 2 | Policy-relevance drift detector | ✅ **done** — stale artifact escalates instead of replaying | v2 step 10, `POST /v2/demo/drift` |
 | 3 | Multi-agent decision flows | ✅ **done** — typed agent trace, completeness checked, outcome bit-identical to the single pipeline | v2 step 4 |
-| 4 | Cryptographic (ZKP) verifiability | ✅ **now real** — Merkle disclosure (v1) **+ a working zero-knowledge dominance proof** (v2) | v2 step 11, `POST /v2/zk/prove`·`/verify` |
+| 4 | Cryptographic (ZKP) verifiability | ✅ **closed** — Merkle disclosure (v1) **+ a working zero-knowledge dominance proof over a committed certificate** (schema v2). Nothing applicant-derived reaches the verifier. | v2 step 11, `POST /v2/zk/prove`·`/verify` |
 | 5 | Second use case beyond personal loans | ✅ **done** — card-limit product through the identical code path | v2 step 13, `GET /v2/demo/second-use-case` |
 | 6a | User study (E7) | ⛔ **NOT RUN** — pre-registered protocol only | v2 step 14, stated on screen |
 | 6b | Real-bank integration | ⛔ **NOT DONE** — out of scope, needs an institutional partner | v2 step 14, stated on screen |
@@ -106,17 +106,58 @@ inherent to the CDS-OR construction; batching does not help because the bases va
 Fixed-base windowed precomputation for `g`/`h` and caching `g⁻¹` gave ~5× over the naive
 implementation and are already applied.
 
+## Artifact **schema v2** (version `2.0`) — closing the decision-time leak
+
+The first cut of the ZK layer put the certificate point in the public statement. Certificate
+points are built by perturbing the applicant's own inputs — `cert_base` **is** the original
+input vector — so that disclosed her position at decision time. Schema v2 removes it.
+
+**New artifact field** (`schema.py`, optional so older artifacts stay readable):
+
+```
+certificate_commitments: [{cert_id, score, commitments: {feature: "<group element>"}}]
+```
+
+The assembler emits a Pedersen commitment `D_f = g^qc · h^s` per certificate coordinate,
+where `qc` is the certificate value quantised **conservatively** (ceil for `d=+1`, floor for
+`d=-1`, so the committed bar is never easier to clear than the real one). Blinding factors are
+**derived**, not stored: `s = H(bank_secret ‖ decision_id ‖ cert_id ‖ feature) mod q`, so the
+bank can recompute any opening on demand and release it to the customer over the channel it
+already authenticates — no per-artifact secret store.
+
+**Proving against a committed point.** The slack commitment is formed homomorphically and
+never opened:
+
+```
+d=+1 :  C_δ = X_f · D_f⁻¹        (value qx − qc)
+d=−1 :  C_δ = D_f · X_f⁻¹        (value qc − qx)
+```
+
+The verifier recomputes `C_δ` from the bank's `D_f` and the customer's `X_f`, then checks the
+range proof on it — **learning neither operand**. The statement carries no `cert_point` at all.
+
+**What the ombudsman now receives:** the `certificate_commitments` leaf with its Merkle
+inclusion proof, and the proof. `inputs` **and** `score_certificates` are both left
+undisclosed. `score_certificates` stays in the artifact because the ordinary re-decision
+runtime needs the cleartext points — it is simply never disclosed on the ZK path.
+
+Both modes ship. `POST /v2/zk/prove` picks **committed** when the artifact carries commitments
+and falls back to **cleartext-point** for artifacts ≤ 0.2, reporting which in `mode`.
+
+| | cleartext-point (≤ 0.2) | **committed (2.0)** |
+|---|---|---|
+| Contested values `x'` | hidden | hidden |
+| Margin over the certificate | hidden | hidden |
+| Certificate point (applicant-derived) | **revealed** | **hidden** |
+| Disclosed Merkle leaf | `score_certificates` | `certificate_commitments` |
+
+`test_committed_proof_leaks_no_applicant_value` asserts that **no** value from `x'`, from the
+certificate point, or from `inputs` appears anywhere in the serialised committed proof.
+
 ### Scope — what this does **not** claim
 
-- **It does not hide the certificate point.** Certificate points are built by perturbing the
-  applicant's own inputs (`cert_base` *is* the original input vector), so revealing one
-  discloses the applicant's position **at decision time**. What stays hidden is her
-  **contested** position `x'` and her **margin** over the certificate.
-  *Closing this needs no new crypto:* the assembler would publish Pedersen commitments to
-  the certificate coordinates instead of cleartext points, and dominance would be proved
-  homomorphically against the committed point (`X_f · D_f⁻¹`), leaving the range-proof
-  machinery unchanged. It needs an artifact-schema revision (v0.3) to carry the commitments
-  and openings, so it is **named as the next step rather than quietly claimed**.
+- The **legacy cleartext-point mode still discloses the certificate point.** It is retained
+  only for artifacts issued before schema v2, and the API reports when it is used.
 - Not constant-time; side channels are out of scope.
 - The sigma protocol's soundness is standard (CDS-OR over Pedersen) but **not machine-checked
   here**. The tests assert completeness and rejection of forged, tampered, replayed,
@@ -142,37 +183,65 @@ re-decidable.** The unconstrained model is more accurate but empirically non-mon
 sound bound can be derived from its certificates. `test_v2.py` asserts the trade-off is real
 (unconstrained AUC > chosen AUC) so the claim cannot silently invert.
 
+## Per-step evidence — every claim traced to something executable
+
+Each of the 14 steps carries an `evidence` block (`journey_v2.STEP_EVIDENCE`, served on
+`GET /v2/demo/journey`, rendered as the **Evidence & impact** panel):
+
+| Field | Contents |
+|---|---|
+| `claim` | What this step actually asserts |
+| `verified_by` | The committed run, named test, or code gate that checks it |
+| `mechanism` | How it is achieved |
+| `for_bank` / `for_customer` | What it is worth to each side |
+| `honest_note` | Present where the claim is narrower than it looks (flow, contest, zk) |
+
+Two tests keep this from decaying into marketing copy:
+
+- `test_every_step_carries_evidence` — all 14 steps, all five required fields.
+- `test_evidence_points_at_something_checkable` — every `verified_by` must cite a `test_*`
+  name, a committed results file, or a named code gate. Prose alone fails the suite.
+
 ## Files added
 
 | File | Purpose |
 |---|---|
-| `regcontest/zkp.py` | The zero-knowledge layer: group, Pedersen, CDS-OR bit proofs, range proofs, dominance prove/verify |
-| `regcontest/journey_v2.py` | v2 step script, `OPEN_GAPS` honesty panel, `ZK_SCOPE` |
+| `regcontest/zkp.py` | The zero-knowledge layer: group, Pedersen, CDS-OR bit proofs, range proofs, dominance prove/verify in **both** modes |
+| `regcontest/journey_v2.py` | v2 step script, `STEP_EVIDENCE`, `OPEN_GAPS` honesty panel, `ZK_SCOPE` |
 | `regcontest/service_v2.py` | `/v2` router — journey, model card, region, flow-decide, drift, ZK, second use case, gaps |
-| `tests/test_v2.py` | 36 tests across 7 sections |
+| `tests/test_v2.py` | 49 tests across 9 sections |
 | `webapp/src/pages/DemoJourneyV2.jsx` | The 14-step v2 journey UI |
 
-**Files touched (additively only):**
+**Files touched:**
 
 | File | Change |
 |---|---|
+| `regcontest/schema.py` | +`certificate_commitments` field (optional — v0.1/v0.2 stay readable) |
+| `regcontest/assembler.py` | Emits the commitments between `decision_id` and the Merkle root |
+| `regcontest/config.py` | `ARTIFACT_VERSION` `0.2` → `2.0`, with the version history |
 | `regcontest/service.py` | +4 lines: bind and mount the v2 router |
 | `webapp/src/App.jsx` | +2 lines: the `/demo/journey-v2` route |
 | `webapp/src/components/Layout.jsx` | +1 line: nav entry |
 | `webapp/src/lib/api.js` | +`api.v2.*` client methods; card-limit feature labels |
 | `webapp/vite.config.js` | +1 proxy line for `/v2` |
 
+The schema change adds a Merkle leaf, so it moves every artifact's root and signature. All 24
+pre-existing tests were re-run against it and pass unchanged.
+
 ## Verification
 
 ```bash
 cd regcontest-vertical-slice
-make test                     # 60 passed  (24 pre-existing + 36 new)
+make test                     # 73 passed  (24 pre-existing + 49 new)
 ```
 
 `test_v2.py` sections: **0.** v1 regression (the v2 mount changes no v1 route) · **1.** group
 parameters verified · **2.** ZK completeness · **3.** ZK soundness (7 attack cases) ·
 **4.** disclosure — contested values structurally absent from the wire format · **5.**
-quantisation conservatism · **6.** every ESA item the v2 journey claims · **7.** measured cost.
+quantisation conservatism · **6.** every ESA item the v2 journey claims · **7.** measured cost ·
+**8.** schema v2 / committed mode (10 tests) · **9.** per-step evidence.
+
+The suite takes ~6 minutes; the zero-knowledge tests dominate it.
 
 Two tests are worth naming because they guard against overclaiming:
 

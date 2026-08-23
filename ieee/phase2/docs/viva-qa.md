@@ -13,7 +13,7 @@ Box certificates compute *exact* per-tree bounds over a feature box by pruning
 unreachable branches; summing across trees bounds the ensemble. No monotonicity
 is required. Measured effect on mixed-feature contestations (changes drawn from
 *all* model features): escalation falls from 69.2/75.3/82.3% to 28.3/12.7/15.1%
-on German/HELOC/Taiwan, with zero unsound decisions. `results.json →
+on German/HELOC/Taiwan, with no unsound decision observed. `results.json →
 E4_mixed` vs `E4_band_artifact.mixed`.
 
 ### Q2. You publish signed certificates. Isn't that just handing an attacker a labelled training set?
@@ -80,7 +80,7 @@ venues are out of reach today.
 
 No. Three banking products (personal loan, card limit, overdraft) run through
 the identical pipeline at portfolio scale — 9,000 applications, 8,342 artifacts,
-100% clause coverage, zero unsound — but that is a simulation on synthetic and
+100% clause coverage, none unsound observed — but that is a simulation on synthetic and
 public data, not a bank. No pilot, no sandbox, no production figures.
 
 ### Q9. What happened to the robust placement guarantee you mentioned earlier?
@@ -116,5 +116,5 @@ emitting a stale one. Anyone can re-derive the whole set with
 
 *Every decision emits a signed artifact; a runtime that never calls the model
 answers contestations from it — correctly or not at all. Across four credit
-datasets and 309,600 adversarially sampled evaluations, zero unsound answers.
+datasets and 309,600 adversarially sampled evaluations, no unsound answer observed.
 It has no human study and no deployment yet, and we say so on the slide.*

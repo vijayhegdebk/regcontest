@@ -624,7 +624,7 @@ ieee/.venv/Scripts/python.exe ieee/phase2/docs/check_consistency.py""")
              "serving-stack side channels, training-data poisoning, key compromise.")
 
     doc.add_page_break()
-    doc.add_heading("APPENDIX J — Core Source Listings", level=1)
+    doc.add_heading("APPENDIX I — Core Source Listings", level=1)
     para("The modules on the soundness-critical path are reproduced in full so that the guarantees "
          "claimed in Chapter 4 can be checked against the code that implements them, rather than "
          "against a description of it. Supporting modules (service, schema, signing, Merkle, evidence, "
@@ -648,7 +648,7 @@ ieee/.venv/Scripts/python.exe ieee/phase2/docs/check_consistency.py""")
             para(f"[source not found: {fname}]", italic=True)
 
     doc.add_page_break()
-    doc.add_heading("APPENDIX I — Test Suite", level=1)
+    doc.add_heading("APPENDIX J — Test Suite", level=1)
     para("34 tests pass; statement coverage is 80% overall and 82% on the re-decision core. The suite is "
          "property-oriented: tests assert invariants over randomised inputs rather than checking fixed "
          "expected values.")

@@ -11,16 +11,16 @@ root remain the graded academic record and are untouched.
 
 | Deliverable | File | Build command |
 |---|---|---|
-| Technical report — **concise format** | [`report/RegContest_IEEE_Phase2_Report.docx`](report/RegContest_IEEE_Phase2_Report.docx) | `ieee/.venv/Scripts/python.exe ieee/phase2/report/build_report.py` |
-| Technical report — **PES dissertation format** | [`report/RegContest_IEEE_Phase2_Report_PES.docx`](report/RegContest_IEEE_Phase2_Report_PES.docx) | `ieee/.venv/Scripts/python.exe ieee/phase2/report/build_report_pes.py` |
-| First review deck | [`presentations/RegContest_IEEE_Phase2_First_Review.pptx`](presentations/) | `node ieee/phase2/presentations/build_decks.js` |
-| Second review deck | [`presentations/RegContest_IEEE_Phase2_Second_Review.pptx`](presentations/) | (same command) |
-| Third / final review deck | [`presentations/RegContest_IEEE_Phase2_Third_Review.pptx`](presentations/) | (same command) |
-| Implementation notebook | [`notebook/RegContest_IEEE_Phase2_Implementation.ipynb`](notebook/) | `ieee/.venv/Scripts/python.exe ieee/phase2/notebook/build_notebook.py` |
+| Technical report — **concise format** | [`report/RegContest_Phase2_Report_Concise_IEEE.docx`](report/RegContest_Phase2_Report_Concise_IEEE.docx) | `ieee/.venv/Scripts/python.exe ieee/phase2/report/build_report.py` |
+| Technical report — **detailed, PES layout** | [`report/RegContest_Phase2_Report_Detailed_IEEE.docx`](report/RegContest_Phase2_Report_Detailed_IEEE.docx) | `ieee/.venv/Scripts/python.exe ieee/phase2/report/build_report_pes.py` |
+| First review deck | [`presentations/RegContest_Phase2_First_Review_IEEE.pptx`](presentations/) | `node ieee/phase2/presentations/build_decks.js` |
+| Second review deck | [`presentations/RegContest_Phase2_Second_Review_IEEE.pptx`](presentations/) | (same command) |
+| Third / final review deck | [`presentations/RegContest_Phase2_Third_Review_IEEE.pptx`](presentations/) | (same command) |
+| Implementation notebook | [`notebook/RegContest_Phase2_Implementation_IEEE.ipynb`](notebook/) | `ieee/.venv/Scripts/python.exe ieee/phase2/notebook/build_notebook.py` |
 | **Claims ledger** | [`docs/claims-status.md`](docs/claims-status.md) | maintained by hand; every claim → its run |
 | Viva / defence Q&A | [`docs/viva-qa.md`](docs/viva-qa.md) | — |
 
-Related, outside this folder: the conference paper (`ieee/paper/main.pdf`),
+Related, outside this folder: the conference paper (`ieee/paper/RegContest_Conference_Paper_IEEE.pdf`),
 the mechanised proof (`ieee/theory/BoxSoundness.lean`), the reproduction
 artifact (`ieee/artifact/`), the roadmap (`ieee/ROADMAP.md`), and the
 pre-submission blockers (`ieee/SUBMISSION_CHECKLIST.md`).
@@ -41,12 +41,12 @@ Every deliverable as PDF, ready to hand over.
 
 | File | Pages |
 |---|---|
-| `RegContest_IEEE_Phase2_Report.pdf` | **70** — the detailed research record |
-| `RegContest_IEEE_Conference_Paper.pdf` | 8 — the brief paper |
-| `RegContest_IEEE_Phase2_Report_Concise.pdf` | 8 — middle summary |
-| `RegContest_IEEE_Phase2_First_Review.pdf` | 6 |
-| `RegContest_IEEE_Phase2_Second_Review.pdf` | 6 |
-| `RegContest_IEEE_Phase2_Third_Review.pdf` | 7 |
+| `RegContest_Phase2_Report_Detailed_IEEE.pdf` | **70** — the detailed research record |
+| `RegContest_Conference_Paper_IEEE.pdf` | 8 — the brief paper |
+| `RegContest_Phase2_Report_Concise_IEEE.pdf` | 8 — middle summary |
+| `RegContest_Phase2_First_Review_IEEE.pdf` | 6 |
+| `RegContest_Phase2_Second_Review_IEEE.pdf` | 6 |
+| `RegContest_Phase2_Third_Review_IEEE.pdf` | 7 |
 
 Regenerate:
 
@@ -68,11 +68,11 @@ silently from the PDF.
 
 | Document | Length | Role |
 |---|---|---|
-| **Conference paper** — `ieee/paper/main.pdf` | 8 pp | **Brief.** Methodology + a summary of the results. What goes to the venue. |
-| **Phase-2 report (PES)** — `report/..._Report_PES.docx` | ~64 pp | **Everything.** Full formal development with complete proofs, all results, all per-seed data, negative results, source listings. The research record. |
-| **Phase-2 report (concise)** — `report/..._Report.docx` | ~20 pp | Middle summary, kept for readers who want the content without ceremony. |
+| **Conference paper** — `ieee/paper/RegContest_Conference_Paper_IEEE.pdf` | 8 pp | **Brief.** Methodology + a summary of the results. What goes to the venue. |
+| **Phase-2 report (detailed)** — `report/RegContest_Phase2_Report_Detailed_IEEE.docx` | ~64 pp | **Everything.** Full formal development with complete proofs, all results, all per-seed data, negative results, source listings. The research record. |
+| **Phase-2 report (concise)** — `report/RegContest_Phase2_Report_Concise_IEEE.docx` | ~20 pp | Middle summary, kept for readers who want the content without ceremony. |
 
-**PES dissertation format** (`..._Report_PES.docx`) follows the official
+**PES-layout detailed report** (`RegContest_Phase2_Report_Detailed_IEEE.docx`) follows the official
 exemplar: title page, certificate with signature block and examiner lines,
 declaration, acknowledgement, abstract, Word-field TOC + lists of
 tables/figures, chapters 1–8, bibliography, appendices A–J. In Word,
@@ -146,5 +146,5 @@ does not scale, a grid witness index that does not hit, a proposed robustness
 bound that is false, and the thin-file population the monotone region excludes.
 See `docs/claims-status.md` §E.
 
-**The paper for this work is `ieee/paper/main.pdf`.** Before submitting
+**The paper for this work is `ieee/paper/RegContest_Conference_Paper_IEEE.pdf`.** Before submitting
 anything, read `ieee/SUBMISSION_CHECKLIST.md` — it lists the open blockers.

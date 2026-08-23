@@ -29,7 +29,8 @@ from typing import Dict, List, Optional
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
-from . import assembler, decision as decision_mod, flows, journey_v2, zkp
+from . import (assembler, decision as decision_mod, drift as drift_mod, flows,
+               journey_v2, zkp)
 from .certificates import _dominates
 from .manifests import CARD_LIMIT, PERSONAL_LOAN
 from .model import scorer_for
@@ -192,7 +193,8 @@ def decide_via_flow(persona_id: str):
 class DriftBody(BaseModel):
     decision_id: str
     proposed_changes: List[Dict]
-    scenario: str = "policy_bundle"      # policy_bundle | clause_threshold
+    # policy_bundle | clause_threshold | model
+    scenario: str = "policy_bundle"
 
 
 @router.post("/v2/demo/drift")
@@ -209,12 +211,21 @@ def drift_replay(body: DriftBody):
     fresh = redecide(a, body.proposed_changes,
                      current={"manifest": PERSONAL_LOAN, "model_kind": kind})
 
+    drifted, drifted_kind = PERSONAL_LOAN, kind
     if body.scenario == "clause_threshold":
         hc = PERSONAL_LOAN.hard_clauses[0]
         drifted = replace(PERSONAL_LOAN, hard_clauses=[replace(hc, threshold=0.40)])
         description = ("The RBI FOIR cap is tightened from 0.50 to 0.40. Every "
                        "counterfactual and certificate in the artifact was computed "
                        "against the old ceiling.")
+    elif body.scenario == "model":
+        # MODEL drift, as distinct from the two policy scenarios: the policy
+        # bundle is untouched and the bank simply redeployed a retrained scorer.
+        drifted_kind = f"{kind}-2026Q3"
+        description = ("The bank retrains and redeploys the scorer. The policy bundle "
+                       "is unchanged — but every score certificate in this artifact was "
+                       "verified against the OLD model, so the bounds it carries say "
+                       "nothing about what the new model would do.")
     else:
         drifted = replace(PERSONAL_LOAN, policy_bundle_version="pol-rbi-dl-v2-revised")
         description = ("The bank ships a revised policy bundle. The artifact is bound "
@@ -222,16 +233,28 @@ def drift_replay(body: DriftBody):
                        "hold.")
 
     stale = redecide(a, body.proposed_changes,
-                     current={"manifest": drifted, "model_kind": kind})
+                     current={"manifest": drifted, "model_kind": drifted_kind})
+    report = drift_mod.check(a, drifted, drifted_kind)
 
     return {
         "scenario": body.scenario,
         "scenario_description": description,
+        "artifact_model_version": a["model_version"],
+        "current_model_version": drifted_kind,
+        "drift_grade": report["status"],
+        "findings": [f["kind"] for f in report["findings"]],
         "under_current_policy": fresh,
         "under_drifted_policy": stale,
         "blocked": stale["result"] == "escalated",
         "note": ("Recourse that time has invalidated is escalated to a human rather "
                  "than silently honoured or silently denied."),
+        "what_model_drift_means": (
+            "Version-identity drift, NOT statistical drift. The check is whether the "
+            "deployed scorer is still the one that issued this artifact's certificates "
+            "— because a certificate is a verified claim about a SPECIFIC model, and a "
+            "retrained model voids it. Distribution/concept drift monitoring (PSI, "
+            "performance decay) is a separate concern and is NOT implemented here."
+        ),
     }
 
 

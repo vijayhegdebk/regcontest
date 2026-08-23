@@ -22,7 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 IEEE = os.path.dirname(os.path.dirname(HERE))
 EXP = os.path.join(IEEE, "experiments")
 FIGDIR = os.path.join(HERE, "figures")
-OUT = os.path.join(HERE, "RegContest_IEEE_Phase2_Report.docx")
+OUT = os.path.join(HERE, "RegContest_Phase2_Report_Concise_IEEE.docx")
 os.makedirs(FIGDIR, exist_ok=True)
 
 NAVY = RGBColor(0x0F, 0x24, 0x47)
@@ -192,7 +192,7 @@ para(
     "a submodular greedy guarantee and an O(1/k) escalation law; and (iv) statically proven "
     "scorer monotonicity, with box soundness additionally machine-checked in Lean 4. Across "
     "four credit datasets with ten seeds, Holm-corrected paired tests and effect sizes, we "
-    f"record zero unsound automatic decisions in {R['grand_totals']['evaluations']:,} "
+    f"observed no unsound automatic decision in {R['grand_totals']['evaluations']:,} tested "
     "evaluations. We also report three negative results — a global box mesh that does not "
     "scale, a grid witness index that does not hit, and a proposed robustness bound that is "
     "false — because publishing what failed is what makes the rest checkable.")
@@ -343,7 +343,7 @@ para("The optimisation is semantically exact: on 257 rejected applications the w
      "produced before and after are identical. Multi-product run: "
      f"{sum(v['n_applications'] for v in MP.values()):,} applications across three banking "
      f"products produced {sum(v['artifacts_emitted'] for v in MP.values()):,} artifacts at "
-     "100% clause coverage with zero unsound re-decisions.", size=10)
+     "100% clause coverage with no unsound re-decision observed.", size=10)
 
 # ---- ch 6
 h("6. Negative Results", 1)

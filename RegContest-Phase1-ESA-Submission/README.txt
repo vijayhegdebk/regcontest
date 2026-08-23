@@ -11,29 +11,29 @@ Period  : January – June 2026
 
 CONTENTS
 --------------------------------------------------------------------------------
-1. PES2PGE24DS217_Phase1_Final_Report.pdf
+1. PES2PGE24DS217_Phase1_Final_Report_PES.pdf
    Final Phase-1 report, typeset with LaTeX from the official PES dissertation
    template (main.tex): logo title page, Certificate, Declaration,
    Acknowledgement, Abstract, TOC / List of Figures / List of Tables, chapters
    1-7, Bibliography. The LaTeX source is in overleaf-phase1-report/ and as an
    upload-ready zip:
 
-2. PES2PGE24DS217_Phase1_Final_Report.docx
+2. PES2PGE24DS217_Phase1_Final_Report_PES.docx
    The same final report as an editable Word document (same title page,
    certificate, declaration, abstract, chapters 1-7, tables, figures and
    bibliography as the PDF), for reviewers who prefer Word.
 
-3. PES2PGE24DS217_Phase1_Report_Overleaf.zip
+3. PES2PGE24DS217_Phase1_Report_Overleaf_PES.zip
    The same report as an Overleaf project (main.tex + pes_logo.png + figures).
    Upload on overleaf.com via New Project -> Upload Project; compiler pdfLaTeX;
    main document main.tex.
 
-4. PES2PGE24DS217_Phase1_ESA_Review_PPT.pptx
+4. PES2PGE24DS217_Phase1_ESA_Review_PPT_PES.pptx
    Phase-1 ESA review presentation: problem, research gap, artifact schema,
    architecture, soundness theorems, vertical-slice demo plan, measured results
    (E1/E3/E4/E5), limitations and Phase-2 scope.
 
-5. PES2PGE24DS217_RegContest_Phase1_Implementation.ipynb
+5. PES2PGE24DS217_RegContest_Phase1_Implementation_PES.ipynb
    Jupyter notebook containing the COMPLETE code implementation - every source
    file embedded as executable cells - followed by an executed Phase-1 run:
    monotone XGBoost training, the Phase-1 walkthrough (decision -> signed
@@ -42,10 +42,10 @@ CONTENTS
    passing). To re-run: open in Jupyter, run all cells top-to-bottom in an
    empty folder (Python 3.10+).
 
-6. PES2PGE24DS217_Phase1_Journal_Paper_Overleaf.zip
+6. PES2PGE24DS217_Phase1_Journal_Paper_Overleaf_PES.zip
    Journal paper version (DRAFT) - the Phase-1 third-review deliverable - as an
    Overleaf-ready IEEEtran project, with a compiled preview:
-   PES2PGE24DS217_Phase1_Journal_Paper_Draft.pdf
+   PES2PGE24DS217_Phase1_Journal_Paper_Draft_PES.pdf
 
 INTEGRITY NOTE
 --------------------------------------------------------------------------------
