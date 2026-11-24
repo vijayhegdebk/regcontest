@@ -24,6 +24,7 @@ Run it with ``python run_demo.py`` from the ``demo`` folder (see README.md).
 
 from __future__ import annotations
 
+import copy
 import datetime as _dt
 import platform
 import subprocess
@@ -191,6 +192,29 @@ def _stored(decision_id: str):
             "Unknown decision_id '%s'. The server was probably restarted since this "
             "decision was issued -- restart the story." % decision_id))
     return art
+
+
+def _restore_number_types(value: Any, reference: Any) -> Any:
+    """Undo the one thing a browser does to an artifact that is not tampering.
+
+    JSON has a single number type and JavaScript writes the float 14000.0 back as
+    14000. The signature and the Merkle leaves are computed over a canonical form
+    that keeps Python's distinction, so an artifact that merely passed through
+    the browser would fail verification. Where the original holds a float and the
+    supplied value is the SAME number written as an integer, the float type is
+    restored. Values are never taken from the original: any number that differs,
+    and any other change, is left exactly as supplied and fails verification.
+    (A production verifier would avoid this with a type-stable canonical JSON
+    such as RFC 8785.)
+    """
+    if (isinstance(reference, float) and isinstance(value, int)
+            and not isinstance(value, bool) and float(value) == reference):
+        return float(value)
+    if isinstance(reference, dict) and isinstance(value, dict):
+        return {k: _restore_number_types(v, reference.get(k)) for k, v in value.items()}
+    if isinstance(reference, list) and isinstance(value, list) and len(reference) == len(value):
+        return [_restore_number_types(v, r) for v, r in zip(value, reference)]
+    return value
 
 
 def _git_commit() -> Optional[str]:
@@ -581,6 +605,11 @@ class PolicyBody(BaseModel):
     foir_cap: float
 
 
+class ZkBody(BaseModel):
+    decision_id: str
+    proposed_changes: List[Dict[str, Any]]
+
+
 def _validated_application(raw: Dict) -> Dict:
     try:
         parsed = Application(**{k: raw.get(k) for k in PERSONAL_LOAN.features})
@@ -702,8 +731,12 @@ def reassess(body: ReassessBody):
 @app.post("/demo/api/verify")
 def verify(body: VerifyBody):
     """Auditor: verify an artifact exactly as supplied (so tampering can be shown)."""
+    supplied = body.artifact
+    original = STORE.get(str(supplied.get("decision_id")))
+    if original is not None:
+        supplied = _restore_number_types(supplied, _as_dict(original))
     try:
-        artifact = Artifact(**body.artifact)
+        artifact = Artifact(**supplied)
     except (ValidationError, TypeError) as e:
         raise HTTPException(status_code=422, detail="not a well-formed artifact: %s" % e)
     result = assembler.validate(artifact)
@@ -733,7 +766,11 @@ def disclose(decision_id: str, field: str):
 
 @app.post("/demo/api/verify-disclosure")
 def verify_disclosure(body: DisclosureBody):
-    d = body.disclosure
+    d = dict(body.disclosure)
+    original = STORE.get(str(d.get("decision_id")))
+    if original is not None and "value" in d:
+        reference = original.signing_payload().get(str(d.get("field")))
+        d["value"] = _restore_number_types(d["value"], reference)
     try:
         root_ok = SIGNER.verify({"decision_id": d["decision_id"], "merkle_root": d["merkle_root"]},
                                 d["merkle_root_signature"])
@@ -744,6 +781,77 @@ def verify_disclosure(body: DisclosureBody):
             "inclusion_proof_valid": bool(inclusion_ok), "field": d["field"],
             "proof_length": len(d["proof"]), "model_invoked": False,
             "code": "regcontest/assembler.py  verify_disclosure()"}
+
+
+def _alter_one_number(obj: Any, path: str = "proof") -> Optional[str]:
+    """Add 1 to the first large integer found in a proof (in place); return where."""
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if isinstance(v, int) and not isinstance(v, bool) and v > 2 ** 64:
+                obj[k] = v + 1
+                return "%s.%s" % (path, k)
+            found = _alter_one_number(v, "%s.%s" % (path, k))
+            if found:
+                return found
+    elif isinstance(obj, list):
+        for i, v in enumerate(obj):
+            if isinstance(v, int) and not isinstance(v, bool) and v > 2 ** 64:
+                obj[i] = v + 1
+                return "%s[%d]" % (path, i)
+            found = _alter_one_number(v, "%s[%d]" % (path, i))
+            if found:
+                return found
+    return None
+
+
+@app.post("/demo/api/zk")
+def zero_knowledge(body: ZkBody):
+    """Auditor extra: prove in zero knowledge that a contest dominates an approving
+    certificate, then verify the proof -- both with the slice's own functions
+    (/v2/zk/prove and /v2/zk/verify), run here on the server.
+
+    The page receives a summary, not the proof: the proof holds 256-bit integers,
+    and a browser's JSON number type cannot carry them without loss (a proof that
+    passes through JavaScript no longer verifies). A copy with one number altered
+    is verified as well, to show that the check is real.
+    """
+    _stored(body.decision_id)
+    changes = [{"feature": str(ch.get("feature")), "to": ch.get("to")} for ch in body.proposed_changes]
+    t0 = time.perf_counter()
+    proved = service_v2.zk_prove(service_v2.ZkProveBody(decision_id=body.decision_id,
+                                                        proposed_changes=changes))
+    prove_ms = (time.perf_counter() - t0) * 1000.0
+    verdict = service_v2.zk_verify(service_v2.ZkVerifyBody(proof=proved["proof"]))
+
+    forged = copy.deepcopy(proved["proof"])
+    altered = _alter_one_number(forged)
+    forged_verdict = service_v2.zk_verify(service_v2.ZkVerifyBody(proof=forged)) if altered else None
+
+    plain = run_contest(body.decision_id, changes)
+    return {
+        "decision_id": body.decision_id,
+        "mode": proved["mode"],
+        "disclosed_leaf": proved["disclosed_leaf"],
+        "prove_ms": round(prove_ms, 1),
+        "verify_ms": verdict.get("verify_ms"),
+        "size_bytes": proved["size_bytes"],
+        "n_range_bits": verdict.get("n_range_bits"),
+        "verified": bool(verdict.get("ok")),
+        "reasons": verdict.get("reasons"),
+        "learned": verdict.get("learned"),
+        "implies_redecision": verdict.get("implies_redecision"),
+        "hidden_contested_values": verdict.get("hidden_contested_values"),
+        "revealed_by_statement": verdict.get("revealed_by_statement"),
+        "certificate_point_revealed": proved.get("certificate_point_revealed"),
+        "forged_copy": None if forged_verdict is None else {
+            "altered": altered, "verified": bool(forged_verdict.get("ok")),
+            "reasons": forged_verdict.get("reasons")},
+        "plain_redecision": {"result": plain["result"], "latency_ms": plain["latency_ms"]},
+        "model_invoked": False,
+        "note": ("Proved and verified on the server; the proof's 256-bit integers cannot pass "
+                 "through a browser's JSON number type without loss."),
+        "code": "regcontest/zkp.py  prove_dominance_committed() / verify_dominance_committed()",
+    }
 
 
 @app.get("/demo/api/policy")

@@ -199,6 +199,73 @@ def test_selective_disclosure_and_forgery(client):
     assert client.get("/demo/api/disclose/%s/nope" % d["decision_id"]).status_code == 404
 
 
+def _as_a_browser_would_send_it(obj):
+    """JavaScript writes integral floats without the '.0' (14000.0 -> 14000)."""
+    if isinstance(obj, float) and obj.is_integer():
+        return int(obj)
+    if isinstance(obj, dict):
+        return {k: _as_a_browser_would_send_it(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_as_a_browser_would_send_it(v) for v in obj]
+    return obj
+
+
+def test_verification_survives_a_browser_round_trip_but_not_a_changed_number(client):
+    d = _apply(client)
+    through_js = _as_a_browser_would_send_it(d["artifact"])
+    assert through_js["inputs"]["monthly_income"] == 62000
+    assert isinstance(through_js["inputs"]["monthly_income"], int)
+    ok = client.post("/demo/api/verify", json={"artifact": through_js}).json()
+    assert ok["valid"] is True and ok["signature_valid"] is True and ok["merkle_root_valid"] is True
+
+    raised = copy.deepcopy(through_js)
+    raised["inputs"]["monthly_income"] = 72000
+    bad = client.post("/demo/api/verify", json={"artifact": raised}).json()
+    assert bad["valid"] is False and bad["signature_valid"] is False
+
+    nudged = copy.deepcopy(through_js)
+    nudged["minimal_counterfactuals"][0]["changes"][0]["to"] = 9801
+    assert client.post("/demo/api/verify", json={"artifact": nudged}).json()["valid"] is False
+
+    # a numeric field disclosed through the browser still verifies; a changed one does not
+    dis = client.get("/demo/api/disclose/%s/inputs" % d["decision_id"]).json()
+    sent = _as_a_browser_would_send_it(dis)
+    assert client.post("/demo/api/verify-disclosure", json={"disclosure": sent}).json()["valid"] is True
+    sent["value"]["monthly_income"] = 72000
+    assert client.post("/demo/api/verify-disclosure", json={"disclosure": sent}).json()["valid"] is False
+
+
+def test_zero_knowledge_proof_is_built_and_checked_on_the_server(client):
+    d = _apply(client)
+    body = {"decision_id": d["decision_id"],
+            "proposed_changes": [{"feature": "existing_emi_monthly", "to": 9800}]}
+    z = client.post("/demo/api/zk", json=body).json()
+    assert z["verified"] is True and z["implies_redecision"] == "approved"
+    assert z["forged_copy"]["verified"] is False
+    assert z["plain_redecision"]["result"] == "approved"
+    assert z["size_bytes"] > 10000 and z["prove_ms"] > z["plain_redecision"]["latency_ms"]
+    assert "existing_emi_monthly" in z["hidden_contested_values"]
+
+    # the summary must survive a browser: no integer beyond what JavaScript can hold
+    def too_big(o):
+        if isinstance(o, bool):
+            return False
+        if isinstance(o, int):
+            return abs(o) > 2 ** 53
+        if isinstance(o, dict):
+            return any(too_big(v) for v in o.values())
+        if isinstance(o, list):
+            return any(too_big(v) for v in o)
+        return False
+    assert not too_big(z)
+
+    # nothing true to prove for a change that no approving certificate covers
+    nothing = client.post("/demo/api/zk", json={
+        "decision_id": d["decision_id"],
+        "proposed_changes": [{"feature": "cibil_score", "to": 760}]})
+    assert nothing.status_code == 409
+
+
 def test_validation_errors_are_readable(client):
     r = client.post("/demo/api/apply", json={"application": dict(PRIYA, cibil_score=1200)})
     assert r.status_code == 422 and "cibil_score" in r.json()["detail"]
