@@ -1,0 +1,113 @@
+' Shared design system for the Phase-2 report diagrams (PlantUML).
+'
+' Design language (adopted from the approved reference mock):
+'   * a bold title block inside each figure (headline + grey subtitle)
+'   * tinted band containers: blue = primary / happy path, red = exception
+'   * white process cards with a navy chip number + OpenIconic icon
+'   * person-icon entity cards, gold cylinder stores with a layers icon
+'   * flow coding: solid blue = normal, dashed red = exception,
+'     dashed blue = data-store access; legend spells all of it out
+'
+' Palette: royal blue #1A56B0, deep navy #16325C, exception red #C62828,
+' band tints #EAF1FB / #FDECEA, store gold #FBF3DC on #B98F1F.
+
+skinparam dpi 300
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Verdana"
+skinparam defaultFontSize 12
+skinparam defaultFontColor #1B1F27
+
+skinparam TitleFontName "Verdana"
+skinparam TitleFontColor #16325C
+
+skinparam ArrowColor #1A56B0
+skinparam ArrowThickness 1.4
+skinparam ArrowFontSize 11
+skinparam ArrowFontColor #3D4757
+
+skinparam rectangle {
+  BorderColor #16325C
+  BorderThickness 1.2
+  BackgroundColor #FFFFFF
+  FontColor #1B1F27
+  roundCorner 10
+
+  roundCorner<<process>> 14
+  BackgroundColor<<process>> #FFFFFF
+  BorderColor<<process>> #16325C
+
+  roundCorner<<entity>> 10
+  BackgroundColor<<entity>> #FFFFFF
+  BorderColor<<entity>> #16325C
+
+  roundCorner<<entityred>> 10
+  BackgroundColor<<entityred>> #FFFFFF
+  BorderColor<<entityred>> #8E1B1B
+  FontColor<<entityred>> #8E1B1B
+
+  roundCorner<<procred>> 14
+  BackgroundColor<<procred>> #FDF3F2
+  BorderColor<<procred>> #C62828
+
+  roundCorner<<bandblue>> 12
+  BackgroundColor<<bandblue>> #EAF1FB
+  BorderColor<<bandblue>> #9DBBE8
+  FontColor<<bandblue>> #1A56B0
+
+  roundCorner<<bandred>> 12
+  BackgroundColor<<bandred>> #FDECEA
+  BorderColor<<bandred>> #F0B9B3
+  FontColor<<bandred>> #C62828
+
+  roundCorner<<assembler>> 12
+  BackgroundColor<<assembler>> #FBF3DC
+  BorderColor<<assembler>> #B98F1F
+}
+
+skinparam frame {
+  BorderColor #9DBBE8
+  BorderThickness 1.2
+  FontColor #1A56B0
+  FontSize 13
+  FontStyle bold
+  BackgroundColor #EAF1FB
+}
+
+skinparam database {
+  BorderColor #B98F1F
+  BackgroundColor #FBF3DC
+  FontColor #1B1F27
+}
+
+skinparam actor {
+  BorderColor #16325C
+  BackgroundColor #FFFFFF
+  FontColor #1B1F27
+}
+
+skinparam usecase {
+  BorderColor #16325C
+  BackgroundColor #FFFFFF
+  BorderThickness 1.2
+  FontColor #1B1F27
+  FontSize 12
+}
+
+skinparam legend {
+  BackgroundColor #FFFFFF
+  BorderColor #B9C2CE
+  FontSize 10
+  FontColor #3D4757
+}
+
+hide stereotype
+
+' Reusable label fragments -----------------------------------------------------
+!function $chip($n)
+!return "<back:#1A4FA3><color:#FFFFFF><b> " + $n + " </b></color></back>"
+!endfunction
+
+!function $chipred($n)
+!return "<back:#C62828><color:#FFFFFF><b> " + $n + " </b></color></back>"
+!endfunction

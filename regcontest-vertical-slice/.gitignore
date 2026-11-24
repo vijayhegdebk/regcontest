@@ -1,6 +1,8 @@
 .venv/
 __pycache__/
 *.pyc
-keys/          # generated signing keys (do not commit private keys)
-models/        # trained model artifacts (regenerate via scripts/train_xgb.py)
+# generated signing keys (do not commit private keys)
+keys/
+# trained model artifacts (regenerate via scripts/train_xgb.py)
+models/
 .pytest_cache/

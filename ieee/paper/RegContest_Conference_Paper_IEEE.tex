@@ -2,11 +2,14 @@
 %
 % !!! PRE-SUBMISSION BLOCKER — see ieee/SUBMISSION_CHECKLIST.md:
 % !!!  Second author set to "Pulkit Dwivedi" per author's instruction
-% !!!  (2026-07-29). The AFFILIATION ("Great Learning, Bengaluru") is still
-% !!!  externally unverified — no public record links this name to Great
-% !!!  Learning. Confirm spelling + affiliation + authorship consent with
-% !!!  the guide before submitting.
-% !!!  Author list decision: two authors only (GL programme mentors NOT
+% !!!  (2026-07-29). The second author now carries NO institutional
+% !!!  affiliation: the previous one was externally unverified, and the
+% !!!  author instructed (2026-08-22) that Great Learning is not to be
+% !!!  mentioned. FILL IN the guide's correct affiliation before submitting,
+% !!!  and confirm the surname spelling — it appears as "Dwivedi" here but
+% !!!  as "Dwedi" in the journal-paper \thanks block. Confirm authorship
+% !!!  consent too.
+% !!!  Author list decision: two authors only (programme mentors NOT
 % !!!  added) — author's instruction, 2026-07-29.
 %
 % Every number traces to committed runs:
@@ -40,13 +43,13 @@
 \author{%
 \IEEEauthorblockN{Vijay Hegde}
 \IEEEauthorblockA{\textit{Dept.\ of Computer Science and Engineering}\\
-\textit{PES University --- M.Tech (Data Science), with Great Learning}\\
+\textit{PES University}\\
+\textit{M.Tech in Data Science and Artificial Intelligence}\\
 Bengaluru, India\\
 vijayhegdebk@gmail.com}
 \and
 \IEEEauthorblockN{Pulkit Dwivedi}
 \IEEEauthorblockA{\textit{Project Guide}\\
-\textit{Great Learning}\\
 Bengaluru, India}
 }
 
@@ -66,7 +69,7 @@ contestability, algorithmic recourse, model extraction, monotone models, abstrac
 \textbf{Contributions.}
 \begin{enumerate}
 \item \textbf{Box certificates: sound re-decision without monotonicity (Sec.~\ref{sec:box}).} Prior constructions covered only monotone-directional features $F_\mu$, and on real credit data 50--70\% of mixed-feature contestations escalate structurally. We compute \emph{exact} per-tree score bounds over feature boxes (an abstract-interpretation/interval-bound-propagation argument specialised to tree ensembles, where it is exact per tree), ship the decisive boxes as signed certificates, and prove soundness (Thm.~\ref{thm:box}). Mixed-feature escalation falls from 69.2/75.3/82.3\% to 28.3/12.7/15.1\% on German/HELOC/Taiwan with no unsound decision observed (Fig.~\ref{fig:boxfloor}).
-\item \textbf{Leakage-minimal, cutoff-free artifacts (Sec.~\ref{sec:leakage}).} Certificates carry decision \emph{bands}, never raw scores, and the artifact no longer contains numeric cutoffs at all. We prove equal decision power (Prop.~\ref{prop:band}), that certificates leak no more than the answer channel (Thm.~\ref{thm:leak}), and a leakage \emph{lower bound}: any deterministic sound responder with the same coverage must disclose the same band map (Thm.~\ref{thm:lower}). The measured coverage--disclosure frontier (Fig.~\ref{fig:frontier}) makes the trade-off a design parameter.
+\item \textbf{Answer-channel-minimal, cutoff-free artifacts (Sec.~\ref{sec:leakage}).} Certificates carry decision \emph{bands}, never raw scores, and the artifact no longer contains numeric cutoffs at all. We prove equal decision power (Prop.~\ref{prop:band}), that certificates leak no more than the answer channel (Thm.~\ref{thm:leak}), and a leakage \emph{lower bound}: any deterministic sound responder with the same coverage must disclose the same band map (Thm.~\ref{thm:lower}). The measured coverage--disclosure frontier (Fig.~\ref{fig:frontier}) makes the trade-off a design parameter.
 \item \textbf{Placement theory with a robust arm (Sec.~\ref{sec:placement}).} Conclusive coverage is monotone submodular, so greedy placement is $(1{-}1/e)$-optimal (Thm.~\ref{thm:submod}); escalation on rays obeys an $O(1/k)$ law (Thm.~\ref{thm:gap}). With an adequately sized placement sample, greedy dominates uniform lattices at every budget (Fig.~\ref{fig:knob}); a robust placement \emph{heuristic} maximising worst-case coverage over an ambiguity set \cite{krause2008}---no optimality claimed---trades mean escalation for worst-case insurance.
 \item \textbf{Proven monotonicity (Sec.~\ref{sec:formal}).} A static per-split analysis proves assumption A3 for every shipped ensemble (80 models: 40 XGBoost, 40 LightGBM), replacing grid checks; the verifier ships with positive and negative controls.
 \item \textbf{Evidence (Sec.~\ref{sec:eval}).} Four datasets (three real; AUCs 0.736--0.797), 10 seeds, 95\% CIs, Holm-corrected paired tests with effect sizes; four contestation distributions including a binary-search adversary; component ablations that break named guarantees; DiCE baselines; a measured extraction attack (global and local); three banking products through one pipeline at portfolio scale; a single-host load curve; \textbf{309{,}600 evaluations with no unsound automatic decision observed}; and a Docker + one-command reproduction artifact.
@@ -186,6 +189,11 @@ Soundness forces $R(A,q)=b(s(q))$ for $q\in Q$; determinism makes $A\mapsto(R(A,
 \begin{remark}[Geometry side channel]
 \label{rem:geom}
 Certificate \emph{content} is one band each, but certificate \emph{geometry} can leak too. Uniform-lattice positions are a deterministic public function of $x^*$ and the feature ranges, so they leak nothing extra. Box certificates do: shipping only the decisive ones reveals which candidate box was decisive, at most $|F|\log_2(\rho{+}1)+\gamma$ bits for $\rho$ slab radii and $\gamma$ cubes ($\rho{=}4$, $\gamma{=}3$ here). Greedy and robust placements likewise leak through their chosen positions. We price this channel into the frontier rather than setting it aside.
+\end{remark}
+
+\begin{remark}[Scope of Thms.~\ref{thm:leak}--\ref{thm:lower}]
+\label{rem:scope}
+Both are statements about the \emph{content of the answer channel} under a deterministic, sound, artifact-only responder over the stated query set---not general privacy guarantees. Out of scope, and unmeasured here: timing, error and refusal behaviour, artifact size, certificate count, ordering and identifiers, drift-status responses, signature metadata, rate limits, correlations across artifacts issued to different customers, and adaptive multi-account attacks. Geometry is the one exception---out of the theorems' scope but quantified in Remark~\ref{rem:geom} and priced into the frontier. A serving stack leaking through any of the others can disclose more than these bounds allow; closing them is deployment work we do not claim.
 \end{remark}
 
 \textbf{The coverage--disclosure frontier.} Worst-case disclosure is $\log_2 3$ bits per shipped certificate plus the Remark~\ref{rem:geom} geometry term; Fig.~\ref{fig:frontier} plots measured auto-decided coverage against that total. Two readings matter. First, contestability and confidentiality form a curve an institution picks a point on, not a dilemma. Second---and this is the operationally useful result---the band+box artifact sits \emph{above} the dominance-only curve on every dataset even after paying its geometry cost. On synthetic it reaches 83.2\% coverage at 42 bits, where the uniform lattice buys 51.0\% at 63 bits and only 59.0\% at 127; on HELOC, 91.2\% at 112 bits against 66.8\% at 127. Box certificates do not merely move along the frontier; they move it.
@@ -351,7 +359,7 @@ Box certificates cover neighbourhoods of the decision point, not the whole space
 Contestability-by-construction now stands on four legs: exact box bounds that free the sound region from monotonicity; artifacts that provably disclose nothing beyond their own answers, with the coverage--disclosure trade-off measured as a frontier; placement with optimality and robustness guarantees; and 309{,}600 adversarially sampled evaluations on four datasets, three products and two model families without a single unsound automatic decision. A bank can hand every rejected customer a signed, drift-guarded, machine-checkable promise---and now it can price, in bits, exactly what that promise discloses.
 
 \section*{Acknowledgment}
-This work was carried out as the M.Tech (Data Science) project of the first author at PES University with Great Learning, Bengaluru.
+This work was carried out as the M.Tech in Data Science and Artificial Intelligence project of the first author at PES University, Bengaluru.
 
 \begin{thebibliography}{40}
 \bibitem{sudjianto2026} L.~Szpruch, A.~Sudjianto, T.~Bhatti, and G.~Ang, ``Scalable runtime governance for agentic AI in financial services,'' SSRN working paper 6567199, Apr.\ 2026.

@@ -1,0 +1,10 @@
+\contentsline {figure}{Figure 3.1: RegContest two-plane architecture. Shaded blocks are the certificate machinery added in this phase}{17}{section*.20}%
+\contentsline {figure}{Figure 3.2: Level-0 (context) data flow diagram.}{18}{section*.21}%
+\contentsline {figure}{Figure 3.3: Level-1 data flow diagram of the decision-time plane.}{19}{section*.21}%
+\contentsline {figure}{Figure 3.4: Level-1 data flow diagram of the contest-time re-decisioning plane.}{19}{section*.21}%
+\contentsline {figure}{Figure 3.5: Use case diagram for the two runtime planes.}{20}{section*.22}%
+\contentsline {figure}{Figure 6.1: Escalation on the random battery - witness mode, dominance certificates, and the band+box artifact}{31}{section*.42}%
+\contentsline {figure}{Figure 6.2: Mixed-feature escalation - dominance certificates alone versus the band+box artifact (10 seeds, 95}{32}{section*.43}%
+\contentsline {figure}{Figure 6.3: Extraction surrogate fidelity by leak channel, global and local (10 seeds, 95\% CIs).}{33}{section*.44}%
+\contentsline {figure}{Figure 6.4: The measured contestability-confidentiality frontier, geometry side channel included; stars mark t}{34}{table.8}%
+\contentsline {figure}{Figure 6.5: Escalation against certificate budget k for uniform, greedy and robust placement, per dataset (10-}{37}{section*.49}%

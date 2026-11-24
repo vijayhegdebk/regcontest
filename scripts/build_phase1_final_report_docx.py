@@ -158,7 +158,7 @@ doc.add_page_break()
 para("ACKNOWLEDGEMENT", WD_ALIGN_PARAGRAPH.CENTER, bold=True, size=16, after=16, before=10)
 para(f"I would like to express my gratitude to {GUIDE}, my project guide, for his continuous "
      "guidance and support. I am also thankful to the project coordinators of the M.Tech "
-     "(Data Science) programme, run jointly by PES University and Great Learning, for their help "
+     "in Data Science and Artificial Intelligence programme at PES University, for their help "
      "throughout the process. I take this opportunity to thank the Chairperson of the Department "
      "of CSE, PES University, for the support and guidance. I am grateful to the Dean of Faculty "
      "and the university leadership for the opportunities provided. Finally, I extend heartfelt "

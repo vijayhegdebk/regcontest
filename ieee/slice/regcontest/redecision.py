@@ -184,6 +184,50 @@ def redecide(artifact, changes: List[Dict], mode: str = "certificates",
                 "approval not provable without the model", t0, metrics=_metrics(clauses2))
 
 
+class CutoffBearingArtifact(Exception):
+    """Raised when a cutoff-free re-decision is asked to read a cutoff-bearing artifact."""
+
+
+def redecide_cutoff_free(artifact, changes: List[Dict],
+                         current: Optional[Dict] = None) -> Dict:
+    """Strict cutoff-free re-decision.
+
+    `redecide()` above is permissive: it serves band/box artifacts and the older
+    raw-score artifacts through one entry point, and for the latter it falls back
+    to the manifest's numeric cutoffs when the artifact carries none. That
+    fallback is correct for the raw-score channel, but it means `redecide()`
+    alone cannot witness the cutoff-free property — the runtime still has a path
+    that reads thresholds.
+
+    This entry point closes that gap, so the claim is enforced rather than
+    documented:
+
+      * it REFUSES any artifact carrying `score_certificates` or
+        `decision_cutoffs`, rather than silently taking the raw-score path;
+      * it decides from band labels and box membership only, so no numeric
+        threshold is read from the artifact OR from the manifest.
+
+    The bank-side manifest still holds cutoffs — it must, to score new
+    applications — but nothing on this path consults them. Bands were assigned
+    against those cutoffs once, at generation time, on the bank's side.
+
+    Raises CutoffBearingArtifact if the artifact is not cutoff-free.
+    """
+    a = artifact if isinstance(artifact, dict) else artifact.model_dump()
+    leaked = [f for f in ("score", "decision_cutoffs", "score_certificates")
+              if a.get(f) is not None]
+    if leaked:
+        raise CutoffBearingArtifact(
+            f"artifact carries cutoff-bearing field(s) {leaked}; use redecide() for "
+            "raw-score artifacts, or strip them with "
+            "assembler.to_cutoff_free_artifact() first")
+    if not (a.get("band_certificates") or a.get("box_certificates")):
+        raise CutoffBearingArtifact(
+            "artifact carries neither band nor box certificates; there is nothing "
+            "for a cutoff-free runtime to decide from")
+    return redecide(a, changes, mode="certificates", current=current)
+
+
 def _metrics(clauses: List[Dict]) -> Dict[str, float]:
     return {c.get("metric_id") or c["clause_id"]: c["actual_value"] for c in clauses}
 

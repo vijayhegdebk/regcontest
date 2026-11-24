@@ -1,0 +1,69 @@
+{
+  "archived_at": "2026-08-26T00:01:18",
+  "reason": "snapshot taken immediately before re-running with corrected box bounds. These files were produced by the pre-fix bounder, whose outward rounding used float64 unit roundoff against a float32 scorer and pruned split ties in float64. Bounds could therefore exclude the true score. Every headline figure in the report, papers, deck and notebook as built on 2026-08-25 derives from these files.",
+  "files": [
+    {
+      "file": "heloc_drops.json",
+      "bytes": 718,
+      "sha256": "fba04e5a44bfabefbab9f4b60dafe9358b858c51e6819e136f318dfb4a5b74e9"
+    },
+    {
+      "file": "heloc_retention_study.json",
+      "bytes": 54528,
+      "sha256": "6455c729902caa90436758aa262cb26b373058366e671f0b00cd88890776fd4f"
+    },
+    {
+      "file": "index.json",
+      "bytes": 1812,
+      "sha256": "9287c1f70a36a92850436d7a764b84a1673f4d485da202d9ee7a09fd67928a17"
+    },
+    {
+      "file": "load_test.json",
+      "bytes": 712,
+      "sha256": "e249dda5ec36d7a600facd67080947e57d992c79496123ee9ed82a9269a5319b"
+    },
+    {
+      "file": "mesh.json",
+      "bytes": 1207,
+      "sha256": "07b419e83370f612f81f38780e085afccf0ae85a156621e7f1aa22c21da5ca55"
+    },
+    {
+      "file": "multiproduct.json",
+      "bytes": 1521,
+      "sha256": "6ab28300d6d3b422d84b264c0a10dc69c7230e5425ce22cb6257b2fada9dc94f"
+    },
+    {
+      "file": "results.json",
+      "bytes": 259752,
+      "sha256": "88a31c0c6ef956ad939ec25876526514b16babc64f194fdf8421c211ee37ed29"
+    },
+    {
+      "file": "timing.json",
+      "bytes": 354,
+      "sha256": "077778e0a16b0ce9bdee601954111f0ee63a5f31910c370a743fa77b81e716bf"
+    }
+  ],
+  "commit": "54215a445e6a2611ac616b6988947cd30373a4cb",
+  "branch": "main",
+  "tree_dirty": true,
+  "dirty_path_count": 68,
+  "environment": {
+    "python": "3.10.6",
+    "platform": "Windows 10",
+    "numpy": "2.2.6",
+    "scipy": "1.15.3",
+    "xgboost": "3.2.0",
+    "lightgbm": "4.7.0",
+    "sklearn": "1.7.2"
+  },
+  "grand_totals": {
+    "evaluations": 309600,
+    "unsound": 0
+  },
+  "datasets": [
+    "german",
+    "heloc",
+    "synthetic",
+    "taiwan"
+  ]
+}

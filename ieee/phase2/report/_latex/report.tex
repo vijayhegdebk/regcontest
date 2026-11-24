@@ -1,48 +1,68 @@
-\documentclass[11pt,a4paper]{article}
+\documentclass[12pt,a4paper]{article}
 \usepackage{fontspec}
 \usepackage[margin=1in]{geometry}
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{array}
 \usepackage{longtable}
 \usepackage{float}
 \usepackage{amsmath,amssymb}
 \usepackage{verbatim}
 \usepackage{xcolor}
-\usepackage[hidelinks]{hyperref}
+\definecolor{linknavy}{HTML}{1A3E75}
+\usepackage[colorlinks=true,linkcolor=linknavy,citecolor=linknavy,urlcolor=linknavy]{hyperref}
 
 \setmainfont{Times New Roman}
 \newfontfamily\codefont{Consolas}[Scale=0.72]
 \definecolor{navy}{HTML}{0F2447}
 
+% Exemplar format: TNR 12pt body at 1.5 line spacing, 16pt bold chapter
+% headings, 14pt bold section headings.
+\linespread{1.241}
+
 \makeatletter
 \renewcommand{\section}{\@startsection{section}{1}{0pt}
-  {12pt plus 3pt minus 2pt}{6pt}{\normalfont\Large\bfseries\color{navy}}}
+  {12pt plus 3pt minus 2pt}{6pt}{\normalfont\fontsize{16}{19.2}\selectfont\bfseries\color{navy}}}
 \renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}
-  {10pt plus 2pt minus 2pt}{4pt}{\normalfont\large\bfseries\color{navy}}}
+  {10pt plus 2pt minus 2pt}{4pt}{\normalfont\fontsize{14}{16.8}\selectfont\bfseries\color{navy}}}
 \makeatother
 
 \pagestyle{plain}
+
+% Full-page border frame on every shipped page ("square" page format required
+% by the department; drawn with kernel shipout hooks -- no extra packages).
+\newlength\pgframemargin \setlength\pgframemargin{24pt}
+\newlength\pgframew \setlength\pgframew{\dimexpr\paperwidth-2\pgframemargin\relax}
+\newlength\pgframeh \setlength\pgframeh{\dimexpr\paperheight-2\pgframemargin\relax}
+\AddToHook{shipout/background}{%
+  \put(\pgframemargin,\dimexpr\pgframemargin-\paperheight\relax){%
+    \setlength\fboxsep{0pt}\setlength\fboxrule{0.8pt}%
+    \fbox{\vbox to\pgframeh{\vss\hbox to\pgframew{\hss}}}}}
+
 \setlength{\parskip}{5pt}\setlength{\parindent}{0pt}
+% Loosen justification before letting an unbreakable token (an arXiv id, a
+% long identifier) overflow the right margin.
+\setlength{\emergencystretch}{3em}
 \setcounter{tocdepth}{2}\setcounter{secnumdepth}{0}
 \makeatletter
 \begin{document}
 
-\begin{titlepage}\centering
-\vspace*{1.5cm}
-{\Large\bfseries Research Report on\par}\vspace{8mm}
-{\LARGE\bfseries ``RegContest: Contestability-by-Construction for Regulated Banking AI''\par}\vspace{4mm}
-{\large\itshape Leakage-Minimal Artifacts with Certified Box Bounds: Sound Model-Free Re-Decisioning on Four Credit Datasets (IEEE Research Track)\par}\vspace{12mm}
-An extension of the Project Phase -- 2 dissertation of the degree of\par\vspace{3mm}
+\begin{titlepage}\centering\linespread{1}\selectfont
+\vspace*{0cm}
+\includegraphics[width=2.1cm]{D:/mtech/4sem/workspace/files/regcontest-repo/ieee/phase2/report/pes_logo.png}\\[2mm]
+{\Large\bfseries Dissertation on\par}\vspace{3mm}
+{\LARGE\bfseries ``RegContest: Contestability-by-Construction for Regulated Banking AI''\par}\vspace{3mm}
+{\large\itshape Leakage-Minimal Artifacts with Certified Box Bounds: Sound Model-Free Re-Decisioning on Four Credit Datasets\par}\vspace{3mm}
+Submitted in partial fulfilment of the requirements for the award of degree of\par\vspace{2mm}
 {\Large\bfseries Master of Technology\par}
 in\par
-{\Large\bfseries Data Science\par}\vspace{6mm}
-{\large\bfseries IEEE Research Track --- Phase 2\par}\vspace{10mm}
+{\Large\bfseries Data Science and Artificial Intelligence\par}\vspace{4mm}
+{\large\bfseries Project Phase -- 2\par}\vspace{4mm}
 \emph{Submitted by:}\par\vspace{2mm}
-{\large\bfseries Vijay Hegde\par}{\bfseries PES2PGE24DS217\par}\vspace{8mm}
+{\large\bfseries Vijay Hegde BK\par}{\bfseries PES2PGE24DS217\par}\vspace{3mm}
 Under the guidance of\par
-{\bfseries Pulkit Dwivedi\par}Project Guide\par
-{\small Great Learning (affiliation to be confirmed before submission)\par}\vspace{8mm}
-{\bfseries July 2026 -- August 2026\par}\vspace{12mm}
+{\bfseries Dr. Pulkit Dwivedi\par}Project Guide\par PES University\par\vspace{3mm}
+{\bfseries May 2026 -- October 2026\par}\vspace{3mm}
 {\bfseries DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING\par
 FACULTY OF ENGINEERING\par PES UNIVERSITY\par}
 {\small (Established under Karnataka Act No. 16 of 2013)\par
@@ -50,56 +70,64 @@ Electronic City, Hosur Road, Bengaluru -- 560 100, Karnataka, India\par}
 \end{titlepage}
 
 \clearpage
+\begingroup\linespread{1}\selectfont
 \begin{center}
+\includegraphics[width=2.1cm]{D:/mtech/4sem/workspace/files/regcontest-repo/ieee/phase2/report/pes_logo.png}\\[4mm]
 {\bfseries PES UNIVERSITY}\par{\small (Established under Karnataka Act No. 16 of 2013)\par
 Electronic City, Hosur Road, Bengaluru -- 560 100, Karnataka, India\par}\vspace{6mm}
 {\bfseries FACULTY OF ENGINEERING}\par\vspace{6mm}
 {\LARGE\bfseries CERTIFICATE}\par\vspace{6mm}
-\emph{This is to certify that the research report entitled}\par\vspace{2mm}
+\emph{This is to certify that the dissertation entitled}\par\vspace{2mm}
 {\bfseries ``RegContest: Contestability-by-Construction for Regulated Banking AI''}\par\vspace{2mm}
-\emph{is a bonafide record of research work carried out by}\par\vspace{2mm}
-{\large\bfseries Vijay Hegde\quad(PES2PGE24DS217)}\par\vspace{4mm}
+\emph{is a bonafide work carried out by}\par\vspace{2mm}
+{\large\bfseries Vijay Hegde BK\quad(PES2PGE24DS217)}\par\vspace{4mm}
 \end{center}
-as an extension of the Fourth Semester Project Phase - 2 in the Program of Study - Master of Technology in Data Science under the rules and regulations of PES University, Bengaluru, during the period July 2026 -- August 2026. The graded Project Phase - 2 dissertation was submitted separately; this report documents the subsequent research undertaken on the IEEE publication track. Every quantitative result herein traces to a committed, seeded experimental run accompanying the report.
+in partial fulfilment for the completion of Fourth Semester Project Phase - 2 in the Program of Study - Master of Technology in Data Science and Artificial Intelligence under the rules and regulations of PES University, Bengaluru, during the period May 2026 -- October 2026. It is certified that all corrections and suggestions indicated for internal assessment have been incorporated in the report. The dissertation has been approved as it satisfies the fourth-semester academic requirements in respect of project work. Every quantitative result herein traces to a committed, seeded experimental run accompanying the report.
 \vspace{10mm}
 \begin{longtable}{p{0.3\linewidth}p{0.3\linewidth}p{0.3\linewidth}}
 \toprule
 \textbf{Signature} & \textbf{Signature} & \textbf{Signature} \\ \midrule
-Pulkit Dwivedi\newline Project Guide & Chairperson\newline Dept.\ of CSE & Dean of Faculty \\
+Dr. Pulkit Dwivedi\newline Project Guide & Chairperson\newline Dept.\ of CSE & Dean of Faculty \\
 \bottomrule
 \end{longtable}
-\vspace{6mm}\noindent\textbf{External Review}\par\vspace{3mm}
+\vspace{6mm}\noindent\textbf{External Viva}\par\vspace{3mm}
 Name of the Examiners \hfill Signature with Date\par\vspace{4mm}
 1.\ \rule{6cm}{0.4pt} \hfill \rule{6cm}{0.4pt}\par\vspace{4mm}
 2.\ \rule{6cm}{0.4pt} \hfill \rule{6cm}{0.4pt}\par
+\endgroup
 
 \clearpage
 \begin{center}{\LARGE\bfseries DECLARATION}\end{center}
 
-I hereby declare that the research reported in ``RegContest: Contestability-by-Construction for Regulated Banking AI'' has been carried out by me under the guidance of Pulkit Dwivedi during the period July 2026 -- August 2026, as an extension of my Project Phase - 2 work in the Master of Technology (Data Science) programme of PES University, Bengaluru. The graded Phase - 2 dissertation was submitted separately and remains unmodified; this report documents subsequent research on the IEEE publication track. All literature, datasets, tools and sources referred to in this work have been duly acknowledged and cited. No result has been fabricated: every quantitative figure reported here is a real measurement produced by the accompanying reference implementation on disclosed synthetic data or public credit datasets, is reproducible via the accompanying artifact, and is indexed claim-by-claim in the claims ledger. Work that was designed but not executed - the pre-registered expert-panel study, any bank pilot or production deployment - is explicitly stated as not done and no result is claimed for it.
+I hereby declare that the work reported in ``RegContest: Contestability-by-Construction for Regulated Banking AI'' has been carried out by me under the guidance of Dr. Pulkit Dwivedi during the period May 2026 -- October 2026, as my Project Phase - 2 work in the Master of Technology in Data Science and Artificial Intelligence programme of PES University, Bengaluru. The matter embodied in this report has not been submitted to any other university or institution for the award of any degree. All literature, datasets, tools and sources referred to in this work have been duly acknowledged and cited. No result has been fabricated: every quantitative figure reported here is a real measurement produced by the accompanying reference implementation on disclosed synthetic data or public credit datasets, is reproducible via the accompanying artifact, and is indexed claim-by-claim in the claims ledger. Work that was designed but not executed - the pre-registered expert-panel study, any bank pilot or production deployment - is explicitly stated as not done and no result is claimed for it.
 \vspace{10mm}
 
-PES2PGE24DS217\textbackslash{}qquad Vijay Hegde
+\noindent\includegraphics[width=2.6cm]{D:/mtech/4sem/workspace/files/regcontest-repo/ieee/phase2/report/signature.png}\par\vspace{1mm}
+
+\noindent\textbf{Vijay Hegde BK}\quad PES2PGE24DS217
 
 Place: Bengaluru
 
-Date:
+Date: 12 September 2026
 
 \clearpage
 \begin{center}{\LARGE\bfseries ACKNOWLEDGEMENT}\end{center}
 
-I would like to express my sincere gratitude to my guide, Pulkit Dwivedi, for the continuous guidance, critical review and encouragement provided through both project phases and this research extension. The claims-audit discipline this project follows - that no result may be presented without a committed run behind it - owes much to that review process.
+I would like to express my sincere gratitude to my guide, Dr. Pulkit Dwivedi, for the continuous guidance, critical review and encouragement provided through both project phases and this research extension. The claims-audit discipline this project follows - that no result may be presented without a committed run behind it - owes much to that review process.
 
-I am grateful to the project coordinators and mentors of the M.Tech (Data Science) programme, jointly run by PES University and Great Learning, and to the Chairperson, Department of Computer Science and Engineering, and the Dean of the Faculty of Engineering, PES University, for the department's support.
+I am grateful to the project coordinators and mentors of the M.Tech in Data Science and Artificial Intelligence programme at PES University, and to the Chairperson, Department of Computer Science and Engineering, and the Dean of the Faculty of Engineering, PES University, for the department's support.
 
 Finally, I thank my family and friends for their patience and support through the many evenings this work consumed.
 
 \clearpage
 \begin{center}{\LARGE\bfseries ABSTRACT}\end{center}
 
-Banking decisions made by artificial-intelligence systems face regulatory disclosure and redress obligations but no decision-time contestation mechanism: the Reserve Bank of India's Guidelines on Digital Lending (Section 6) mandate a grievance-redressal channel, Article 86 of the EU AI Act a right to explanation, and the US FCRA/ECOA adverse-action regime a notice of reasons -- none prescribes a decision-time mechanism, and none should be read as mandating the particular design proposed here. Two obstacles have kept such mechanisms out of production: soundness (answering a contestation without the model risks answering wrongly) and confidentiality (any artifact rich enough to answer is a potential model-extraction oracle). This research phase resolves a large part of both. First, box certificates - exact tree-ensemble score bounds over feature boxes, computed by branch pruning that is exact per tree - remove the monotonicity assumption from the sound re-decidable region: on mixed-feature contestations drawn from all model features, escalation falls from 69.2/75.3/82.3\% to 28.3/12.7/15.1\% on German Credit, FICO HELOC and Taiwan Default respectively. Second, the artifact is made leakage-minimal and cutoff-free: certificates carry decision bands rather than raw scores, with a proof of equal decision power, a proof that the artifact leaks no more than its own answer channel, and an information-theoretic lower bound showing any deterministic sound responder with equal coverage must disclose the same band map. Certificate placement receives a theory (submodular coverage with a greedy (1-1/e) guarantee and an O(1/k) escalation law), scorer monotonicity is proven statically for all eighty shipped models, and box soundness is additionally machine-checked in Lean 4. Across four credit datasets (three real, AUC 0.736-0.797), ten seeds, Holm-corrected paired tests and effect sizes exceeding d = 5, no unsound automatic decision was observed in 309,600 tested evaluations. Artifact-generation overhead is 22.0 ms at the 95th percentile (median of five runs) and contest-time re-decision remains sub-millisecond. Three banking products run at portfolio scale through the identical pipeline. Three negative results are reported alongside - a global box mesh that does not scale, a witness-cache index that does not hit, and a proposed robustness bound that is false - because publishing what failed is what makes the rest checkable. The pre-registered expert-panel study and any deployment remain not done and are not claimed.
+Banking decisions made by artificial-intelligence systems face regulatory disclosure and redress obligations, yet no mechanism exists for contesting such a decision at the moment it is made. The Reserve Bank of India's Guidelines on Digital Lending (Section 6) mandate a grievance-redressal channel, Article 86 of the EU AI Act a right to explanation, and the US FCRA/ECOA adverse-action regime a notice of reasons. None of these prescribes a decision-time mechanism, and none should be read as mandating the particular design proposed here. Two obstacles have kept such mechanisms out of production. The first is soundness, because answering a contestation without the model risks answering it wrongly. The second is confidentiality, because any artifact rich enough to answer is a potential model-extraction oracle. This research phase resolves a large part of both. First, box certificates remove the monotonicity assumption from the sound re-decidable region. These are exact tree-ensemble score bounds over feature boxes, computed by branch pruning that is exact per tree. On mixed-feature contestations drawn from all model features, escalation falls from 69.2/75.3/82.3\% to 28.3/12.7/15.1\% on German Credit, FICO HELOC and Taiwan Default respectively. Second, the artifact is made leakage-minimal and cutoff-free. Certificates carry decision bands rather than raw scores, supported by a proof of equal decision power, a proof that the artifact leaks no more than its own answer channel, and an information-theoretic lower bound showing that any deterministic sound responder with equal coverage must disclose the same band map. Certificate placement receives a theory of its own, namely submodular coverage with a greedy (1-1/e) guarantee and an O(1/k) escalation law. Scorer monotonicity is proven statically for all eighty shipped models, and box soundness is additionally machine-checked in Lean 4. Across four credit datasets (three real, AUC 0.736-0.797), ten seeds, Holm-corrected paired tests and effect sizes exceeding d = 5, no unsound automatic decision was observed in 309,600 tested evaluations. Artifact-generation overhead is 22.0 ms at the 95th percentile (median of five runs) and contest-time re-decision remains sub-millisecond. Three banking products run at portfolio scale through the identical pipeline. Three negative results are reported alongside the positive ones: a global box mesh that does not scale, a witness-cache index that does not hit, and a proposed robustness bound that is false. They are included because a reader cannot calibrate the positive results without them. The pre-registered expert-panel study and any deployment remain not done and are not claimed.
 
 \emph{Keywords: contestability, algorithmic recourse, model extraction, monotone models, interval bound propagation, box certificates, leakage lower bound, Lean 4, regulated AI, credit decisioning.}
+
+\def\ps@pesfoot{\def\@oddhead{}\def\@evenhead{}\def\@oddfoot{\footnotesize Dept.\ of CSE\hfil May 2026 -- October 2026\hfil\thepage}\let\@evenfoot\@oddfoot}
+\pagestyle{pesfoot}
 
 \clearpage
 \tableofcontents
@@ -113,11 +141,11 @@ Banking decisions made by artificial-intelligence systems face regulatory disclo
 
 \section{1.1  Background}
 
-An automated adverse credit decision is among the highest-stakes interactions a person has with an algorithmic system, yet the affected applicant rarely receives a precise, actionable, verifiable account of what would change the outcome. Regulators require adjacent protections - RBI Digital Lending Guidelines Section 6 a grievance-redressal channel, EU AI Act Article 86 a right to explanation, the US FCRA/ECOA adverse-action regime a notice of reasons - but none specifies a decision-time contestation mechanism, and none should be read as mandating the particular design proposed here.
+An automated adverse credit decision is among the highest-stakes interactions a person has with an algorithmic system, yet the affected applicant rarely receives a precise, actionable, verifiable account of what would change the outcome. Regulators require adjacent protections: RBI Digital Lending Guidelines Section 6 [\hyperlink{bibref:24}{24}] a grievance-redressal channel, EU AI Act Article 86 [\hyperlink{bibref:25}{25}] a right to explanation, and the US FCRA/ECOA adverse-action regime [\hyperlink{bibref:23}{23}] a notice of reasons. None of them specifies a decision-time contestation mechanism, and none should be read as mandating the particular design proposed here.
 
-\section{1.2  Relation to the Graded M.Tech Phases}
+\section{1.2  Relation to Project Phase - 1}
 
-Project Phases 1 and 2 delivered and evaluated the RegContest vertical slice on disclosed synthetic data: gated artifact emission bound clause-by-clause to RBI Section 6, Ed25519 signing with Merkle selective disclosure, a graded drift detector, and a re-decisioning runtime with a soundness theorem over a monotone re-decidable region. That record is submitted, graded and frozen. A hostile expert review of the resulting paper identified two structural limitations: the sound region covered only monotone-directional features, and signed score certificates constituted a model-extraction oracle. The IEEE research track - isolated in the repository under ieee/ so the graded record is untouched - was created to answer both on real public credit data. This report documents that work.
+Project Phase 1 delivered and evaluated the RegContest vertical slice on disclosed synthetic data: gated artifact emission bound clause-by-clause to RBI Section 6, Ed25519 signing with Merkle selective disclosure, a graded drift detector, and a re-decisioning runtime with a soundness theorem over a monotone re-decidable region. An expert review of the resulting paper identified two structural limitations: the sound region covered only monotone-directional features, and signed score certificates constituted a model-extraction oracle. Phase 2 answers both on real public credit data: box certificates remove the monotonicity restriction, and cutoff-free band artifacts close the extraction channel. This report documents that work.
 
 \section{1.3  Problem Statement}
 
@@ -125,7 +153,8 @@ Design and evaluate a decision-time contestability mechanism whose automatic re-
 
 \section{1.4  Objectives}
 
-\begin{longtable}{p{0.20\linewidth}p{0.36\linewidth}p{0.36\linewidth}}
+\begingroup\setlength{\tabcolsep}{6pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.24\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.37\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.37\linewidth-2\tabcolsep\relax}}
 \toprule
 \textbf{\#} & \textbf{Objective} & \textbf{Status} \\
 \midrule
@@ -139,11 +168,16 @@ O6 & Establish deployability at concurrency & Partially - single-host curve; no 
 O7 & Human-subject validation of contestability & NOT DONE - pre-registered only, stated as such \\
 \bottomrule
 \end{longtable}
+\endgroup
 
 \begin{center}\footnotesize\emph{Table 1.1: Phase objectives and verified status.}\end{center}
 \addcontentsline{lot}{table}{Table 1.1: Phase objectives and verified status.}
 
-\section{1.5  Organisation of the Report}
+\section{1.5  Scope of the Project}
+
+In scope: the decision-and-contest pipeline for three retail banking products (personal loan, card-limit change, overdraft) driven by declarative manifests; band and box certificates, the recourse-drift guard, Merkle selective disclosure and per-agent provenance; and the full measurement programme over four credit datasets (one disclosed synthetic, three public) at ten seeds per configuration, with every reported number traced to a committed run. Out of scope, and stated as such wherever relevant: bank deployment or pilot integration, the pre-registered expert-panel study E7 (designed, not run), zero-knowledge disclosure predicates, and production-grade serving infrastructure. Section 8.2 lists the non-claims exhaustively.
+
+\section{1.6  Organisation of the Report}
 
 Chapter 2 surveys the literature. Chapter 3 gives the system requirement specification. Chapter 4 presents the methodology and the full formal development with complete proofs. Chapter 5 details the implementation. Chapter 6 reports all measured results, including the negative results. Chapter 7 discusses their significance and limits. Chapter 8 concludes and sets out future work. Appendices A-J carry the artifact schema, the mechanised proof source, per-seed results, data cards, the unrun pre-registration, the claims ledger, reproduction commands, the threat model, the test suite and the core source listings.
 
@@ -152,32 +186,78 @@ Chapter 2 surveys the literature. Chapter 3 gives the system requirement specifi
 
 \section{2.1  Bank-side Runtime Governance}
 
-Runtime-governance frameworks for agentic and model-driven finance (Szpruch, Sudjianto et al.; the MI9 framework; governance-as-a-service; SR 11-7 model-risk practice) supervise institutions' models and agents, but are institution-facing: none emits a customer-facing, decision-bound artifact.
+Runtime-governance frameworks for agentic and model-driven finance (Szpruch, Sudjianto et al. [\hyperlink{bibref:1}{1}]; the MI9 framework [\hyperlink{bibref:2}{2}]; governance-as-a-service [\hyperlink{bibref:3}{3}]; machine-readable policy cards [\hyperlink{bibref:4}{4}]; SR 11-7 model-risk practice) supervise institutions' models and agents, but are institution-facing: none emits a customer-facing, decision-bound artifact.
 
 \section{2.2  Contestability Theory and Measurement}
 
-The contestability-assessment line scores deployed systems post hoc; Leofante et al. argue contestable AI needs computational argumentation; Schmude et al. connect explainability and contestability in public-sector regulation. None enacts contestation inside the decision loop.
+The contestability-assessment line scores deployed systems post hoc [\hyperlink{bibref:5}{5}]; Leofante et al. [\hyperlink{bibref:6}{6}] argue contestable AI needs computational argumentation; Schmude et al. [\hyperlink{bibref:7}{7}] connect explainability and contestability in public-sector regulation. None enacts contestation inside the decision loop.
 
 \section{2.3  Recourse and Its Fragility}
 
-Counterfactual explanation (Wachter et al.), actionable recourse (Ustun et al.), DiCE (Mothilal et al.) and the recourse survey literature supply the recourse vocabulary. Its fragility under model and policy change is documented (ROAR; Rawal et al.; De Toni et al., 'time can invalidate algorithmic recourse') - precisely the failure mode RegContest's drift guard operationalises and this phase's DiCE experiment reproduces (39-45\% silent invalidation on real data).
+Counterfactual explanation (Wachter et al. [\hyperlink{bibref:9}{9}]), actionable recourse (Ustun et al. [\hyperlink{bibref:10}{10}]), DiCE (Mothilal et al. [\hyperlink{bibref:11}{11}]) and the recourse survey literature [\hyperlink{bibref:12}{12}] supply the recourse vocabulary. Its fragility under model and policy change is documented (ROAR [\hyperlink{bibref:13}{13}]; Rawal et al. [\hyperlink{bibref:14}{14}]; De Toni et al. [\hyperlink{bibref:8}{8}], 'time can invalidate algorithmic recourse'). This is the failure mode that RegContest's drift guard operationalises and that this phase's DiCE experiment reproduces (39-45\% silent invalidation on real data).
 
 \section{2.4  Model Extraction via Explanations}
 
-Tramer et al. extract models from prediction APIs; Milli et al. from explanations; Aivodji et al. specifically from counterfactual explanations. This strand motivates the leakage treatment: no prior contestability proposal engages it.
+Tramer et al. [\hyperlink{bibref:15}{15}] extract models from prediction APIs; Milli et al. [\hyperlink{bibref:16}{16}] from explanations; Aivodji et al. [\hyperlink{bibref:17}{17}] specifically from counterfactual explanations. This strand motivates the leakage treatment: no prior contestability proposal engages it.
 
 \section{2.5  Monotone and Verified Models}
 
-Monotone classification (Daniels and Velikova), counterexample-guided monotonicity verification (COMET), and constructive constraints in XGBoost/LightGBM supply the dominance machinery. The box certificates in this phase are interval bound propagation specialised to tree ensembles, where the per-tree bound is exact - the property that makes certificates usefully tight.
+Monotone classification (Daniels and Velikova [\hyperlink{bibref:18}{18}]), counterexample-guided monotonicity verification (COMET [\hyperlink{bibref:19}{19}]), and constructive constraints in XGBoost/LightGBM [\hyperlink{bibref:20}{20}] supply the dominance machinery. The box certificates in this phase are interval bound propagation specialised to tree ensembles, where the per-tree bound is exact, which is the property that makes certificates usefully tight.
 
 \section{2.6  Summary of the Gap}
 
-RegContest remains, to the best of our knowledge, the only system that is simultaneously customer-facing, regulation-bound, runtime-enforced, provably sound in re-decision, and analysed for leakage - and, after this phase, the only one whose sound region does not require monotonicity.
+RegContest remains, to the best of our knowledge, the only system that is simultaneously customer-facing, regulation-bound, runtime-enforced, provably sound in re-decision, and analysed for leakage. After this phase it is also the only one whose sound region does not require monotonicity.
 
 \clearpage
 \section{3  SYSTEM REQUIREMENT SPECIFICATION}
 
-\section{3.1  Functional Requirements}
+\section{3.1  System Overview and Architecture}
+
+Figure 3.1 shows the two-plane architecture. At decision time, the only time the model may be called, an application passes through intake and feature derivation, the hard policy clauses, the monotone scorer and the decision rule; the assembler then builds the causal derivation tree, the counterfactual witnesses and the band and box certificates, maps the outcome to RBI Section 6, and refuses to emit unless every gate passes, before signing the artifact and committing its fields to a Merkle root. At contest time the re-decisioning runtime works from the artifact alone: it verifies the signature, checks for drift against the current deployment, tests the contested point against the certificate and box bounds, and either answers without invoking the model or escalates to a human reviewer.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{D:/mtech/4sem/workspace/files/regcontest-repo/ieee/phase2/report/figures/pes_fig31_architecture.png}
+\par\vspace{4pt}{\footnotesize\emph{Figure 3.1: RegContest two-plane architecture. Shaded blocks are the certificate machinery added in this phase; the model is reachable only from the decision-time plane.}}
+\end{figure}
+\addcontentsline{lof}{figure}{Figure 3.1: RegContest two-plane architecture. Shaded blocks are the certificate machinery added in this phase}
+
+\section{3.2  Data Flow Diagrams}
+
+Figure 3.2 gives the context-level (Level-0) data flow diagram. The applicant, the credit officer who receives escalations, and the auditor or regulator who verifies disclosures are the external entities; the artifact store and the manifest registry are the persistent stores. Figures 3.3 and 3.4 refine the two planes to Level 1.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{D:/mtech/4sem/workspace/files/regcontest-repo/ieee/phase2/report/figures/pes_fig32_dfd0.png}
+\par\vspace{4pt}{\footnotesize\emph{Figure 3.2: Level-0 (context) data flow diagram.}}
+\end{figure}
+\addcontentsline{lof}{figure}{Figure 3.2: Level-0 (context) data flow diagram.}
+
+At decision time (Figure 3.3), features derived under the product manifest flow through the hard-clause evaluation and the monotone scorer into the decision rule; the assembler consumes the decision, the witnesses and the certificates, and only a fully gated artifact reaches the signing step and the append-only store. A gate failure routes the application to the manual queue instead of emitting a partial artifact.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{D:/mtech/4sem/workspace/files/regcontest-repo/ieee/phase2/report/figures/pes_fig33_dfd1_decision.png}
+\par\vspace{4pt}{\footnotesize\emph{Figure 3.3: Level-1 data flow diagram of the decision-time plane.}}
+\end{figure}
+\addcontentsline{lof}{figure}{Figure 3.3: Level-1 data flow diagram of the decision-time plane.}
+
+At contest time (Figure 3.4), the runtime reads the stored artifact and the current deployment state; the signature check, the drift check and the bound test are strictly ordered, and every path ends in exactly one of an automatic re-decision (with model\_\allowbreak{}invoked = false) or an escalation carrying diagnostic findings.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{D:/mtech/4sem/workspace/files/regcontest-repo/ieee/phase2/report/figures/pes_fig34_dfd1_contest.png}
+\par\vspace{4pt}{\footnotesize\emph{Figure 3.4: Level-1 data flow diagram of the contest-time re-decisioning plane.}}
+\end{figure}
+\addcontentsline{lof}{figure}{Figure 3.4: Level-1 data flow diagram of the contest-time re-decisioning plane.}
+
+\section{3.3  Use Case Diagram}
+
+Figure 3.5 summarises the actors and their interactions. The customer applies, receives the decision with its signed artifact, contests, and receives either an instant re-decision or an escalation notice; the credit officer handles escalated and refused cases; the auditor or regulator verifies individual artifact fields through selective disclosure without seeing the rest of the artifact.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{D:/mtech/4sem/workspace/files/regcontest-repo/ieee/phase2/report/figures/pes_fig35_usecase.png}
+\par\vspace{4pt}{\footnotesize\emph{Figure 3.5: Use case diagram for the two runtime planes.}}
+\end{figure}
+\addcontentsline{lof}{figure}{Figure 3.5: Use case diagram for the two runtime planes.}
+
+\section{3.4  Functional Requirements}
 \begin{itemize}\setlength{\itemsep}{2pt}
   \item FR1 - Every decision co-emits a signed, self-contained contestability artifact; emission is refused if any gate (derivation completeness, regulation coverage) fails.
   \item FR2 - The artifact carries band certificates (decision bands, never raw scores) and box certificates (feature boxes with a certified band); it carries no numeric cutoffs.
@@ -187,7 +267,7 @@ RegContest remains, to the best of our knowledge, the only system that is simult
   \item FR6 - The pipeline is manifest-driven: new banking products are added by declaration, not code changes.
 \end{itemize}
 
-\section{3.2  Non-Functional Requirements}
+\section{3.5  Non-Functional Requirements}
 \begin{itemize}\setlength{\itemsep}{2pt}
   \item NFR1 (hard) - Zero unsound automatic decisions. Verified: 0 in 309,600 evaluations.
   \item NFR2 - Artifact-generation overhead within a 100 ms p95 budget. Measured: 22.0 ms (median of five runs).
@@ -195,11 +275,19 @@ RegContest remains, to the best of our knowledge, the only system that is simult
   \item NFR4 - All results reproducible from committed, seeded runs via a one-command artifact.
 \end{itemize}
 
-\section{3.3  Assumptions and Constraints}
+\section{3.6  Hardware Requirements}
 
-A1: derivation completeness (the artifact pins every input). A2: hard policy clauses are monotone threshold predicates. A3: the scorer is monotone on the declared subset F\_mu - enforced in training and proven statically per shipped model (Chapter 4); box certificates do not require A3. A4: the decision rule is monotone in the score. Constraint: evaluation uses synthetic and public credit data; no production data was available or used.
+The system has no specialised hardware dependency. Every committed run in this report was produced on a single consumer-grade x86-64 workstation: Intel Core i5-7300U (2 cores / 4 threads, 2.60 GHz), 8 GB RAM, no GPU - the scorers are gradient-boosted tree ensembles trained and evaluated on CPU. Any 64-bit machine with at least 4 GB of free memory reproduces the evaluation; the 500-client load test additionally ran 4 uvicorn worker processes on the same host.
 
-\section{3.4  Test Case Specification}
+\section{3.7  Software Requirements}
+
+Python 3.10 with the dependency set pinned exactly in requirements.lock.txt (committed with this submission). Key components: xgboost 3.2.0 and lightgbm 4.7.0 (scorers), scikit-learn 1.7.2, numpy 2.2.6, pandas 2.3.3 and scipy 1.15.3 (data handling and statistics), cryptography 49.0.0 (Ed25519 signatures and SHA-256 Merkle commitments), fastapi 0.140.13 with uvicorn 0.51.0 (the serving surface), dice-ml 0.12 (the recourse baseline), matplotlib 3.10.9 (figures) and pytest 9.1.1 (the 34-test suite). The box-soundness proof additionally builds with Lean 4 (core only, no Mathlib). The implementation is OS-portable; the committed runs used Windows 10.
+
+\section{3.8  Assumptions and Constraints}
+
+A1: derivation completeness (the artifact pins every input). A2: hard policy clauses are monotone threshold predicates. A3: the scorer is monotone on the declared subset F\_\allowbreak{}mu - enforced in training and proven statically per shipped model (Chapter 4); box certificates do not require A3. A4: the decision rule is monotone in the score. Constraint: evaluation uses synthetic and public credit data; no production data was available or used.
+
+\section{3.9  Test Case Specification}
 
 The property suite comprises 34 tests: tamper detection, emission-gate refusals, drift blocking, Merkle round-trip and forgery rejection, monotonicity-verifier positive and negative controls, box-bound soundness on sampled boxes and exactness on point boxes, and randomised oracle checks. Statement coverage is 80\% overall and 82\% on the re-decision core. All 34 tests pass.
 
@@ -208,34 +296,36 @@ The property suite comprises 34 tests: tamper detection, emission-gate refusals,
 
 \section{4.1  Notation and Assumptions}
 
-Let X be the feature domain and s : X $\rightarrow$ [0,1] the scoring function. Let $\tau$\_r < $\tau$\_a be the review and approve cutoffs, and let b(v) denote the decision band of a score v: REJECT if v < $\tau$\_r, REVIEW if $\tau$\_r $\leq$ v < $\tau$\_a, APPROVE if v $\geq$ $\tau$\_a. Let F\_$\mu$ $\subseteq$ F be the subset of features carrying a declared monotone approval direction $\mu$(f) $\in$ \{+1, $-$1\}, and let $\geq$\_$\mu$ denote the dominance partial order induced by $\mu$: x' $\geq$\_$\mu$ x iff $\mu$(f)\textperiodcentered{}x'\_f $\geq$ $\mu$(f)\textperiodcentered{}x\_f for every f $\in$ F\_$\mu$.
+Let X be the feature domain and s : X $\rightarrow$ [0,1] the scoring function. Let $\tau$\_\allowbreak{}r < $\tau$\_\allowbreak{}a be the review and approve cutoffs, and let b(v) denote the decision band of a score v: REJECT if v < $\tau$\_\allowbreak{}r, REVIEW if $\tau$\_\allowbreak{}r $\leq$ v < $\tau$\_\allowbreak{}a, APPROVE if v $\geq$ $\tau$\_\allowbreak{}a. Let F\_\allowbreak{}$\mu$ $\subseteq$ F be the subset of features carrying a declared monotone approval direction $\mu$(f) $\in$ \{+1, $-$1\}, and let $\geq$\_\allowbreak{}$\mu$ denote the dominance partial order induced by $\mu$: x' $\geq$\_\allowbreak{}$\mu$ x iff $\mu$(f)\textperiodcentered{}x'\_\allowbreak{}f $\geq$ $\mu$(f)\textperiodcentered{}x\_\allowbreak{}f for every f $\in$ F\_\allowbreak{}$\mu$.
 
-\begin{longtable}{p{0.20\linewidth}p{0.36\linewidth}p{0.36\linewidth}}
+\begingroup\setlength{\tabcolsep}{6pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.24\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.37\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.37\linewidth-2\tabcolsep\relax}}
 \toprule
 \textbf{Assumption} & \textbf{Statement} & \textbf{How it is discharged} \\
 \midrule
 \endhead
 A1 & Derivation completeness: the artifact records every input the decision depended on & Enforced by an emission gate; the assembler refuses to emit an incomplete derivation tree \\
 A2 & Hard policy clauses are monotone threshold predicates over derived metrics & Declared in the manifest; re-evaluated analytically at contest time without the model \\
-A3 & The scorer is monotone on F\_$\mu$ & Enforced by constrained training AND proven statically per shipped model (\S{}4.6). Box certificates (\S{}4.3) do not require A3 at all \\
+A3 & The scorer is monotone on F\_\allowbreak{}$\mu$ & Enforced by constrained training AND proven statically per shipped model (\S{}4.6). Box certificates (\S{}4.3) do not require A3 at all \\
 A4 & The decision rule is monotone in the score & By construction: the rule is a two-threshold band assignment on a scalar \\
 \bottomrule
 \end{longtable}
+\endgroup
 
 \begin{center}\footnotesize\emph{Table 4.1: Assumptions and their discharge. A3 moved from 'sampled' to 'proven' this phase, and the box construction removes the dependence entirely.}\end{center}
 \addcontentsline{lot}{table}{Table 4.1: Assumptions and their discharge. A3 moved from 'sampled' to 'proven' this phase, and the box constr}
 
-Features outside F\_$\mu$ are unconstrained in the model. Under the dominance construction the runtime escalates any contestation touching them, so |F\_$\mu$|/|F| is a measured coverage parameter rather than a modelling assumption --- quantified per dataset in Chapter 6.
+Features outside F\_\allowbreak{}$\mu$ are unconstrained in the model. Under the dominance construction the runtime escalates any contestation touching them, so |F\_\allowbreak{}$\mu$|/|F| is a measured coverage parameter rather than a modelling assumption; Chapter 6 quantifies it per dataset.
 
 \section{4.2  The Dominance Construction and Its Limit}
 
-A counterfactual witness w is a point verified at generation time to clear every hard clause and the approval cutoff. Under A1--A4, any contested point x' $\geq$\_$\mu$ w is also approved: by A2 the hard clauses still pass, by A3 s(x') $\geq$ s(w), and by A4 the band can only move toward approval. A score certificate generalises this to two-sided bounds: for a certificate c with verified score s(c), x' $\geq$\_$\mu$ c implies s(x') $\geq$ s(c) and c $\geq$\_$\mu$ x' implies s(x') $\leq$ s(c). Combining all comparable certificates yields an interval for s(x'); when that interval lies inside one band the runtime decides, otherwise it escalates.
+A counterfactual witness w is a point verified at generation time to clear every hard clause and the approval cutoff. Under A1--A4, any contested point x' $\geq$\_\allowbreak{}$\mu$ w is also approved: by A2 the hard clauses still pass, by A3 s(x') $\geq$ s(w), and by A4 the band can only move toward approval. A score certificate generalises this to two-sided bounds: for a certificate c with verified score s(c), x' $\geq$\_\allowbreak{}$\mu$ c implies s(x') $\geq$ s(c) and c $\geq$\_\allowbreak{}$\mu$ x' implies s(x') $\leq$ s(c). Combining all comparable certificates yields an interval for s(x'); when that interval lies inside one band the runtime decides, otherwise it escalates.
 
-The limit is structural: every step above quantifies over F\_$\mu$. A contestation that changes a non-monotone feature is comparable to nothing, so the interval is ($-\infty$, +$\infty$) and the runtime must escalate. On real credit data this is not a corner case --- Chapter 6 measures it at 49.6--69.8\% of mixed-feature contestations.
+The limit is structural, because every step above quantifies over F\_\allowbreak{}$\mu$. A contestation that changes a non-monotone feature is comparable to nothing, so the interval is ($-\infty$, +$\infty$) and the runtime must escalate. This situation is common on real credit data: Chapter 6 measures it at 49.6--69.8\% of mixed-feature contestations.
 
 \section{4.3  Box Certificates}
 
-The construction that removes the F\_$\mu$ dependence computes bounds directly from the model's structure rather than from an order on its inputs. For an axis-aligned decision tree T and a box B = $\prod$\_f [l\_f, h\_f], a branch is unreachable from B when B lies entirely on one side of the split threshold; pruning unreachable branches and taking the extremes of the surviving leaves gives exactly min\_\{x$\in$B\} T(x) and max\_\{x$\in$B\} T(x). Summing per-tree extrema bounds the ensemble margin, and the monotone link function carries the bound to the score.
+The construction that removes the F\_\allowbreak{}$\mu$ dependence computes bounds directly from the model's structure rather than from an order on its inputs. For an axis-aligned decision tree T and a box B = $\prod$\_\allowbreak{}f [l\_\allowbreak{}f, h\_\allowbreak{}f], a branch is unreachable from B when B lies entirely on one side of the split threshold; pruning unreachable branches and taking the extremes of the surviving leaves gives exactly min\_\allowbreak{}\{x$\in$B\} T(x) and max\_\allowbreak{}\{x$\in$B\} T(x). Summing per-tree extrema bounds the ensemble margin, and the monotone link function carries the bound to the score.
 
 \vspace{4pt}\noindent\textbf{Algorithm 4.1 --- Exact tree bounds over a box (bounds(T, B))}
 
@@ -264,138 +354,142 @@ The construction that removes the F\_$\mu$ dependence computes bounds directly f
 
 Candidate boxes are of two shapes. Per-feature slabs take the decision point and widen exactly one dimension, matching single-feature contestations including non-monotone ones; the widest decisive slab per feature is kept. Small all-dimension cubes cover multi-feature perturbations. Only decisive boxes are shipped, and each carries its band label, never a score.
 
-\vspace{6pt}\noindent\textbf{Theorem 4.1 (Box soundness)}\quad \emph{For every tree ensemble s, every box B and every x $\in$ B, the computed interval [p\_lo, p\_hi] satisfies p\_lo $\leq$ s(x) $\leq$ p\_hi. Per tree the bounds are attained; for a degenerate (single-point) box the interval collapses to the exact score.}
+\vspace{6pt}\noindent\textbf{Theorem 4.1 (Box soundness)}\quad \emph{For every tree ensemble s, every box B and every x $\in$ B, the computed interval [p\_\allowbreak{}lo, p\_\allowbreak{}hi] satisfies p\_\allowbreak{}lo $\leq$ s(x) $\leq$ p\_\allowbreak{}hi. Per tree the bounds are attained; for a degenerate (single-point) box the interval collapses to the exact score.}
 
 \noindent\textit{Proof.}
 \begin{enumerate}\setlength{\itemsep}{2pt}
-  \item Per tree, by structural induction on T. If T is a leaf the claim is immediate. Otherwise let f be the split feature with threshold $\theta$. If h\_f < $\theta$ then every x $\in$ B satisfies x\_f < $\theta$, so evaluation always takes the left branch and the inductive hypothesis on T.left applies verbatim; symmetrically if l\_f $\geq$ $\theta$. If B straddles $\theta$, then for any x $\in$ B the evaluation takes one of the two branches, and by the inductive hypothesis its value lies within that branch's interval, hence within the min/max of the two --- which is what the algorithm returns.
+  \item Per tree, by structural induction on T. If T is a leaf the claim is immediate. Otherwise let f be the split feature with threshold $\theta$. If h\_\allowbreak{}f < $\theta$ then every x $\in$ B satisfies x\_\allowbreak{}f < $\theta$, so evaluation always takes the left branch and the inductive hypothesis on T.left applies verbatim; symmetrically if l\_\allowbreak{}f $\geq$ $\theta$. If B straddles $\theta$, then for any x $\in$ B the evaluation takes one of the two branches, and by the inductive hypothesis its value lies within that branch's interval, hence within the min/max of the two --- which is what the algorithm returns.
   \item For the ensemble, s(x) = $\sigma$(m0 + $\Sigma$i Ti(x)). Each Ti(x) lies in its per-tree interval, so the sum lies between the sum of the minima and the sum of the maxima; $\sigma$ is strictly increasing, so it preserves the ordering and the bound carries to the score.
   \item Exactness per tree: each returned endpoint is the value of some reachable leaf, attained by any x $\in$ B routed to it. For a point box exactly one leaf per tree is reachable, so both endpoints equal the true score.
 \end{enumerate}
-\noindent\hfill$\square$
+\noindent\hfill$\blacksquare$
 \vspace{4pt}
 
-This theorem is additionally machine-checked in Lean 4 (\S{}4.6, Appendix B). Note the ensemble bound is conservative even though each tree's bound is exact: the per-tree extremes may not be attained by a common x. This is the source of looseness, and it is why boxes must be small enough to be decisive --- quantified in the mesh study of \S{}6.9.
+This theorem is additionally machine-checked in Lean 4 (\S{}4.6, Appendix B). Note the ensemble bound is conservative even though each tree's bound is exact: the per-tree extremes may not be attained by a common x. This is the source of looseness, and it is why boxes must be small enough to be decisive; the mesh study of \S{}6.9 quantifies this.
 
-\section{4.4  Leakage-Minimal, Cutoff-Free Artifacts}
+\section{4.4  Answer-Channel-Minimal, Cutoff-Free Artifacts}
 
-Publishing signed (point, score) pairs hands an extraction adversary a labelled training set. The design response is to publish strictly less while proving nothing is lost.
+Publishing signed (point, score) pairs would hand an extraction adversary a labelled training set. The design therefore publishes strictly less, together with proofs that the reduction loses no decision power.
 
-\vspace{6pt}\noindent\textbf{Proposition 4.2 (Equal decision power)}\quad \emph{For every artifact and every contestation over F\_$\mu$, the auto-decision computed from band certificates equals the one computed from raw-score certificates.}
+\vspace{6pt}\noindent\textbf{Proposition 4.2 (Equal decision power)}\quad \emph{For every artifact and every contestation over F\_\allowbreak{}$\mu$, the auto-decision computed from band certificates equals the one computed from raw-score certificates.}
 
 \noindent\textit{Proof.}
 \begin{enumerate}\setlength{\itemsep}{2pt}
-  \item The runtime consumes certificate scores only through three predicates: s\_lo $\geq$ $\tau$\_a, s\_hi < $\tau$\_r, and (s\_lo $\geq$ $\tau$\_r and s\_hi < $\tau$\_a), where s\_lo is a maximum over dominated certificates and s\_hi a minimum over dominating ones.
-  \item For any threshold $\tau$ $\in$ \{$\tau$\_r, $\tau$\_a\}: max\_j s\_j $\geq$ $\tau$ holds iff some certificate has band at or above b($\tau$), and dually min\_j s\_j < $\tau$ holds iff some certificate has band strictly below b($\tau$). Each predicate is therefore determined by the band labels alone, so all three --- and hence the decision --- are preserved under band quantisation.
+  \item The runtime consumes certificate scores only through three predicates: s\_\allowbreak{}lo $\geq$ $\tau$\_\allowbreak{}a, s\_\allowbreak{}hi < $\tau$\_\allowbreak{}r, and (s\_\allowbreak{}lo $\geq$ $\tau$\_\allowbreak{}r and s\_\allowbreak{}hi < $\tau$\_\allowbreak{}a), where s\_\allowbreak{}lo is a maximum over dominated certificates and s\_\allowbreak{}hi a minimum over dominating ones.
+  \item For any threshold $\tau$ $\in$ \{$\tau$\_\allowbreak{}r, $\tau$\_\allowbreak{}a\}: max\_\allowbreak{}j s\_\allowbreak{}j $\geq$ $\tau$ holds iff some certificate has band at or above b($\tau$), and dually min\_\allowbreak{}j s\_\allowbreak{}j < $\tau$ holds iff some certificate has band strictly below b($\tau$). Each predicate is therefore determined by the band labels alone, so all three --- and hence the decision --- are preserved under band quantisation.
 \end{enumerate}
-\noindent\hfill$\square$
+\noindent\hfill$\blacksquare$
 \vspace{4pt}
 
-Because band comparisons and box membership suffice, the artifact needs no numeric cutoffs either: they are removed entirely. This closes a channel that a raw-score design leaves open.
+Because band comparisons and box membership suffice, the artifact needs no numeric cutoffs either: they are removed entirely. This closes a channel that a raw-score design leaves open. The claim is precisely about the artifact, and the distinction matters. The deployment's manifest still holds the cutoffs, because the bank must score new applications with them; what changes is that nothing the customer receives contains them, so the disclosure surface of a leaked artifact carries no thresholds. Band labels are assigned against those cutoffs at generation time, once, on the bank's side.
 
 \vspace{6pt}\noindent\textbf{Theorem 4.3 (Certificates leak no more than answers)}\quad \emph{The certificate set of an artifact is a deterministic function of the contestation API's answer transcript on the certificate locations. Any adversary holding the artifact's certificates is simulated by one holding an equal number of contestation answers.}
 
 \noindent\textit{Proof.}
 \begin{enumerate}\setlength{\itemsep}{2pt}
-  \item Contesting to exactly a dominance certificate's point c makes c comparable to itself in both directions, so s\_lo = s\_hi = s(c) and the API returns precisely b(s(c)) --- the band the certificate stores. For a box certificate, the API's answer at any point inside the box is that box's band, by Theorem 4.1 and the decisiveness test.
+  \item Contesting to exactly a dominance certificate's point c makes c comparable to itself in both directions, so s\_\allowbreak{}lo = s\_\allowbreak{}hi = s(c) and the API returns precisely b(s(c)) --- the band the certificate stores. For a box certificate, the API's answer at any point inside the box is that box's band, by Theorem 4.1 and the decisiveness test.
   \item The simulation therefore replays k queries, one per certificate, and reconstructs the certificate set exactly.
 \end{enumerate}
-\noindent\hfill$\square$
+\noindent\hfill$\blacksquare$
 \vspace{4pt}
 
-\vspace{6pt}\noindent\textbf{Theorem 4.4 (Leakage lower bound)}\quad \emph{Let R be any deterministic, sound, artifact-only responder whose auto-coverage includes a query set Q. Then the artifact R reads functionally determines the band map q $\rightarrow$ b(s(q)) on Q, and therefore encodes at least H(b|\_Q) bits about the model.}
+\vspace{6pt}\noindent\textbf{Theorem 4.4 (Leakage lower bound)}\quad \emph{Let R be any deterministic, sound, artifact-only responder whose auto-coverage includes a query set Q. Then the artifact R reads functionally determines the band map q $\rightarrow$ b(s(q)) on Q, and therefore encodes at least H(b|\_\allowbreak{}Q) bits about the model.}
 
 \noindent\textit{Proof.}
 \begin{enumerate}\setlength{\itemsep}{2pt}
   \item Soundness forces R(A, q) = b(s(q)) for every q $\in$ Q that R answers automatically.
-  \item Determinism makes A $\rightarrow$ (R(A,q))\_\{q$\in$Q\} a well-defined function, so the artifact A determines the restriction b|\_Q.
+  \item Determinism makes A $\rightarrow$ (R(A,q))\_\allowbreak{}\{q$\in$Q\} a well-defined function, so the artifact A determines the restriction b|\_\allowbreak{}Q.
   \item By Shannon's source-coding bound, any encoding of a random variable requires at least its entropy in expectation, giving the stated floor. The band+box artifact meets this bound up to its geometry metadata: it stores exactly one band symbol per certificate.
 \end{enumerate}
-\noindent\hfill$\square$
+\noindent\hfill$\blacksquare$
 \vspace{4pt}
 
 A residual channel remains and is disclosed rather than ignored: which candidate boxes proved decisive is itself model-dependent, leaking at most |F|\textperiodcentered{}log2($\rho$+1) + $\gamma$ bits for $\rho$ slab radii and $\gamma$ cubes. Uniform dominance lattices leak nothing extra because their positions are a deterministic public function of the decision point and the feature ranges. Both terms are priced into the disclosure axis of the frontier in \S{}6.6.
 
+Scope of Theorems 4.3 and 4.4. Both are statements about a single channel, namely the content of the contestation answer, under a specific model of the responder, and neither is a general privacy guarantee. They assume: the responder is deterministic; it is sound; it answers from the artifact alone; the adversary queries the certificate points or box interiors; and the covered query set Q is the one stated. Outside that model the following are explicitly NOT covered, and are not measured here except where noted: response timing; error and refusal behaviour; artifact size; certificate count, ordering and identifiers; drift-status responses; signature and metadata structure; rate-limit behaviour; correlations across artifacts issued to different customers; and adaptive multi-account attacks. The certificate geometry channel is the one exception: it is out of the theorems' scope but is quantified above and priced into the frontier. A serving stack that leaks through any of the others can therefore disclose more than these theorems bound, and closing them is deployment work this phase does not claim to have done.
+
 \section{4.5  Certificate Placement}
 
-\vspace{6pt}\noindent\textbf{Theorem 4.5 (Submodular coverage; greedy is (1$-$1/e)-optimal)}\quad \emph{For a contestation distribution D, let Cov(S) be the probability mass of contestations that a certificate set S $\cup$ \{x*\} decides conclusively as approve or reject. Cov is monotone submodular, and greedy selection of k certificates achieves Cov $\geq$ (1$-$1/e)\textperiodcentered{}OPT\_k.}
+\vspace{6pt}\noindent\textbf{Theorem 4.5 (Submodular coverage; greedy is (1$-$1/e)-optimal)}\quad \emph{For a contestation distribution D, let Cov(S) be the probability mass of contestations that a certificate set S $\cup$ \{x*\} decides conclusively as approve or reject. Cov is monotone submodular, and greedy selection of k certificates achieves Cov $\geq$ (1$-$1/e)\textperiodcentered{}OPT\_\allowbreak{}k.}
 
 \noindent\textit{Proof.}
 \begin{enumerate}\setlength{\itemsep}{2pt}
-  \item Each certificate c decides a fixed set U\_c $\subseteq$ X: an upper dominance cone if its band is APPROVE, a lower cone if REJECT, and $\emptyset$ otherwise. These sets do not depend on which other certificates are present.
-  \item Hence Cov(S) = D($\cup$\_\{c $\in$ S $\cup$ \{x*\}\} U\_c) is a weighted coverage function. Coverage functions are monotone (adding a set cannot shrink a union) and submodular (the marginal gain of U\_c can only shrink as more sets are already covered).
-  \item The classical Nemhauser--Wolsey--Fisher bound for greedy maximisation of a monotone submodular function under a cardinality constraint gives the factor.
+  \item Each certificate c decides a fixed set U\_\allowbreak{}c $\subseteq$ X: an upper dominance cone if its band is APPROVE, a lower cone if REJECT, and $\emptyset$ otherwise. These sets do not depend on which other certificates are present.
+  \item Hence Cov(S) = D($\cup$\_\allowbreak{}\{c $\in$ S $\cup$ \{x*\}\} U\_\allowbreak{}c) is a weighted coverage function. Coverage functions are monotone (adding a set cannot shrink a union) and submodular (the marginal gain of U\_\allowbreak{}c can only shrink as more sets are already covered).
+  \item The classical Nemhauser--Wolsey--Fisher bound [\hyperlink{bibref:21}{21}] for greedy maximisation of a monotone submodular function under a cardinality constraint gives the factor.
   \item The decision point x* is a free anchor: it carries an exact verified band at zero additional model calls, so it is always in the covering family.
 \end{enumerate}
-\noindent\hfill$\square$
+\noindent\hfill$\blacksquare$
 \vspace{4pt}
 
-Review-band pins require a pair of certificates (a lower bound at or above $\tau$\_r and an upper bound below $\tau$\_a) and are therefore excluded from the guarantee; the implementation includes them heuristically, and the plotted total escalation upper-bounds the quantity the theorem governs. This distinction is stated wherever the curve appears.
+Review-band pins require a pair of certificates (a lower bound at or above $\tau$\_\allowbreak{}r and an upper bound below $\tau$\_\allowbreak{}a) and are therefore excluded from the guarantee; the implementation includes them heuristically, and the plotted total escalation upper-bounds the quantity the theorem governs. This distinction is stated wherever the curve appears.
 
-\vspace{6pt}\noindent\textbf{Theorem 4.6 (Gap bound: O(1/k) escalation on rays)}\quad \emph{Along a favourable ray t $\rightarrow$ x* + t$\Delta$ with certificates at 0 = t0 < \ldots{} < t\_k = 1, the escalated set is contained in the at most two gaps in which s crosses a cutoff. With even spacing and ray density at most $\rho$, the escalation rate is at most 2$\rho$/k.}
+\vspace{6pt}\noindent\textbf{Theorem 4.6 (Gap bound: O(1/k) escalation on rays)}\quad \emph{Along a favourable ray t $\rightarrow$ x* + t$\Delta$ with certificates at 0 = t0 < \ldots{} < t\_\allowbreak{}k = 1, the escalated set is contained in the at most two gaps in which s crosses a cutoff. With even spacing and ray density at most $\rho$, the escalation rate is at most 2$\rho$/k.}
 
 \noindent\textit{Proof.}
 \begin{enumerate}\setlength{\itemsep}{2pt}
   \item Under A3, s is nondecreasing along a favourable ray, so it crosses each of the two cutoffs at most once.
-  \item In a gap containing no crossing, the endpoint scores s(t\_\{i$-$1\}) and s(t\_i) lie in the same band, and the adjacent certificates bound any interior point within that band --- so the decision is pinned.
+  \item In a gap containing no crossing, the endpoint scores s(t\_\allowbreak{}\{i$-$1\}) and s(t\_\allowbreak{}i) lie in the same band, and the adjacent certificates bound any interior point within that band --- so the decision is pinned.
   \item Escalation is therefore confined to the crossing gaps, of which there are at most two, each carrying mass at most $\rho$/k.
 \end{enumerate}
-\noindent\hfill$\square$
+\noindent\hfill$\blacksquare$
 \vspace{4pt}
 
-A distributionally robust variant was investigated. The max--min objective over an ambiguity set is not submodular and admits no constant-factor guarantee. A bound of the form (1/m)(1$-$1/e)\textperiodcentered{}OPT\_robust was proposed and found to be FALSE: with m = 2, budget 1, and candidates a, c where Cov\_\{D1\}(a) = 1.00, Cov\_\{D2\}(a) = 0.02 and Cov\_\{D\_j\}(c) = 0.5, mixture-greedy selects a (0.51 > 0.50) for a robust value of 0.02 against OPT\_robust = 0.5 --- far below the claimed floor of 0.158. The counterexample was verified numerically. What is provable is an average-case guarantee.
+A distributionally robust variant was investigated. The max--min objective over an ambiguity set [\hyperlink{bibref:22}{22}] is not submodular and admits no constant-factor guarantee. A bound of the form (1/m)(1$-$1/e)\textperiodcentered{}OPT\_\allowbreak{}robust was proposed and found to be FALSE: with m = 2, budget 1, and candidates a, c where Cov\_\allowbreak{}\{D1\}(a) = 1.00, Cov\_\allowbreak{}\{D2\}(a) = 0.02 and Cov\_\allowbreak{}\{D\_\allowbreak{}j\}(c) = 0.5, mixture-greedy selects a (0.51 > 0.50) for a robust value of 0.02 against OPT\_\allowbreak{}robust = 0.5 --- far below the claimed floor of 0.158. The counterexample was verified numerically. What is provable is an average-case guarantee.
 
-\vspace{6pt}\noindent\textbf{Proposition 4.7 (Mixture guarantee)}\quad \emph{Let S\_g be greedy for the mixture objective Cov\_D\_avg with D\_avg = (1/m)$\Sigma$\_j D\_j. Then Cov\_D\_avg(S\_g) $\geq$ (1$-$1/e)\textperiodcentered{}OPT\_robust.}
+\vspace{6pt}\noindent\textbf{Proposition 4.7 (Mixture guarantee)}\quad \emph{Let S\_\allowbreak{}g be greedy for the mixture objective Cov\_\allowbreak{}D\_\allowbreak{}avg with D\_\allowbreak{}avg = (1/m)$\Sigma$\_\allowbreak{}j D\_\allowbreak{}j. Then Cov\_\allowbreak{}D\_\allowbreak{}avg(S\_\allowbreak{}g) $\geq$ (1$-$1/e)\textperiodcentered{}OPT\_\allowbreak{}robust.}
 
 \noindent\textit{Proof.}
 \begin{enumerate}\setlength{\itemsep}{2pt}
-  \item Cov\_D\_avg is a nonnegative weighted sum of the monotone submodular Cov\_\{D\_j\}, hence itself monotone submodular, so greedy attains (1$-$1/e) of the best mixture value.
-  \item For any set S, Cov\_D\_avg(S) $\geq$ min\_j Cov\_\{D\_j\}(S); applying this at the robust optimiser S* gives max\_S Cov\_D\_avg(S) $\geq$ Cov\_D\_avg(S*) $\geq$ OPT\_robust, and the claim follows.
+  \item Cov\_\allowbreak{}D\_\allowbreak{}avg is a nonnegative weighted sum of the monotone submodular Cov\_\allowbreak{}\{D\_\allowbreak{}j\}, hence itself monotone submodular, so greedy attains (1$-$1/e) of the best mixture value.
+  \item For any set S, Cov\_\allowbreak{}D\_\allowbreak{}avg(S) $\geq$ min\_\allowbreak{}j Cov\_\allowbreak{}\{D\_\allowbreak{}j\}(S); applying this at the robust optimiser S* gives max\_\allowbreak{}S Cov\_\allowbreak{}D\_\allowbreak{}avg(S) $\geq$ Cov\_\allowbreak{}D\_\allowbreak{}avg(S*) $\geq$ OPT\_\allowbreak{}robust, and the claim follows.
   \item Verified numerically over 20,000 random instances with no violation.
 \end{enumerate}
-\noindent\hfill$\square$
+\noindent\hfill$\blacksquare$
 \vspace{4pt}
 
-The robust arm is therefore reported as a heuristic with its measured worst-case behaviour, not as a guaranteed method. This is a deliberate choice: publishing a false theorem would be worse than publishing no theorem.
+The robust arm is therefore reported as a heuristic with its measured worst-case behaviour rather than as a guaranteed method, because the constant-factor bound we first proposed for it turned out to be false (the counterexample is given above).
 
 \section{4.6  Verification and Mechanisation}
 
-Assumption A3 was previously discharged by sampling: perturb inputs on a grid and check the score never moves the wrong way. Sampling cannot prove monotonicity. A static check can.
+Assumption A3 was previously discharged by sampling: perturb inputs on a grid and check the score never moves the wrong way. Sampling cannot prove monotonicity, whereas a static check can.
 
-\vspace{6pt}\noindent\textbf{Lemma 4.8 (Split-local verification is sufficient)}\quad \emph{If at every split on feature f with $\mu$(f) = +1 the maximum leaf value reachable in the branch x\_f < $\theta$ is at most the minimum reachable in the branch x\_f $\geq$ $\theta$ (and symmetrically for $\mu$(f) = $-$1), then the tree is monotone in f. A sum of monotone trees is monotone.}
+\vspace{6pt}\noindent\textbf{Lemma 4.8 (Split-local verification is sufficient)}\quad \emph{If at every split on feature f with $\mu$(f) = +1 the maximum leaf value reachable in the branch x\_\allowbreak{}f < $\theta$ is at most the minimum reachable in the branch x\_\allowbreak{}f $\geq$ $\theta$ (and symmetrically for $\mu$(f) = $-$1), then the tree is monotone in f. A sum of monotone trees is monotone.}
 
 \noindent\textit{Proof.}
 \begin{enumerate}\setlength{\itemsep}{2pt}
   \item Take x $\leq$ x' differing only in coordinate f. Their root-to-leaf paths agree until the first split on f at which they diverge, with x taking the low branch and x' the high branch.
   \item Then T(x) $\leq$ max(low subtree) $\leq$ min(high subtree) $\leq$ T(x'), where the middle inequality is the hypothesis. Summation preserves the inequality.
 \end{enumerate}
-\noindent\hfill$\square$
+\noindent\hfill$\blacksquare$
 \vspace{4pt}
 
 The condition is sufficient, not necessary: a model that fails the check is reported as 'not proven' rather than 'non-monotone'. The verifier walks the dumped ensemble and checks every split; it passed for all 80 constrained models trained in this phase (40 XGBoost, 40 LightGBM) and correctly rejects unconstrained controls, which is asserted as a unit test.
 
-Theorem 4.1 is additionally mechanised in Lean 4 (version 4.32.2, core library only --- no Mathlib --- so it compiles with a stock toolchain in roughly sixteen seconds). The development formalises the recursive pruning bound, its ensemble form, and the band-soundness corollary the runtime invokes. Two scope statements are made rather than hidden: the mechanisation is over the integers, since the argument is purely order-theoretic and transfers verbatim to any linearly ordered additive group; and only Theorem 4.1 is mechanised, with Theorems 4.3--4.6 remaining paper proofs. The full source is reproduced in Appendix B.
+Theorem 4.1 is additionally mechanised in Lean 4 (version 4.32.2, core library only, without Mathlib, so it compiles with a stock toolchain in roughly sixteen seconds). The development formalises the recursive pruning bound, its ensemble form, and the band-soundness corollary the runtime invokes. Two scope statements are made rather than hidden: the mechanisation is over the integers, since the argument is purely order-theoretic and transfers verbatim to any linearly ordered additive group; and only Theorem 4.1 is mechanised, with Theorems 4.3--4.6 remaining paper proofs. The full source is reproduced in Appendix B.
 
 \clearpage
 \section{5  IMPLEMENTATION}
 
 \section{5.1  Modules Added or Extended This Phase}
 
-\begin{longtable}{p{0.32\linewidth}p{0.60\linewidth}}
+\begingroup\setlength{\tabcolsep}{6pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.34\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.64\linewidth-2\tabcolsep\relax}}
 \toprule
 \textbf{Module} & \textbf{Purpose} \\
 \midrule
 \endhead
 regcontest/boxbounds.py & Exact per-tree interval propagation over boxes; slab/cube certificate generation; global-mesh feasibility study \\
 regcontest/placement.py & Band certificates; uniform, greedy and robust placement \\
-regcontest/verify\_monotone.py & Static split-local monotonicity verifier (XGBoost + LightGBM) \\
+regcontest/verify\_\allowbreak{}monotone.py & Static split-local monotonicity verifier (XGBoost + LightGBM) \\
 regcontest/redecision.py & Band-certificate and box-certificate decision paths (cutoff-free artifacts) \\
 regcontest/counterfactual.py & Batched ray search + analytic policy prefilter (identical witnesses, about 12x faster) \\
 regcontest/datasets.py & German Credit, FICO HELOC, Taiwan Default loaders with data cards \\
-scripts/eval\_ieee.py & Four-dataset, ten-seed master harness with statistics \\
+scripts/eval\_\allowbreak{}ieee.py & Four-dataset, ten-seed master harness with statistics \\
 theory/BoxSoundness.lean & Mechanised proof of Theorem 4.1 \\
 \bottomrule
 \end{longtable}
+\endgroup
 
 \begin{center}\footnotesize\emph{Table 5.1: Implementation surface (IEEE track, all inside ieee/).}\end{center}
 \addcontentsline{lot}{table}{Table 5.1: Implementation surface (IEEE track, all inside ieee/).}
@@ -416,9 +510,10 @@ A Docker image and a one-command script (ieee/artifact/reproduce.sh) regenerate 
 
 \section{6.1  Datasets and Models}
 
-\begin{longtable}{p{0.184\linewidth}p{0.184\linewidth}p{0.184\linewidth}p{0.184\linewidth}p{0.184\linewidth}}
+\begingroup\small\setlength{\tabcolsep}{5pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.198\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.198\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.198\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.198\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.198\linewidth-2\tabcolsep\relax}}
 \toprule
-\textbf{Dataset} & \textbf{Rows} & \textbf{Features} & \textbf{|F\_mu|} & \textbf{Test AUC (mean [95\% CI])} \\
+\textbf{Dataset} & \textbf{Rows} & \textbf{Features} & \textbf{|F\_\allowbreak{}mu|} & \textbf{Test AUC (mean [95\% CI])} \\
 \midrule
 \endhead
 Synthetic & 4,000 & 5 & 5 (100.0\%) & 0.988 [0.986, 0.990] \\
@@ -427,20 +522,23 @@ FICO HELOC & 7,087 & 23 & 10 (43.5\%) & 0.797 [0.790, 0.804] \\
 Taiwan Default & 30,000 & 23 & 7 (30.4\%) & 0.781 [0.778, 0.785] \\
 \bottomrule
 \end{longtable}
+\endgroup
 
-\begin{center}\footnotesize\emph{Table 6.1: Datasets. Monotonicity of all 80 trained models (40 XGBoost, 40 LightGBM) is statically proven, not sampled.}\end{center}
-\addcontentsline{lot}{table}{Table 6.1: Datasets. Monotonicity of all 80 trained models (40 XGBoost, 40 LightGBM) is statically proven, not}
+\begin{center}\footnotesize\emph{Table 6.1: Datasets (German Credit [\hyperlink{bibref:28}{28}], FICO HELOC [\hyperlink{bibref:27}{27}], Taiwan Default [\hyperlink{bibref:26}{26}]). Monotonicity of all 80 trained models (40 XGBoost, 40 LightGBM) is statically proven rather than sampled.}\end{center}
+\addcontentsline{lot}{table}{Table 6.1: Datasets (German Credit [28], FICO HELOC [27], Taiwan Default [26]). Monotonicity of all 80 trained}
 
 \section{6.2  Escalation and the Core Guarantee}
 
 \begin{figure}[H]\centering
-\includegraphics[width=0.92\linewidth]{D:/mtech/4sem/workspace/files/regcontest-repo/ieee/phase2/report/figures/pes_fig61_escalation.png}
-\caption{Figure 6.1: Escalation on the random battery - witness mode, dominance certificates, and the band+box artifact (10 seeds).}
+\includegraphics[width=\linewidth]{D:/mtech/4sem/workspace/files/regcontest-repo/ieee/phase2/report/figures/pes_fig61_escalation.png}
+\par\vspace{4pt}{\footnotesize\emph{Figure 6.1: Escalation on the random battery - witness mode, dominance certificates, and the band+box artifact (10 seeds).}}
 \end{figure}
+\addcontentsline{lof}{figure}{Figure 6.1: Escalation on the random battery - witness mode, dominance certificates, and the band+box artifact}
 
-Across every battery, placement, cutoff regime, model family and dataset - 309,600 guarantee-mode evaluations - unsound automatic decisions: 0 (Wilson 95\% upper bound 0.213\% per battery). Witness-to-certificate reductions are significant at Holm-adjusted p below 1e-7 with Cohen's d between 5.0 and 13.8.
+Across every battery, placement, cutoff regime, model family and dataset (309,600 guarantee-mode evaluations), the number of unsound automatic decisions is 0 (Wilson 95\% upper bound 0.213\% per battery). Witness-to-certificate reductions are significant at Holm-adjusted p below 1e-7 with Cohen's d between 5.0 and 13.8.
 
-\begin{longtable}{p{0.184\linewidth}p{0.184\linewidth}p{0.184\linewidth}p{0.184\linewidth}p{0.184\linewidth}}
+\begingroup\small\setlength{\tabcolsep}{5pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.198\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.198\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.198\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.198\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.198\linewidth-2\tabcolsep\relax}}
 \toprule
 \textbf{Dataset} & \textbf{Witness} & \textbf{Dominance certs} & \textbf{Band+box artifact} & \textbf{Unsound} \\
 \midrule
@@ -451,6 +549,7 @@ FICO HELOC & 100.0\% & 43.4\% & 8.8\% & 0 \\
 Taiwan Default & 97.8\% & 40.6\% & 7.1\% & 0 \\
 \bottomrule
 \end{longtable}
+\endgroup
 
 \begin{center}\footnotesize\emph{Table 6.2: Escalation by construction, random battery (10-seed means).}\end{center}
 \addcontentsline{lot}{table}{Table 6.2: Escalation by construction, random battery (10-seed means).}
@@ -458,13 +557,15 @@ Taiwan Default & 97.8\% & 40.6\% & 7.1\% & 0 \\
 \section{6.3  Breaking the Non-Monotone Floor}
 
 \begin{figure}[H]\centering
-\includegraphics[width=0.92\linewidth]{D:/mtech/4sem/workspace/files/regcontest-repo/ieee/paper/figures/boxfloor.png}
-\caption{Figure 6.2: Mixed-feature escalation - dominance certificates alone versus the band+box artifact (10 seeds, 95\% CIs).}
+\includegraphics[width=\linewidth]{D:/mtech/4sem/workspace/files/regcontest-repo/ieee/phase2/report/figures/pes_fig62_boxfloor.png}
+\par\vspace{4pt}{\footnotesize\emph{Figure 6.2: Mixed-feature escalation - dominance certificates alone versus the band+box artifact (10 seeds, 95\% CIs).}}
 \end{figure}
+\addcontentsline{lof}{figure}{Figure 6.2: Mixed-feature escalation - dominance certificates alone versus the band+box artifact (10 seeds, 95}
 
-\begin{longtable}{p{0.20\linewidth}p{0.24\linewidth}p{0.24\linewidth}p{0.24\linewidth}}
+\begingroup\small\setlength{\tabcolsep}{5pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.22\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.253\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.253\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.253\linewidth-2\tabcolsep\relax}}
 \toprule
-\textbf{Dataset} & \textbf{Non-F\_mu share of contests} & \textbf{Dominance only} & \textbf{With box certificates} \\
+\textbf{Dataset} & \textbf{Non-F\_\allowbreak{}mu share of contests} & \textbf{Dominance only} & \textbf{With box certificates} \\
 \midrule
 \endhead
 Synthetic & 0.0\% & 36.2\% & 17.7\% \\
@@ -473,6 +574,7 @@ FICO HELOC & 56.2\% & 75.3\% & 12.7\% \\
 Taiwan Default & 69.8\% & 82.3\% & 15.1\% \\
 \bottomrule
 \end{longtable}
+\endgroup
 
 \begin{center}\footnotesize\emph{Table 6.3: The coverage limit of the monotone region, and its removal.}\end{center}
 \addcontentsline{lot}{table}{Table 6.3: The coverage limit of the monotone region, and its removal.}
@@ -480,33 +582,38 @@ Taiwan Default & 69.8\% & 82.3\% & 15.1\% \\
 \section{6.4  Leakage and Extraction}
 
 \begin{figure}[H]\centering
-\includegraphics[width=0.92\linewidth]{D:/mtech/4sem/workspace/files/regcontest-repo/ieee/paper/figures/extraction.png}
-\caption{Figure 6.3: Extraction surrogate fidelity by leak channel, global and local (10 seeds, 95\% CIs).}
+\includegraphics[width=\linewidth]{D:/mtech/4sem/workspace/files/regcontest-repo/ieee/phase2/report/figures/pes_fig63_extraction.png}
+\par\vspace{4pt}{\footnotesize\emph{Figure 6.3: Extraction surrogate fidelity by leak channel, global and local (10 seeds, 95\% CIs).}}
 \end{figure}
+\addcontentsline{lof}{figure}{Figure 6.3: Extraction surrogate fidelity by leak channel, global and local (10 seeds, 95\% CIs).}
 
-\begin{longtable}{p{0.184\linewidth}p{0.184\linewidth}p{0.184\linewidth}p{0.184\linewidth}p{0.184\linewidth}}
+\begingroup\small\setlength{\tabcolsep}{5pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.198\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.198\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.198\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.198\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.198\linewidth-2\tabcolsep\relax}}
 \toprule
 \textbf{Dataset} & \textbf{Raw certs} & \textbf{Band certs} & \textbf{Answers only} & \textbf{Oracle queries} \\
 \midrule
 \endhead
-Synthetic & 68.7\% & 76.4\% & 69.1\% & 72.5\% \\
-German Credit & 53.2\% & 55.2\% & 52.3\% & 75.3\% \\
-FICO HELOC & 42.3\% & 50.7\% & 51.2\% & 84.0\% \\
-Taiwan Default & 45.4\% & 50.5\% & 47.0\% & 80.0\% \\
+Synthetic & 68.5\% & 76.4\% & 69.0\% & 72.5\% \\
+German Credit & 53.2\% & 55.4\% & 52.3\% & 75.3\% \\
+FICO HELOC & 42.2\% & 50.4\% & 51.3\% & 84.1\% \\
+Taiwan Default & 45.4\% & 50.7\% & 47.3\% & 80.0\% \\
 \bottomrule
 \end{longtable}
+\endgroup
 
 \begin{center}\footnotesize\emph{Table 6.4: Global extraction fidelity by channel. On real data the certificate channel is weaker than equal-budget oracle access.}\end{center}
 \addcontentsline{lot}{table}{Table 6.4: Global extraction fidelity by channel. On real data the certificate channel is weaker than equal-bu}
 
 \begin{figure}[H]\centering
-\includegraphics[width=0.92\linewidth]{D:/mtech/4sem/workspace/files/regcontest-repo/ieee/paper/figures/frontier.png}
-\caption{Figure 6.4: The measured contestability-confidentiality frontier, geometry side channel included; stars mark the band+box artifact.}
+\includegraphics[width=\linewidth]{D:/mtech/4sem/workspace/files/regcontest-repo/ieee/phase2/report/figures/pes_fig66_frontier.png}
+\par\vspace{4pt}{\footnotesize\emph{Figure 6.4: The measured contestability-confidentiality frontier, geometry side channel included; stars mark the band+box artifact.}}
 \end{figure}
+\addcontentsline{lof}{figure}{Figure 6.4: The measured contestability-confidentiality frontier, geometry side channel included; stars mark t}
 
 \section{6.5  Ablations}
 
-\begin{longtable}{p{0.20\linewidth}p{0.36\linewidth}p{0.36\linewidth}}
+\begingroup\setlength{\tabcolsep}{6pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.24\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.37\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.37\linewidth-2\tabcolsep\relax}}
 \toprule
 \textbf{Component removed} & \textbf{Guarantee that breaks} & \textbf{Measured consequence} \\
 \midrule
@@ -517,25 +624,49 @@ Certificates & Region collapses to witnesses & Escalation returns to 89-100\% \\
 Box certificates & Non-monotone coverage lost & Mixed-battery escalation returns to 36-82\% \\
 \bottomrule
 \end{longtable}
+\endgroup
 
-\begin{center}\footnotesize\emph{Table 6.5: Component ablations - every mechanism is load-bearing for a named property.}\end{center}
-\addcontentsline{lot}{table}{Table 6.5: Component ablations - every mechanism is load-bearing for a named property.}
+\begin{center}\footnotesize\emph{Table 6.5: Component ablations. Removing any single mechanism breaks a named property.}\end{center}
+\addcontentsline{lot}{table}{Table 6.5: Component ablations. Removing any single mechanism breaks a named property.}
 
 \section{6.6  Baseline Comparison (DiCE)}
 
-DiCE served post hoc on the same rejected applications produces numeric counterfactuals and is fully valid on the easy synthetic condition, but validity collapses on real data (21\% German, 68\% HELOC, 7\% Taiwan) and 39-45\% of its valid real-data recourse silently invalidates under a modest policy tightening. The artifact's guard escalates 100\% of stale replays: its failure mode is a re-notification, never a silent lie.
+DiCE [\hyperlink{bibref:11}{11}] served post hoc on the same rejected applications produces numeric counterfactuals and is fully valid on the easy synthetic condition, but validity collapses on real data (21\% German, 68\% HELOC, 7\% Taiwan) and 39-45\% of its valid real-data recourse silently invalidates under a modest policy tightening. The artifact's guard escalates 100\% of stale replays, so its failure mode is a re-notification rather than a promise that no longer holds.
 
-\section{6.7  Contestation Distributions in Detail}
+\section{6.7  The Three Products, Product by Product}
 
-Aggregate escalation depends on what customers actually propose, so four distributions were evaluated rather than one. Reporting only the random battery would flatter the system.
+The multi-product claim is a portfolio-scale SIMULATION, not a deployment: three product manifests are driven through the byte-identical pipeline at portfolio volumes. It is reported per product below rather than as a single headline, because an aggregate hides which product carries the cost and how differently the products behave.
+
+\begingroup\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.099\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.099\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.099\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.099\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.099\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.099\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.099\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.099\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.099\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.099\linewidth-2\tabcolsep\relax}}
+\toprule
+\textbf{Product} & \textbf{Scorer} & \textbf{Hard clause} & \textbf{Applications} & \textbf{Artifacts} & \textbf{Refused} & \textbf{RBI S6} & \textbf{p95 ms} & \textbf{Auto-decided} & \textbf{Unsound} \\
+\midrule
+\endhead
+Personal loan & XGBoost (monotone) & FOIR <= 0.50 & 5,000 & 4,513 & 487 & 100\% & 92.3 & 83.8\% & 0 \\
+Card-limit change & manifest scorer & limit <= 3.0x income & 2,000 & 1,918 & 82 & 100\% & 2.4 & 76.2\% & 0 \\
+Overdraft facility & manifest scorer & manifest hard clause & 2,000 & 1,911 & 89 & 100\% & 2.5 & 86.9\% & 0 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\begin{center}\footnotesize\emph{Table 6.7a: The three products individually. 'Refused' counts applications for which no compliant recourse could be constructed: the assembler declines to emit and the case is routed to a human; this is the intended behaviour of the emission gate.}\end{center}
+\addcontentsline{lot}{table}{Table 6.7a: The three products individually. 'Refused' counts applications for which no compliant recourse cou}
+
+Across the three products: 9,000 applications, 8,342 artifacts emitted, 658 refused by the emission gate, 100\% clause-level RBI S6 coverage on every artifact, and 0 unsound automatic decisions observed. The per-product spread that the aggregate hides is the artifact-generation cost: the personal loan pays 92.3 ms at p95 because it runs counterfactual search against a trained XGBoost model, while the two manifest-scored products cost 2.4 and 2.5 ms. The expensive step is the model search rather than the governance layer. Product-specific limit: the card-limit and overdraft manifests use analytic scorers, so their results exercise the manifest abstraction and the gates, not the box-certificate construction, which is tree-specific.
+
+\section{6.7b  Contestation Distributions in Detail}
+
+Aggregate escalation depends on what customers actually propose, so four distributions were evaluated rather than one, because reporting only the random battery would overstate how much the system covers.
 \begin{itemize}\setlength{\itemsep}{2pt}
-  \item Random --- uniform perturbations of a single F\_$\mu$ feature. The easiest case, and the one prior work reports.
+  \item Random --- uniform perturbations of a single F\_\allowbreak{}$\mu$ feature. The easiest case, and the one prior work reports.
   \item Self-interested --- boundary-directed proposals scaled to the witness delta, on one or two actionable features. This models a customer who reads the artifact and asks for the minimum that plausibly flips the decision; it is the realistic case and it escalates more.
   \item Mixed --- changes drawn from ALL model features, including non-monotone ones. This is the case the dominance construction structurally cannot serve, and the one box certificates address.
   \item Binary-search adversary --- ten sequential queries bisecting toward the decision boundary along a chosen ray, modelling deliberate region probing.
 \end{itemize}
 
-\begin{longtable}{p{0.153\linewidth}p{0.153\linewidth}p{0.153\linewidth}p{0.153\linewidth}p{0.153\linewidth}p{0.153\linewidth}}
+\begingroup\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.165\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.165\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.165\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.165\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.165\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.165\linewidth-2\tabcolsep\relax}}
 \toprule
 \textbf{Dataset} & \textbf{Random} & \textbf{Self-interested} & \textbf{Mixed} & \textbf{Adversary} & \textbf{Bits localised} \\
 \midrule
@@ -546,20 +677,23 @@ FICO HELOC & 43.4\% & 49.0\% & 75.3\% & 87.7\% & 10.4 \\
 Taiwan Default & 40.6\% & 35.1\% & 82.3\% & 89.8\% & 10.0 \\
 \bottomrule
 \end{longtable}
+\endgroup
 
-\begin{center}\footnotesize\emph{Table 6.7: Escalation by contestation distribution (dominance certificates), and the boundary information a binary-search adversary extracts over ten queries. Unsound decisions: zero in every cell.}\end{center}
-\addcontentsline{lot}{table}{Table 6.7: Escalation by contestation distribution (dominance certificates), and the boundary information a bi}
+\begin{center}\footnotesize\emph{Table 6.7b: Escalation by contestation distribution (dominance certificates), and the boundary information a binary-search adversary extracts over ten queries. Unsound decisions: zero in every cell.}\end{center}
+\addcontentsline{lot}{table}{Table 6.7b: Escalation by contestation distribution (dominance certificates), and the boundary information a b}
 
-The adversary localises roughly ten bits of the decision boundary along its chosen ray --- about one bit per query, which is the information-theoretic maximum for a binary response and therefore not a leak specific to this design. The boundary along a monotone ray is precisely the recourse that adverse-action law compels disclosing. The defence is a per-account contestation budget with SLA-metered answers, not obscurity, and it is stated as such.
+The adversary localises roughly ten bits of the decision boundary along its chosen ray, about one bit per query. This is the information-theoretic maximum for a binary response, so the leak is not specific to this design. The boundary along a monotone ray is precisely the recourse that adverse-action law compels disclosing. The practical defence is a per-account contestation budget with SLA-metered answers rather than obscurity, and it is stated as such.
 
 \section{6.8  Certificate Budget and Placement Strategy}
 
 \begin{figure}[H]\centering
-\includegraphics[width=0.92\linewidth]{D:/mtech/4sem/workspace/files/regcontest-repo/ieee/paper/figures/knob.png}
-\caption{Figure 6.6: Escalation against certificate budget k for uniform, greedy and robust placement, per dataset (10-seed means).}
+\includegraphics[width=\linewidth]{D:/mtech/4sem/workspace/files/regcontest-repo/ieee/phase2/report/figures/pes_fig65_knob.png}
+\par\vspace{4pt}{\footnotesize\emph{Figure 6.5: Escalation against certificate budget k for uniform, greedy and robust placement, per dataset (10-seed means).}}
 \end{figure}
+\addcontentsline{lof}{figure}{Figure 6.5: Escalation against certificate budget k for uniform, greedy and robust placement, per dataset (10-}
 
-\begin{longtable}{p{0.184\linewidth}p{0.184\linewidth}p{0.184\linewidth}p{0.184\linewidth}p{0.184\linewidth}}
+\begingroup\small\setlength{\tabcolsep}{5pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.198\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.198\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.198\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.198\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.198\linewidth-2\tabcolsep\relax}}
 \toprule
 \textbf{k (Synthetic)} & \textbf{Uniform} & \textbf{Greedy} & \textbf{Robust} & \textbf{Unsound} \\
 \midrule
@@ -571,8 +705,10 @@ The adversary localises roughly ten bits of the decision boundary along its chos
 80 & 41.0\% & 39.1\% & 53.1\% & 0 \\
 \bottomrule
 \end{longtable}
+\endgroup
 
-\begin{longtable}{p{0.184\linewidth}p{0.184\linewidth}p{0.184\linewidth}p{0.184\linewidth}p{0.184\linewidth}}
+\begingroup\small\setlength{\tabcolsep}{5pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.198\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.198\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.198\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.198\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.198\linewidth-2\tabcolsep\relax}}
 \toprule
 \textbf{k (German Credit)} & \textbf{Uniform} & \textbf{Greedy} & \textbf{Robust} & \textbf{Unsound} \\
 \midrule
@@ -584,8 +720,10 @@ The adversary localises roughly ten bits of the decision boundary along its chos
 80 & 33.7\% & 30.1\% & 45.8\% & 0 \\
 \bottomrule
 \end{longtable}
+\endgroup
 
-\begin{longtable}{p{0.184\linewidth}p{0.184\linewidth}p{0.184\linewidth}p{0.184\linewidth}p{0.184\linewidth}}
+\begingroup\small\setlength{\tabcolsep}{5pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.198\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.198\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.198\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.198\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.198\linewidth-2\tabcolsep\relax}}
 \toprule
 \textbf{k (FICO HELOC)} & \textbf{Uniform} & \textbf{Greedy} & \textbf{Robust} & \textbf{Unsound} \\
 \midrule
@@ -597,8 +735,10 @@ The adversary localises roughly ten bits of the decision boundary along its chos
 80 & 33.2\% & 21.6\% & 24.6\% & 0 \\
 \bottomrule
 \end{longtable}
+\endgroup
 
-\begin{longtable}{p{0.184\linewidth}p{0.184\linewidth}p{0.184\linewidth}p{0.184\linewidth}p{0.184\linewidth}}
+\begingroup\small\setlength{\tabcolsep}{5pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.198\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.198\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.198\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.198\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.198\linewidth-2\tabcolsep\relax}}
 \toprule
 \textbf{k (Taiwan Default)} & \textbf{Uniform} & \textbf{Greedy} & \textbf{Robust} & \textbf{Unsound} \\
 \midrule
@@ -610,15 +750,17 @@ The adversary localises roughly ten bits of the decision boundary along its chos
 80 & 27.0\% & 31.9\% & 37.6\% & 0 \\
 \bottomrule
 \end{longtable}
+\endgroup
 
 \begin{center}\footnotesize\emph{Tables 6.8a--d: Full sensitivity grid --- five budgets $\times$ three placement strategies $\times$ four datasets, ten seeds each. Uniform decays as Theorem 4.6 predicts; greedy dominates at every budget once its placement sample is adequately sized; the robust heuristic trades mean escalation for worst-case insurance. Zero unsound decisions in all sixty cells.}\end{center}
 \addcontentsline{lot}{table}{Tables 6.8a--d: Full sensitivity grid --- five budgets $\times$ three placement strategies $\times$ four datasets, ten seeds ea}
 
 \section{6.9  The Global Mesh Study (Negative Result)}
 
-A natural objection to anchoring certificates near the decision point is that one could instead tile the whole feature domain. This was implemented --- adaptive KD bisection of the domain, splitting the widest dimension, emitting a certificate whenever a cell's interval pins a band --- and measured.
+A natural objection to anchoring certificates near the decision point is that one could instead tile the whole feature domain. This was implemented and measured: adaptive KD bisection of the domain, splitting the widest dimension and emitting a certificate whenever a cell's interval pins a band.
 
-\begin{longtable}{p{0.153\linewidth}p{0.153\linewidth}p{0.153\linewidth}p{0.153\linewidth}p{0.153\linewidth}p{0.153\linewidth}}
+\begingroup\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.165\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.165\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.165\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.165\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.165\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.165\linewidth-2\tabcolsep\relax}}
 \toprule
 \textbf{Dataset} & \textbf{Features} & \textbf{Depth} & \textbf{Decisive cells} & \textbf{Domain volume decided} & \textbf{Build time} \\
 \midrule
@@ -629,17 +771,19 @@ German Credit & 10 & 6 & 0 & 0.0\% & 0.7 s \\
 German Credit & 10 & 8 & 0 & 0.0\% & 3.1 s \\
 \bottomrule
 \end{longtable}
+\endgroup
 
-\begin{center}\footnotesize\emph{Table 6.9: Global KD-box mesh feasibility. The result is negative and instructive.}\end{center}
-\addcontentsline{lot}{table}{Table 6.9: Global KD-box mesh feasibility. The result is negative and instructive.}
+\begin{center}\footnotesize\emph{Table 6.9: Global KD-box mesh feasibility (a negative result).}\end{center}
+\addcontentsline{lot}{table}{Table 6.9: Global KD-box mesh feasibility (a negative result).}
 
 With d features, a depth-$\delta$ bisection splits each dimension only $\delta$/d times on average, so cells remain wide, per-tree intervals remain loose, and few cells are decisive. At five features the mesh decides 27.1\% of domain volume at depth 10 and 31.8\% at depth 14 for fourteen times the build cost; at ten features, depth 8 yields zero decisive cells. Useful resolution requires depth $\Theta$(d\textperiodcentered{}log(1/$\varepsilon$)), i.e. exponentially many cells.
 
-Two conclusions follow. First, 100\% domain coverage is impossible in principle, not merely expensive: any cell containing a genuine decision boundary straddles a cutoff and cannot be decisive at any depth. Second, the local slab-and-cube design is not a shortcut but the construction that makes exact box bounds affordable at artifact scale. The negative result is reported because it is the evidence for the design.
+Two conclusions follow. First, 100\% domain coverage is impossible in principle rather than merely expensive, because any cell containing a genuine decision boundary straddles a cutoff and cannot be decisive at any depth. Second, the local slab-and-cube design turns out to be the construction that makes exact box bounds affordable at artifact scale, rather than a shortcut past a better global method. The negative result is included because it is the evidence behind that design choice.
 
 \section{6.10  The Witness Index Study (Negative Result)}
 
-\begin{longtable}{p{0.153\linewidth}p{0.153\linewidth}p{0.153\linewidth}p{0.153\linewidth}p{0.153\linewidth}p{0.153\linewidth}}
+\begingroup\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.165\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.165\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.165\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.165\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.165\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.165\linewidth-2\tabcolsep\relax}}
 \toprule
 \textbf{Dataset} & \textbf{Baseline search p50} & \textbf{Indexed p50} & \textbf{Speed-up} & \textbf{Hit rate} & \textbf{Build} \\
 \midrule
@@ -650,17 +794,19 @@ FICO HELOC & 4.8 ms & 4.9 ms & 0.97$\times$ & 0.0\% & 133.2 s \\
 Taiwan Default & 4.7 ms & 4.8 ms & 0.96$\times$ & 0.3\% & 3.4 s \\
 \bottomrule
 \end{longtable}
+\endgroup
 
-\begin{center}\footnotesize\emph{Table 6.10: Warm-started witness index --- refuted. Grid-keyed caching cannot hit in high dimensions.}\end{center}
-\addcontentsline{lot}{table}{Table 6.10: Warm-started witness index --- refuted. Grid-keyed caching cannot hit in high dimensions.}
+\begin{center}\footnotesize\emph{Table 6.10: Warm-started witness index (a negative result): grid-keyed caching cannot hit in high dimensions.}\end{center}
+\addcontentsline{lot}{table}{Table 6.10: Warm-started witness index (a negative result): grid-keyed caching cannot hit in high dimensions.}
 
 The hypothesis was that decision-time cost could be removed by precomputing witnesses offline and serving them from a quantised feature-vector index. With eight bins per feature the key space is 8\textasciicircum{}d cells; a cache of a few hundred entries therefore almost never hits, and the measured hit rate is 0.3--5\% with no speed-up. The bottleneck was real, but the fix was algorithmic rather than architectural: batching the ray search and screening candidates analytically against the hard clauses (\S{}6.11) achieved what the index could not.
 
 \section{6.11  Decision-Time Optimisation}
 
-Two changes remove most of the generation cost without touching soundness. The ray is scored in a single batched call rather than one point at a time, and candidates are screened against the hard clauses analytically before any oracle call --- approval requires both the cutoff and the policy, so screening discards non-witnesses for free. Both are prefilters over a superset (a tolerance guards the difference between batched and single-row floating-point prediction), and every witness that reaches an artifact is still verified by the full oracle.
+Two changes remove most of the generation cost without touching soundness. The ray is scored in a single batched call rather than one point at a time, and candidates are screened against the hard clauses analytically before any oracle call. Approval requires both the cutoff and the policy, so screening discards non-witnesses at no oracle cost. Both are prefilters over a superset (a tolerance guards the difference between batched and single-row floating-point prediction), and every witness that reaches an artifact is still verified by the full oracle.
 
-\begin{longtable}{p{0.20\linewidth}p{0.24\linewidth}p{0.24\linewidth}p{0.24\linewidth}}
+\begingroup\small\setlength{\tabcolsep}{5pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.22\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.253\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.253\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.253\linewidth-2\tabcolsep\relax}}
 \toprule
 \textbf{Measurement} & \textbf{Before} & \textbf{After} & \textbf{Basis} \\
 \midrule
@@ -669,6 +815,7 @@ Witness search p50 & 58.9 ms & 7.5 ms & median of 5 runs, range 7.2--8.0 ms \\
 Artifact overhead p95 & 85.8 ms & 22.0 ms & median of 5 runs, range 21.9--22.3 ms \\
 \bottomrule
 \end{longtable}
+\endgroup
 
 \begin{center}\footnotesize\emph{Table 6.11: Decision-time optimisation. Timing is a noisy single-process measurement, so medians of five runs are reported with the observed range rather than a single draw.}\end{center}
 \addcontentsline{lot}{table}{Table 6.11: Decision-time optimisation. Timing is a noisy single-process measurement, so medians of five runs }
@@ -680,23 +827,24 @@ The optimisation was verified semantically exact rather than assumed to be: on 2
 
 \section{7.1  Why By-Construction Beats Post-Hoc}
 
-A post-hoc explainer can describe a decision but cannot commit to it. The artifact pins the exact inputs (A1) and carries generation-time-verified evidence, which together make a later re-decision provable without the model. The measured consequence is visible in the DiCE comparison: the baseline produces numeric counterfactuals that are frequently invalid on real data and, worse, silently invalidated by a modest policy tightening in 39--45\% of valid cases. The artifact's failure mode under the same drift is an escalation and a re-notification, never a promise that has quietly stopped being true.
+A post-hoc explainer can describe a decision but cannot commit to it. The artifact pins the exact inputs (A1) and carries generation-time-verified evidence, which together make a later re-decision provable without the model. The measured consequence is visible in the DiCE comparison: the baseline produces numeric counterfactuals that are frequently invalid on real data and, worse, silently invalidated by a modest policy tightening in 39--45\% of valid cases. The artifact's failure mode under the same drift is an escalation and a re-notification, rather than a promise that has quietly stopped being true.
 
-\section{7.2  Escalation Is a Feature}
+\section{7.2  The Role of Escalation}
 
 A contestability system that never escalates should invite suspicion, because it is claiming to answer questions its evidence cannot settle. The design makes the trade-off explicit and tunable: the certificate budget moves escalation against generation cost along a measured curve, and the fail-closed path is exercised in every experiment rather than being a theoretical branch. What the system must never do is answer wrongly, and across 309,600 adversarially sampled evaluations it did not.
 
 \section{7.3  The Contestability--Confidentiality Frontier}
 
-Regulation compels disclosure; intellectual-property protection and gaming resistance resist it. The usual framing treats this as a dilemma. Measuring it as a frontier --- auto-decided coverage against worst-case disclosure in bits, with the geometry side channel priced in --- turns it into a design parameter an institution selects. The band+box artifact sits above the dominance-only curve on every dataset, which is the operationally useful finding: box certificates do not merely move the operating point along the frontier, they move the frontier.
+Regulation compels disclosure; intellectual-property protection and gaming resistance resist it. The usual framing treats this as a dilemma. Measuring it as a frontier, plotting auto-decided coverage against worst-case disclosure in bits with the geometry side channel priced in, turns it into a design parameter an institution selects. The band+box artifact sits above the dominance-only curve on every dataset, which is the operationally useful finding: box certificates improve the frontier itself rather than merely moving the operating point along it.
 
-\section{7.4  What the Negative Results Buy}
+\section{7.4  The Value of the Negative Results}
 
-Three proposals were implemented and refuted: a global box mesh, a grid witness index, and a worst-case placement bound. Reporting them costs pages and admits that plausible ideas failed. It buys two things. It converts the local certificate design from an unexplained choice into a measured necessity, and it makes the positive results checkable --- a research record that reports only successes gives a reader no way to calibrate how hard the authors looked for problems.
+Three proposals were implemented and refuted: a global box mesh, a grid witness index, and a worst-case placement bound. Reporting them costs pages and admits that plausible ideas failed. In return it earns two things. It converts the local certificate design from an unexplained choice into a measured necessity, and it makes the positive results checkable, because a research record that reports only successes gives a reader no way to calibrate how hard the authors looked for problems.
 
 \section{7.5  Limitations of the Evidence}
 
-\begin{longtable}{p{0.20\linewidth}p{0.36\linewidth}p{0.36\linewidth}}
+\begingroup\setlength{\tabcolsep}{6pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.24\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.37\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.37\linewidth-2\tabcolsep\relax}}
 \toprule
 \textbf{Limitation} & \textbf{Why it matters} & \textbf{What would settle it} \\
 \midrule
@@ -708,6 +856,7 @@ Simulated contestations & Even on real data, what customers propose is modelled 
 Local box coverage & Certificates cover neighbourhoods of the decision point & A certificate geometry beyond boxes --- the global alternative is provably exponential \\
 \bottomrule
 \end{longtable}
+\endgroup
 
 \begin{center}\footnotesize\emph{Table 7.1: Limitations, their consequence, and what would resolve each.}\end{center}
 \addcontentsline{lot}{table}{Table 7.1: Limitations, their consequence, and what would resolve each.}
@@ -717,7 +866,7 @@ Local box coverage & Certificates cover neighbourhoods of the decision point & A
 
 \section{8.1  Conclusion}
 
-Contestability-by-construction now rests on four legs: exact box bounds that free the sound region from monotonicity; artifacts that provably disclose nothing beyond their own answers, with the coverage-disclosure trade-off measured as a frontier; placement with optimality and robustness guarantees; and 309,600 adversarially sampled evaluations on four datasets, three products and two model families without a single unsound automatic decision.
+Contestability-by-construction is now supported by four results. Exact box bounds free the sound region from monotonicity. The artifacts provably disclose nothing beyond their own answers, and the coverage-disclosure trade-off is measured as a frontier. Placement carries optimality and robustness guarantees. Finally, 309,600 adversarially sampled evaluations on four datasets, three products and two model families produced no unsound automatic decision.
 
 \section{8.2  What This Work Does Not Claim}
 \begin{itemize}\setlength{\itemsep}{2pt}
@@ -733,41 +882,41 @@ Contestability-by-construction now rests on four legs: exact box bounds that fre
   \item Execute the pre-registered expert-panel study (ethics clearance, 20-40 practitioners; calendar-bound).
   \item Secure a shadow-mode bank pilot or regulatory-sandbox deployment with pre-registered operational metrics.
   \item Mechanise the leakage and placement theorems over the reals in Mathlib.
-  \item Find a certificate geometry beyond local slabs and cubes - the global alternative is provably exponential, so this requires a new idea, not more depth.
+  \item Find a certificate geometry beyond local slabs and cubes: the global alternative is provably exponential, so this calls for a new idea rather than more depth.
   \item Non-tree scorers: interval bound propagation over ReLU networks (sound but looser boxes) and conformal boxes as a labelled weaker guarantee class.
 \end{itemize}
 
 \clearpage
 \section{BIBLIOGRAPHY}
-\begin{enumerate}\setlength{\itemsep}{2pt}
-  \item L. Szpruch, A. Sudjianto, T. Bhatti and G. Ang, ``Scalable runtime governance for agentic AI in financial services,'' SSRN working paper 6567199, Apr. 2026.
-  \item C. L. Wang, T. Singhal, A. Kelkar and J. Tuo, ``MI9: An integrated runtime governance framework for agentic AI,'' arXiv:2508.03858, 2025.
-  \item S. Gaurav, J. Heikkonen and J. Chaudhary, ``Governance-as-a-service: A multi-agent framework for AI system compliance and policy enforcement,'' arXiv:2508.18765, 2025.
-  \item J. Mavracic, ``Policy cards: Machine-readable runtime governance for autonomous AI agents,'' arXiv:2510.24383, 2025.
-  \item C. Moreira et al., ``Explainable AI systems must be contestable: Here's how to make it happen,'' arXiv:2506.01662, 2025.
-  \item F. Leofante et al., ``Contestable AI needs computational argumentation,'' arXiv:2405.10729, 2024.
-  \item T. Schmude, M. Yurrita, K. Alfrink, T. Le Goff and S. Tschiatschek, ``Two means to an end goal: Connecting explainability and contestability in the regulation of public sector AI,'' arXiv:2504.18236, 2025.
-  \item G. De Toni, S. Teso, B. Lepri and A. Passerini, ``Time can invalidate algorithmic recourse,'' arXiv:2410.08007, 2024.
-  \item S. Wachter, B. Mittelstadt and C. Russell, ``Counterfactual explanations without opening the black box,'' Harvard Journal of Law and Technology, vol. 31, no. 2, 2018.
-  \item B. Ustun, A. Spangher and Y. Liu, ``Actionable recourse in linear classification,'' Proc. ACM FAT*, 2019.
-  \item R. K. Mothilal, A. Sharma and C. Tan, ``Explaining machine learning classifiers through diverse counterfactual explanations,'' Proc. ACM FAT*, 2020.
-  \item A.-H. Karimi, G. Barthe, B. Scholkopf and I. Valera, ``A survey of algorithmic recourse,'' ACM Computing Surveys, vol. 55, no. 5, 2022.
-  \item S. Upadhyay, S. Joshi and H. Lakkaraju, ``Towards robust and reliable algorithmic recourse,'' Proc. NeurIPS, 2021.
-  \item K. Rawal, E. Kamar and H. Lakkaraju, ``Algorithmic recourse in the wild,'' arXiv:2012.11788, 2020.
-  \item F. Tramer, F. Zhang, A. Juels, M. K. Reiter and T. Ristenpart, ``Stealing machine learning models via prediction APIs,'' Proc. USENIX Security, 2016.
-  \item S. Milli, L. Schmidt, A. D. Dragan and M. Hardt, ``Model reconstruction from model explanations,'' Proc. ACM FAT*, 2019.
-  \item U. Aivodji, A. Bolot and S. Gambs, ``Model extraction from counterfactual explanations,'' arXiv:2009.01884, 2020.
-  \item H. Daniels and M. Velikova, ``Monotone and partially monotone neural networks,'' IEEE Trans. Neural Networks, vol. 21, no. 6, 2010.
-  \item A. Sivaraman, G. Farnadi, T. Millstein and G. Van den Broeck, ``Counterexample-guided learning of monotonic neural networks,'' Proc. NeurIPS, 2020.
-  \item T. Chen and C. Guestrin, ``XGBoost: A scalable tree boosting system,'' Proc. ACM SIGKDD, 2016.
-  \item G. L. Nemhauser, L. A. Wolsey and M. L. Fisher, ``An analysis of approximations for maximizing submodular set functions - I,'' Mathematical Programming, vol. 14, 1978.
-  \item A. Krause, H. B. McMahan, C. Guestrin and A. Gupta, ``Robust submodular observation selection,'' JMLR, vol. 9, 2008.
-  \item Consumer Financial Protection Bureau, Circular 2022-03, May 2022.
-  \item Reserve Bank of India, Guidelines on Digital Lending, Section 6, Sep. 2022 (updated 2024-25).
-  \item European Parliament and Council, Regulation (EU) 2024/1689 (Artificial Intelligence Act), Articles 14 and 86, 2024.
-  \item I.-C. Yeh and C.-h. Lien, ``The comparisons of data mining techniques for the predictive accuracy of probability of default of credit card clients,'' Expert Systems with Applications, vol. 36, no. 2, 2009.
-  \item FICO, Explainable Machine Learning Challenge (HELOC dataset), 2018.
-  \item H. Hofmann, Statlog (German Credit Data), UCI Machine Learning Repository, 1994.
+\begin{enumerate}\setlength{\itemsep}{2pt}\sloppy
+  \item\hypertarget{bibref:1}{} L. Szpruch, A. Sudjianto, T. Bhatti and G. Ang, ``Scalable runtime governance for agentic AI in financial services,'' SSRN working paper 6567199, Apr. 2026.
+  \item\hypertarget{bibref:2}{} C. L. Wang, T. Singhal, A. Kelkar and J. Tuo, ``MI9: An integrated runtime governance framework for agentic AI,'' arXiv:2508.03858, 2025.
+  \item\hypertarget{bibref:3}{} S. Gaurav, J. Heikkonen and J. Chaudhary, ``Governance-as-a-service: A multi-agent framework for AI system compliance and policy enforcement,'' arXiv:2508.18765, 2025.
+  \item\hypertarget{bibref:4}{} J. Mavracic, ``Policy cards: Machine-readable runtime governance for autonomous AI agents,'' arXiv:2510.24383, 2025.
+  \item\hypertarget{bibref:5}{} C. Moreira et al., ``Explainable AI systems must be contestable: Here's how to make it happen,'' arXiv:2506.01662, 2025.
+  \item\hypertarget{bibref:6}{} F. Leofante et al., ``Contestable AI needs computational argumentation,'' arXiv:2405.10729, 2024.
+  \item\hypertarget{bibref:7}{} T. Schmude, M. Yurrita, K. Alfrink, T. Le Goff and S. Tschiatschek, ``Two means to an end goal: Connecting explainability and contestability in the regulation of public sector AI,'' arXiv:2504.18236, 2025.
+  \item\hypertarget{bibref:8}{} G. De Toni, S. Teso, B. Lepri and A. Passerini, ``Time can invalidate algorithmic recourse,'' arXiv:2410.08007, 2024.
+  \item\hypertarget{bibref:9}{} S. Wachter, B. Mittelstadt and C. Russell, ``Counterfactual explanations without opening the black box,'' Harvard Journal of Law and Technology, vol. 31, no. 2, 2018.
+  \item\hypertarget{bibref:10}{} B. Ustun, A. Spangher and Y. Liu, ``Actionable recourse in linear classification,'' Proc. ACM FAT*, 2019.
+  \item\hypertarget{bibref:11}{} R. K. Mothilal, A. Sharma and C. Tan, ``Explaining machine learning classifiers through diverse counterfactual explanations,'' Proc. ACM FAT*, 2020.
+  \item\hypertarget{bibref:12}{} A.-H. Karimi, G. Barthe, B. Scholkopf and I. Valera, ``A survey of algorithmic recourse,'' ACM Computing Surveys, vol. 55, no. 5, 2022.
+  \item\hypertarget{bibref:13}{} S. Upadhyay, S. Joshi and H. Lakkaraju, ``Towards robust and reliable algorithmic recourse,'' Proc. NeurIPS, 2021.
+  \item\hypertarget{bibref:14}{} K. Rawal, E. Kamar and H. Lakkaraju, ``Algorithmic recourse in the wild,'' arXiv:2012.11788, 2020.
+  \item\hypertarget{bibref:15}{} F. Tramer, F. Zhang, A. Juels, M. K. Reiter and T. Ristenpart, ``Stealing machine learning models via prediction APIs,'' Proc. USENIX Security, 2016.
+  \item\hypertarget{bibref:16}{} S. Milli, L. Schmidt, A. D. Dragan and M. Hardt, ``Model reconstruction from model explanations,'' Proc. ACM FAT*, 2019.
+  \item\hypertarget{bibref:17}{} U. Aivodji, A. Bolot and S. Gambs, ``Model extraction from counterfactual explanations,'' arXiv:2009.01884, 2020.
+  \item\hypertarget{bibref:18}{} H. Daniels and M. Velikova, ``Monotone and partially monotone neural networks,'' IEEE Trans. Neural Networks, vol. 21, no. 6, 2010.
+  \item\hypertarget{bibref:19}{} A. Sivaraman, G. Farnadi, T. Millstein and G. Van den Broeck, ``Counterexample-guided learning of monotonic neural networks,'' Proc. NeurIPS, 2020.
+  \item\hypertarget{bibref:20}{} T. Chen and C. Guestrin, ``XGBoost: A scalable tree boosting system,'' Proc. ACM SIGKDD, 2016.
+  \item\hypertarget{bibref:21}{} G. L. Nemhauser, L. A. Wolsey and M. L. Fisher, ``An analysis of approximations for maximizing submodular set functions - I,'' Mathematical Programming, vol. 14, 1978.
+  \item\hypertarget{bibref:22}{} A. Krause, H. B. McMahan, C. Guestrin and A. Gupta, ``Robust submodular observation selection,'' JMLR, vol. 9, 2008.
+  \item\hypertarget{bibref:23}{} Consumer Financial Protection Bureau, Circular 2022-03, May 2022.
+  \item\hypertarget{bibref:24}{} Reserve Bank of India, Guidelines on Digital Lending, Section 6, Sep. 2022 (updated 2024-25).
+  \item\hypertarget{bibref:25}{} European Parliament and Council, Regulation (EU) 2024/1689 (Artificial Intelligence Act), Articles 14 and 86, 2024.
+  \item\hypertarget{bibref:26}{} I.-C. Yeh and C.-h. Lien, ``The comparisons of data mining techniques for the predictive accuracy of probability of default of credit card clients,'' Expert Systems with Applications, vol. 36, no. 2, 2009.
+  \item\hypertarget{bibref:27}{} FICO, Explainable Machine Learning Challenge (HELOC dataset), 2018.
+  \item\hypertarget{bibref:28}{} H. Hofmann, Statlog (German Credit Data), UCI Machine Learning Repository, 1994.
 \end{enumerate}
 
 \clearpage
@@ -775,32 +924,34 @@ Contestability-by-construction now rests on four legs: exact box bounds that fre
 \clearpage
 \section{APPENDIX A --- Contestability Artifact Schema}
 
-The artifact is the contract between decision time and contest time. Fields marked (cutoff-free) are those the leakage-minimal variant omits relative to earlier designs.
+The artifact is the contract between decision time and contest time. Fields marked (cutoff-free) are those the answer-channel-minimal variant omits relative to earlier designs.
 
-\begin{longtable}{p{0.20\linewidth}p{0.36\linewidth}p{0.36\linewidth}}
+\begingroup\setlength{\tabcolsep}{6pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.24\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.37\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.37\linewidth-2\tabcolsep\relax}}
 \toprule
 \textbf{Field} & \textbf{Type} & \textbf{Purpose} \\
 \midrule
 \endhead
-artifact\_version & string & Schema version; the runtime dispatches on it \\
-use\_case\_id / manifest\_version & string & Which product manifest governs this decision \\
-policy\_bundle\_version & string & Which policy bundle was in force; drift detection compares it \\
-model\_version & string & Scorer identity; a change invalidates score-derived promises \\
-issued\_at & ISO-8601 & Emission time; anchors temporal validity windows \\
-decision & enum & approved | rejected | manual\_review \\
+artifact\_\allowbreak{}version & string & Schema version; the runtime dispatches on it \\
+use\_\allowbreak{}case\_\allowbreak{}id / manifest\_\allowbreak{}version & string & Which product manifest governs this decision \\
+policy\_\allowbreak{}bundle\_\allowbreak{}version & string & Which policy bundle was in force; drift detection compares it \\
+model\_\allowbreak{}version & string & Scorer identity; a change invalidates score-derived promises \\
+issued\_\allowbreak{}at & ISO-8601 & Emission time; anchors temporal validity windows \\
+decision & enum & approved | rejected | manual\_\allowbreak{}review \\
 inputs & map & Every input the decision depended on (assumption A1) \\
-monotone\_features & map & Declared direction per F\_$\mu$ feature \\
-bound\_policy\_clauses & list & Clause id, regulation reference, predicate, actual value, outcome \\
-minimal\_counterfactuals & list & Witnesses with from/to, evidence type, temporal validity \\
-appeal\_path & object & Evidence types and SLA commitments per witness \\
-causal\_derivation & tree & Typed derivation with completeness gate \\
-regulation\_mapping & map & Clause-by-clause regulatory coverage; gates emission \\
-band\_certificates & list & (point, band) --- no raw scores (cutoff-free) \\
-box\_certificates & list & (box, band) --- certified regions (cutoff-free) \\
-merkle\_root & hash & Root over all fields; enables single-field selective disclosure \\
+monotone\_\allowbreak{}features & map & Declared direction per F\_\allowbreak{}$\mu$ feature \\
+bound\_\allowbreak{}policy\_\allowbreak{}clauses & list & Clause id, regulation reference, predicate, actual value, outcome \\
+minimal\_\allowbreak{}counterfactuals & list & Witnesses with from/to, evidence type, temporal validity \\
+appeal\_\allowbreak{}path & object & Evidence types and SLA commitments per witness \\
+causal\_\allowbreak{}derivation & tree & Typed derivation with completeness gate \\
+regulation\_\allowbreak{}mapping & map & Clause-by-clause regulatory coverage; gates emission \\
+band\_\allowbreak{}certificates & list & (point, band) --- no raw scores (cutoff-free) \\
+box\_\allowbreak{}certificates & list & (box, band) --- certified regions (cutoff-free) \\
+merkle\_\allowbreak{}root & hash & Root over all fields; enables single-field selective disclosure \\
 signature & Ed25519 & Over canonical JSON; verified before any re-decision \\
 \bottomrule
 \end{longtable}
+\endgroup
 
 \begin{center}\footnotesize\emph{Table A.1: Artifact schema. Absent by design: raw certificate scores and numeric decision cutoffs.}\end{center}
 \addcontentsline{lot}{table}{Table A.1: Artifact schema. Absent by design: raw certificate scores and numeric decision cutoffs.}
@@ -816,7 +967,7 @@ Source: ieee/theory/BoxSoundness.lean. Verified with Lean 4.32.2, core library o
 \noindent\mbox{}/-\\
 \noindent\mbox{}~~RegContest~---~mechanized~proof~of~Theorem~1~(Box~Soundness).\\
 \noindent\mbox{}~\\
-\noindent\mbox{}~~Scope~note~(stated~in~the~paper,~not~hidden):~the~argument~is~purely\\
+\noindent\mbox{}~~Scope~note,~also~stated~in~the~paper:~the~argument~is~purely\\
 \noindent\mbox{}~~order-theoretic,~so~we~mechanize~it~over~`Int`~using~core~Lean~4~only~(no\\
 \noindent\mbox{}~~Mathlib).~This~keeps~the~development~self-contained~and~machine-checkable\\
 \noindent\mbox{}~~with~a~stock~toolchain;~the~identical~proof~goes~through~verbatim~over~any\\
@@ -969,7 +1120,8 @@ Aggregates in Chapter 6 are means over ten seeds with 95\% t-intervals. This app
 
 \section{C.1  Synthetic}
 
-\begin{longtable}{p{0.092\linewidth}p{0.092\linewidth}p{0.092\linewidth}p{0.092\linewidth}p{0.092\linewidth}p{0.092\linewidth}p{0.092\linewidth}p{0.092\linewidth}p{0.092\linewidth}p{0.092\linewidth}}
+\begingroup\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.099\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.099\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.099\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.099\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.099\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.099\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.099\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.099\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.099\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.099\linewidth-2\tabcolsep\relax}}
 \toprule
 \textbf{Seed} & \textbf{AUC} & \textbf{Mono} & \textbf{Wit\%} & \textbf{Cert\%} & \textbf{Self\%} & \textbf{B+B rand\%} & \textbf{B+B mix\%} & \textbf{Boxes} & \textbf{Unsound} \\
 \midrule
@@ -986,32 +1138,36 @@ Aggregates in Chapter 6 are means over ten seeds with 95\% t-intervals. This app
 9 & 0.9862 & yes & 90.0 & 38.3 & 63.3 & 15.0 & 16.7 & 5.9 & 0 \\
 \bottomrule
 \end{longtable}
+\endgroup
 
 \begin{center}\footnotesize\emph{Table C.1: Synthetic --- per-seed escalation and soundness. 'Mono' is the static monotonicity proof result for that seed's model.}\end{center}
 \addcontentsline{lot}{table}{Table C.1: Synthetic --- per-seed escalation and soundness. 'Mono' is the static monotonicity proof result for t}
 
-\begin{longtable}{p{0.115\linewidth}p{0.115\linewidth}p{0.115\linewidth}p{0.115\linewidth}p{0.115\linewidth}p{0.115\linewidth}p{0.115\linewidth}p{0.115\linewidth}}
+\begingroup\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.1237\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.1237\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.1237\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.1237\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.1237\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.1237\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.1237\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.1237\linewidth-2\tabcolsep\relax}}
 \toprule
 \textbf{Seed} & \textbf{Certs leaked} & \textbf{Raw (G)} & \textbf{Band (G)} & \textbf{Answers (G)} & \textbf{Oracle (G)} & \textbf{Raw (L)} & \textbf{Oracle (L)} \\
 \midrule
 \endhead
-0 & 314 & 68.3 & 76.3 & 70.5 & 71.7 & 60.0 & 62.8 \\
-1 & 314 & 68.5 & 78.3 & 72.7 & 71.0 & 62.3 & 66.2 \\
-2 & 327 & 73.8 & 77.7 & 64.8 & 75.7 & 59.3 & 64.8 \\
-3 & 328 & 69.0 & 77.3 & 77.2 & 72.7 & 58.3 & 68.5 \\
-4 & 317 & 66.8 & 70.8 & 68.3 & 74.8 & 64.3 & 68.3 \\
-5 & 321 & 71.0 & 76.2 & 74.7 & 74.0 & 65.5 & 66.0 \\
-6 & 324 & 66.8 & 74.2 & 72.7 & 72.5 & 57.8 & 70.5 \\
-7 & 318 & 68.3 & 81.8 & 66.3 & 73.0 & 62.3 & 72.3 \\
-8 & 312 & 69.8 & 72.5 & 63.0 & 70.0 & 73.8 & 72.3 \\
-9 & 323 & 64.7 & 78.8 & 61.0 & 69.3 & 60.7 & 72.3 \\
+0 & 314 & 68.5 & 76.3 & 70.7 & 72.0 & 60.2 & 63.0 \\
+1 & 314 & 68.2 & 78.5 & 72.7 & 70.5 & 59.3 & 66.3 \\
+2 & 327 & 73.3 & 77.8 & 63.7 & 75.7 & 59.7 & 65.0 \\
+3 & 328 & 69.2 & 77.3 & 77.5 & 72.7 & 58.5 & 68.7 \\
+4 & 317 & 66.8 & 70.7 & 68.3 & 74.7 & 64.8 & 68.5 \\
+5 & 321 & 70.5 & 76.0 & 74.7 & 74.0 & 65.3 & 66.0 \\
+6 & 324 & 66.5 & 74.0 & 72.5 & 72.5 & 57.8 & 70.3 \\
+7 & 318 & 68.3 & 82.0 & 66.3 & 73.3 & 62.3 & 72.5 \\
+8 & 312 & 69.8 & 72.2 & 62.8 & 70.2 & 74.3 & 72.7 \\
+9 & 323 & 64.3 & 78.8 & 61.0 & 69.3 & 60.8 & 72.0 \\
 \bottomrule
 \end{longtable}
+\endgroup
 
 \begin{center}\footnotesize\emph{Table C.1b: Synthetic --- extraction surrogate fidelity per seed. (G) global evaluation set, (L) local perturbation neighbourhoods of the leaked artifacts.}\end{center}
 \addcontentsline{lot}{table}{Table C.1b: Synthetic --- extraction surrogate fidelity per seed. (G) global evaluation set, (L) local perturbat}
 
-\begin{longtable}{p{0.102\linewidth}p{0.102\linewidth}p{0.102\linewidth}p{0.102\linewidth}p{0.102\linewidth}p{0.102\linewidth}p{0.102\linewidth}p{0.102\linewidth}p{0.102\linewidth}}
+\begingroup\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.11\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.11\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.11\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.11\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.11\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.11\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.11\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.11\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.11\linewidth-2\tabcolsep\relax}}
 \toprule
 \textbf{Seed} & \textbf{q45/35 wit\%} & \textbf{q45/35 cert\%} & \textbf{q65/50 wit\%} & \textbf{q65/50 cert\%} & \textbf{Drift-off unsound} & \textbf{Tamper-off unsound} & \textbf{DiCE valid\%} & \textbf{DiCE drift-inval\%} \\
 \midrule
@@ -1028,13 +1184,15 @@ Aggregates in Chapter 6 are means over ten seeds with 95\% t-intervals. This app
 9 & 90.0 & 34.2 & 95.8 & 39.2 & 0 & 5 & 100 & 0 \\
 \bottomrule
 \end{longtable}
+\endgroup
 
-\begin{center}\footnotesize\emph{Table C.1c: Synthetic --- cutoff-regime ablation, component-ablation consequences, and DiCE baseline, per seed. 'Drift-off' and 'Tamper-off' count the unsound decisions that occur when that defence is removed --- the measure of how load-bearing each component is.}\end{center}
+\begin{center}\footnotesize\emph{Table C.1c: Synthetic --- cutoff-regime ablation, component-ablation consequences, and DiCE baseline, per seed. 'Drift-off' and 'Tamper-off' count the unsound decisions that occur when that defence is removed; this measures how much each component contributes to soundness.}\end{center}
 \addcontentsline{lot}{table}{Table C.1c: Synthetic --- cutoff-regime ablation, component-ablation consequences, and DiCE baseline, per seed. }
 
 \section{C.2  German Credit}
 
-\begin{longtable}{p{0.092\linewidth}p{0.092\linewidth}p{0.092\linewidth}p{0.092\linewidth}p{0.092\linewidth}p{0.092\linewidth}p{0.092\linewidth}p{0.092\linewidth}p{0.092\linewidth}p{0.092\linewidth}}
+\begingroup\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.099\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.099\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.099\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.099\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.099\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.099\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.099\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.099\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.099\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.099\linewidth-2\tabcolsep\relax}}
 \toprule
 \textbf{Seed} & \textbf{AUC} & \textbf{Mono} & \textbf{Wit\%} & \textbf{Cert\%} & \textbf{Self\%} & \textbf{B+B rand\%} & \textbf{B+B mix\%} & \textbf{Boxes} & \textbf{Unsound} \\
 \midrule
@@ -1051,55 +1209,61 @@ Aggregates in Chapter 6 are means over ten seeds with 95\% t-intervals. This app
 9 & 0.7652 & yes & 99.4 & 35.0 & 53.9 & 17.2 & 35.8 & 8.2 & 0 \\
 \bottomrule
 \end{longtable}
+\endgroup
 
 \begin{center}\footnotesize\emph{Table C.2: German Credit --- per-seed escalation and soundness. 'Mono' is the static monotonicity proof result for that seed's model.}\end{center}
 \addcontentsline{lot}{table}{Table C.2: German Credit --- per-seed escalation and soundness. 'Mono' is the static monotonicity proof result f}
 
-\begin{longtable}{p{0.115\linewidth}p{0.115\linewidth}p{0.115\linewidth}p{0.115\linewidth}p{0.115\linewidth}p{0.115\linewidth}p{0.115\linewidth}p{0.115\linewidth}}
+\begingroup\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.1237\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.1237\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.1237\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.1237\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.1237\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.1237\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.1237\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.1237\linewidth-2\tabcolsep\relax}}
 \toprule
 \textbf{Seed} & \textbf{Certs leaked} & \textbf{Raw (G)} & \textbf{Band (G)} & \textbf{Answers (G)} & \textbf{Oracle (G)} & \textbf{Raw (L)} & \textbf{Oracle (L)} \\
 \midrule
 \endhead
-0 & 285 & 46.3 & 50.0 & 47.7 & 77.3 & 62.0 & 65.3 \\
-1 & 290 & 50.7 & 55.0 & 55.7 & 72.3 & 61.5 & 65.5 \\
-2 & 311 & 48.7 & 49.7 & 53.7 & 78.3 & 74.2 & 72.0 \\
-3 & 298 & 69.3 & 68.3 & 48.0 & 71.0 & 61.8 & 65.8 \\
-4 & 283 & 56.0 & 59.3 & 54.7 & 74.0 & 64.8 & 64.8 \\
-5 & 281 & 54.7 & 53.3 & 50.7 & 75.0 & 79.5 & 73.7 \\
-6 & 288 & 60.7 & 64.3 & 51.7 & 74.3 & 58.8 & 57.0 \\
-7 & 278 & 46.0 & 50.0 & 54.7 & 79.3 & 62.8 & 63.5 \\
-8 & 281 & 53.0 & 55.3 & 54.3 & 75.3 & 66.7 & 68.7 \\
-9 & 285 & 46.7 & 47.0 & 52.0 & 76.3 & 56.7 & 61.7 \\
+0 & 285 & 45.7 & 50.0 & 47.7 & 77.0 & 62.2 & 64.8 \\
+1 & 290 & 51.0 & 54.7 & 55.7 & 72.7 & 61.3 & 65.2 \\
+2 & 311 & 48.3 & 49.7 & 54.0 & 79.0 & 74.2 & 71.7 \\
+3 & 298 & 70.0 & 68.3 & 48.0 & 71.0 & 62.2 & 65.7 \\
+4 & 283 & 56.3 & 59.3 & 54.3 & 73.3 & 64.8 & 64.8 \\
+5 & 281 & 54.3 & 54.0 & 50.7 & 75.0 & 79.5 & 73.5 \\
+6 & 288 & 61.3 & 65.3 & 52.3 & 74.3 & 58.7 & 57.3 \\
+7 & 278 & 46.0 & 50.3 & 54.0 & 79.0 & 62.5 & 63.5 \\
+8 & 281 & 53.0 & 55.7 & 54.3 & 75.0 & 66.5 & 68.5 \\
+9 & 285 & 46.0 & 47.0 & 51.7 & 76.3 & 56.3 & 61.8 \\
 \bottomrule
 \end{longtable}
+\endgroup
 
 \begin{center}\footnotesize\emph{Table C.2b: German Credit --- extraction surrogate fidelity per seed. (G) global evaluation set, (L) local perturbation neighbourhoods of the leaked artifacts.}\end{center}
 \addcontentsline{lot}{table}{Table C.2b: German Credit --- extraction surrogate fidelity per seed. (G) global evaluation set, (L) local pertu}
 
-\begin{longtable}{p{0.102\linewidth}p{0.102\linewidth}p{0.102\linewidth}p{0.102\linewidth}p{0.102\linewidth}p{0.102\linewidth}p{0.102\linewidth}p{0.102\linewidth}p{0.102\linewidth}}
+\begingroup\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.11\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.11\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.11\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.11\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.11\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.11\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.11\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.11\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.11\linewidth-2\tabcolsep\relax}}
 \toprule
 \textbf{Seed} & \textbf{q45/35 wit\%} & \textbf{q45/35 cert\%} & \textbf{q65/50 wit\%} & \textbf{q65/50 cert\%} & \textbf{Drift-off unsound} & \textbf{Tamper-off unsound} & \textbf{DiCE valid\%} & \textbf{DiCE drift-inval\%} \\
 \midrule
 \endhead
-0 & 92.5 & 32.5 & 100.0 & 39.2 & 2 & 5 & 20 & 100 \\
-1 & 97.5 & 40.0 & 99.2 & 38.3 & 7 & 7 & 10 & 100 \\
+0 & 92.5 & 32.5 & 100.0 & 39.2 & 2 & 5 & 10 & 0 \\
+1 & 97.5 & 40.0 & 99.2 & 38.3 & 7 & 7 & 10 & 0 \\
 2 & 90.8 & 37.5 & 93.3 & 28.3 & 2 & 1 & 30 & 0 \\
-3 & 92.5 & 35.8 & 96.7 & 35.8 & 5 & 5 & 10 & 0 \\
+3 & 92.5 & 35.8 & 96.7 & 35.8 & 5 & 5 & 0 & 0 \\
 4 & 95.8 & 39.2 & 100.0 & 40.0 & 1 & 3 & 10 & 0 \\
-5 & 97.5 & 38.3 & 99.2 & 39.2 & 1 & 11 & 40 & 75 \\
-6 & 95.8 & 39.2 & 100.0 & 34.2 & 1 & 9 & 20 & 50 \\
+5 & 97.5 & 38.3 & 99.2 & 39.2 & 1 & 11 & 20 & 50 \\
+6 & 95.8 & 39.2 & 100.0 & 34.2 & 1 & 9 & 20 & 0 \\
 7 & 96.7 & 30.0 & 99.2 & 40.0 & 0 & 10 & 30 & 33 \\
-8 & 92.5 & 30.0 & 95.8 & 35.0 & 3 & 9 & 10 & 0 \\
-9 & 90.0 & 38.3 & 98.3 & 40.0 & 0 & 6 & 30 & 33 \\
+8 & 92.5 & 30.0 & 95.8 & 35.0 & 3 & 9 & 50 & 0 \\
+9 & 90.0 & 38.3 & 98.3 & 40.0 & 0 & 6 & 20 & 0 \\
 \bottomrule
 \end{longtable}
+\endgroup
 
-\begin{center}\footnotesize\emph{Table C.2c: German Credit --- cutoff-regime ablation, component-ablation consequences, and DiCE baseline, per seed. 'Drift-off' and 'Tamper-off' count the unsound decisions that occur when that defence is removed --- the measure of how load-bearing each component is.}\end{center}
+\begin{center}\footnotesize\emph{Table C.2c: German Credit --- cutoff-regime ablation, component-ablation consequences, and DiCE baseline, per seed. 'Drift-off' and 'Tamper-off' count the unsound decisions that occur when that defence is removed; this measures how much each component contributes to soundness.}\end{center}
 \addcontentsline{lot}{table}{Table C.2c: German Credit --- cutoff-regime ablation, component-ablation consequences, and DiCE baseline, per se}
 
 \section{C.3  FICO HELOC}
 
-\begin{longtable}{p{0.092\linewidth}p{0.092\linewidth}p{0.092\linewidth}p{0.092\linewidth}p{0.092\linewidth}p{0.092\linewidth}p{0.092\linewidth}p{0.092\linewidth}p{0.092\linewidth}p{0.092\linewidth}}
+\begingroup\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.099\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.099\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.099\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.099\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.099\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.099\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.099\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.099\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.099\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.099\linewidth-2\tabcolsep\relax}}
 \toprule
 \textbf{Seed} & \textbf{AUC} & \textbf{Mono} & \textbf{Wit\%} & \textbf{Cert\%} & \textbf{Self\%} & \textbf{B+B rand\%} & \textbf{B+B mix\%} & \textbf{Boxes} & \textbf{Unsound} \\
 \midrule
@@ -1116,55 +1280,61 @@ Aggregates in Chapter 6 are means over ten seeds with 95\% t-intervals. This app
 9 & 0.8090 & yes & 100.0 & 44.4 & 52.8 & 16.1 & 15.8 & 22.0 & 0 \\
 \bottomrule
 \end{longtable}
+\endgroup
 
 \begin{center}\footnotesize\emph{Table C.3: FICO HELOC --- per-seed escalation and soundness. 'Mono' is the static monotonicity proof result for that seed's model.}\end{center}
 \addcontentsline{lot}{table}{Table C.3: FICO HELOC --- per-seed escalation and soundness. 'Mono' is the static monotonicity proof result for }
 
-\begin{longtable}{p{0.115\linewidth}p{0.115\linewidth}p{0.115\linewidth}p{0.115\linewidth}p{0.115\linewidth}p{0.115\linewidth}p{0.115\linewidth}p{0.115\linewidth}}
+\begingroup\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.1237\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.1237\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.1237\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.1237\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.1237\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.1237\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.1237\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.1237\linewidth-2\tabcolsep\relax}}
 \toprule
 \textbf{Seed} & \textbf{Certs leaked} & \textbf{Raw (G)} & \textbf{Band (G)} & \textbf{Answers (G)} & \textbf{Oracle (G)} & \textbf{Raw (L)} & \textbf{Oracle (L)} \\
 \midrule
 \endhead
-0 & 271 & 37.8 & 43.7 & 47.3 & 84.7 & 84.5 & 84.5 \\
-1 & 270 & 39.8 & 39.8 & --- & 85.0 & 81.7 & 79.2 \\
-2 & 270 & 44.3 & 45.5 & 44.8 & 83.5 & 73.0 & 69.5 \\
-3 & 271 & 39.7 & 72.7 & 57.0 & 81.8 & 81.0 & 78.0 \\
-4 & 271 & 44.0 & 71.8 & 42.8 & 84.5 & 78.2 & 76.5 \\
-5 & 266 & 45.0 & 44.5 & --- & 82.7 & 81.8 & 79.5 \\
-6 & 271 & 40.8 & 52.8 & 53.2 & 84.0 & 71.8 & 76.0 \\
-7 & 272 & 41.5 & 40.3 & 58.5 & 85.7 & 82.0 & 80.0 \\
-8 & 272 & 49.0 & 54.2 & 50.0 & 84.7 & 88.2 & 83.3 \\
-9 & 272 & 40.7 & 42.0 & 55.7 & 83.7 & 76.0 & 74.0 \\
+0 & 271 & 37.7 & 37.3 & 45.2 & 84.8 & 84.5 & 84.3 \\
+1 & 270 & 39.8 & 39.8 & --- & 85.3 & 81.7 & 79.2 \\
+2 & 270 & 44.3 & 45.7 & 44.8 & 84.3 & 73.0 & 69.5 \\
+3 & 271 & 39.7 & 72.7 & 57.0 & 82.2 & 80.8 & 78.5 \\
+4 & 271 & 43.8 & 71.8 & 43.3 & 85.0 & 78.3 & 76.7 \\
+5 & 266 & 45.0 & 45.5 & --- & 82.5 & 81.3 & 79.2 \\
+6 & 271 & 40.7 & 52.8 & 53.2 & 83.8 & 71.8 & 76.3 \\
+7 & 272 & 41.7 & 40.2 & 58.5 & 85.7 & 82.0 & 80.5 \\
+8 & 272 & 48.7 & 54.8 & 53.3 & 84.3 & 87.8 & 83.5 \\
+9 & 272 & 40.7 & 43.7 & 55.0 & 83.2 & 76.2 & 74.2 \\
 \bottomrule
 \end{longtable}
+\endgroup
 
 \begin{center}\footnotesize\emph{Table C.3b: FICO HELOC --- extraction surrogate fidelity per seed. (G) global evaluation set, (L) local perturbation neighbourhoods of the leaked artifacts.}\end{center}
 \addcontentsline{lot}{table}{Table C.3b: FICO HELOC --- extraction surrogate fidelity per seed. (G) global evaluation set, (L) local perturba}
 
-\begin{longtable}{p{0.102\linewidth}p{0.102\linewidth}p{0.102\linewidth}p{0.102\linewidth}p{0.102\linewidth}p{0.102\linewidth}p{0.102\linewidth}p{0.102\linewidth}p{0.102\linewidth}}
+\begingroup\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.11\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.11\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.11\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.11\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.11\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.11\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.11\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.11\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.11\linewidth-2\tabcolsep\relax}}
 \toprule
 \textbf{Seed} & \textbf{q45/35 wit\%} & \textbf{q45/35 cert\%} & \textbf{q65/50 wit\%} & \textbf{q65/50 cert\%} & \textbf{Drift-off unsound} & \textbf{Tamper-off unsound} & \textbf{DiCE valid\%} & \textbf{DiCE drift-inval\%} \\
 \midrule
 \endhead
-0 & 100.0 & 40.8 & 100.0 & 45.0 & 0 & 7 & 80 & 0 \\
-1 & 100.0 & 50.8 & 100.0 & 40.8 & 0 & 1 & 60 & 33 \\
-2 & 100.0 & 47.5 & 100.0 & 44.2 & 0 & 14 & 40 & 50 \\
-3 & 100.0 & 45.0 & 100.0 & 40.8 & 0 & 5 & 80 & 62 \\
-4 & 100.0 & 40.8 & 100.0 & 51.7 & 0 & 18 & 70 & 43 \\
-5 & 100.0 & 30.8 & 100.0 & 40.8 & 0 & 0 & 70 & 43 \\
-6 & 99.2 & 38.3 & 100.0 & 40.0 & 0 & 10 & 70 & 43 \\
-7 & 100.0 & 48.3 & 100.0 & 43.3 & 0 & 10 & 80 & 50 \\
-8 & 99.2 & 40.8 & 100.0 & 41.7 & 0 & 11 & 70 & 86 \\
-9 & 99.2 & 40.0 & 100.0 & 45.8 & 0 & 4 & 60 & 33 \\
+0 & 100.0 & 40.8 & 100.0 & 45.0 & 0 & 7 & 70 & 0 \\
+1 & 100.0 & 50.8 & 100.0 & 40.8 & 0 & 1 & 60 & 83 \\
+2 & 100.0 & 47.5 & 100.0 & 44.2 & 0 & 14 & 50 & 60 \\
+3 & 100.0 & 45.0 & 100.0 & 40.8 & 0 & 5 & 70 & 29 \\
+4 & 100.0 & 40.8 & 100.0 & 51.7 & 0 & 18 & 80 & 38 \\
+5 & 100.0 & 30.8 & 100.0 & 40.8 & 0 & 0 & 70 & 14 \\
+6 & 99.2 & 38.3 & 100.0 & 40.0 & 0 & 10 & 80 & 38 \\
+7 & 100.0 & 48.3 & 100.0 & 43.3 & 0 & 10 & 60 & 33 \\
+8 & 99.2 & 40.8 & 100.0 & 41.7 & 0 & 11 & 40 & 50 \\
+9 & 99.2 & 40.0 & 100.0 & 45.8 & 0 & 4 & 40 & 50 \\
 \bottomrule
 \end{longtable}
+\endgroup
 
-\begin{center}\footnotesize\emph{Table C.3c: FICO HELOC --- cutoff-regime ablation, component-ablation consequences, and DiCE baseline, per seed. 'Drift-off' and 'Tamper-off' count the unsound decisions that occur when that defence is removed --- the measure of how load-bearing each component is.}\end{center}
+\begin{center}\footnotesize\emph{Table C.3c: FICO HELOC --- cutoff-regime ablation, component-ablation consequences, and DiCE baseline, per seed. 'Drift-off' and 'Tamper-off' count the unsound decisions that occur when that defence is removed; this measures how much each component contributes to soundness.}\end{center}
 \addcontentsline{lot}{table}{Table C.3c: FICO HELOC --- cutoff-regime ablation, component-ablation consequences, and DiCE baseline, per seed.}
 
 \section{C.4  Taiwan Default}
 
-\begin{longtable}{p{0.092\linewidth}p{0.092\linewidth}p{0.092\linewidth}p{0.092\linewidth}p{0.092\linewidth}p{0.092\linewidth}p{0.092\linewidth}p{0.092\linewidth}p{0.092\linewidth}p{0.092\linewidth}}
+\begingroup\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.099\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.099\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.099\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.099\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.099\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.099\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.099\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.099\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.099\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.099\linewidth-2\tabcolsep\relax}}
 \toprule
 \textbf{Seed} & \textbf{AUC} & \textbf{Mono} & \textbf{Wit\%} & \textbf{Cert\%} & \textbf{Self\%} & \textbf{B+B rand\%} & \textbf{B+B mix\%} & \textbf{Boxes} & \textbf{Unsound} \\
 \midrule
@@ -1181,50 +1351,55 @@ Aggregates in Chapter 6 are means over ten seeds with 95\% t-intervals. This app
 9 & 0.7752 & yes & 96.7 & 39.4 & 37.8 & 7.2 & 21.7 & 18.4 & 0 \\
 \bottomrule
 \end{longtable}
+\endgroup
 
 \begin{center}\footnotesize\emph{Table C.4: Taiwan Default --- per-seed escalation and soundness. 'Mono' is the static monotonicity proof result for that seed's model.}\end{center}
 \addcontentsline{lot}{table}{Table C.4: Taiwan Default --- per-seed escalation and soundness. 'Mono' is the static monotonicity proof result }
 
-\begin{longtable}{p{0.115\linewidth}p{0.115\linewidth}p{0.115\linewidth}p{0.115\linewidth}p{0.115\linewidth}p{0.115\linewidth}p{0.115\linewidth}p{0.115\linewidth}}
+\begingroup\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.1237\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.1237\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.1237\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.1237\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.1237\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.1237\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.1237\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.1237\linewidth-2\tabcolsep\relax}}
 \toprule
 \textbf{Seed} & \textbf{Certs leaked} & \textbf{Raw (G)} & \textbf{Band (G)} & \textbf{Answers (G)} & \textbf{Oracle (G)} & \textbf{Raw (L)} & \textbf{Oracle (L)} \\
 \midrule
 \endhead
-0 & 281 & 49.8 & 57.5 & 56.8 & 84.2 & 66.8 & 68.2 \\
-1 & 271 & 48.5 & 52.7 & 47.7 & 79.5 & 64.3 & 71.3 \\
-2 & 280 & 41.8 & 45.7 & 47.8 & 77.3 & 48.3 & 59.0 \\
-3 & 266 & 46.0 & 48.5 & 46.2 & 82.2 & 59.8 & 67.8 \\
-4 & 273 & 46.7 & 50.5 & 46.0 & 79.7 & 62.3 & 67.7 \\
-5 & 265 & 42.8 & 43.5 & 42.7 & 80.8 & 68.3 & 72.5 \\
-6 & 268 & 48.3 & 61.8 & 43.8 & 80.0 & 62.3 & 66.7 \\
-7 & 273 & 48.8 & 55.8 & 55.0 & 80.7 & 64.5 & 68.2 \\
-8 & 272 & 39.2 & 39.8 & 39.8 & 78.7 & 70.8 & 78.7 \\
-9 & 276 & 42.2 & 49.3 & 44.7 & 77.3 & 54.0 & 61.2 \\
+0 & 281 & 50.5 & 57.5 & 56.7 & 84.2 & 67.0 & 67.7 \\
+1 & 271 & 48.7 & 52.2 & 50.0 & 79.7 & 64.0 & 71.5 \\
+2 & 280 & 41.5 & 46.0 & 47.3 & 77.3 & 48.7 & 60.0 \\
+3 & 266 & 46.0 & 49.0 & 46.0 & 82.0 & 60.3 & 68.2 \\
+4 & 273 & 46.5 & 50.3 & 46.2 & 79.7 & 62.0 & 67.8 \\
+5 & 265 & 43.0 & 43.3 & 42.7 & 81.0 & 68.3 & 72.5 \\
+6 & 268 & 48.3 & 62.3 & 43.7 & 80.2 & 61.7 & 67.2 \\
+7 & 273 & 48.3 & 55.5 & 55.2 & 80.5 & 64.5 & 68.0 \\
+8 & 272 & 39.3 & 40.0 & 39.7 & 78.7 & 71.3 & 78.8 \\
+9 & 276 & 42.2 & 50.7 & 45.8 & 77.3 & 54.0 & 61.8 \\
 \bottomrule
 \end{longtable}
+\endgroup
 
 \begin{center}\footnotesize\emph{Table C.4b: Taiwan Default --- extraction surrogate fidelity per seed. (G) global evaluation set, (L) local perturbation neighbourhoods of the leaked artifacts.}\end{center}
 \addcontentsline{lot}{table}{Table C.4b: Taiwan Default --- extraction surrogate fidelity per seed. (G) global evaluation set, (L) local pert}
 
-\begin{longtable}{p{0.102\linewidth}p{0.102\linewidth}p{0.102\linewidth}p{0.102\linewidth}p{0.102\linewidth}p{0.102\linewidth}p{0.102\linewidth}p{0.102\linewidth}p{0.102\linewidth}}
+\begingroup\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.11\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.11\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.11\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.11\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.11\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.11\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.11\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.11\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.11\linewidth-2\tabcolsep\relax}}
 \toprule
 \textbf{Seed} & \textbf{q45/35 wit\%} & \textbf{q45/35 cert\%} & \textbf{q65/50 wit\%} & \textbf{q65/50 cert\%} & \textbf{Drift-off unsound} & \textbf{Tamper-off unsound} & \textbf{DiCE valid\%} & \textbf{DiCE drift-inval\%} \\
 \midrule
 \endhead
-0 & 100.0 & 38.3 & 99.2 & 47.5 & 6 & 12 & 20 & 100 \\
-1 & 96.7 & 32.5 & 99.2 & 42.5 & 1 & 7 & 0 & 0 \\
-2 & 100.0 & 38.3 & 98.3 & 36.7 & 4 & 10 & 20 & 50 \\
-3 & 97.5 & 37.5 & 98.3 & 43.3 & 2 & 4 & 10 & 100 \\
-4 & 90.8 & 45.8 & 98.3 & 40.8 & 1 & 3 & 10 & 100 \\
-5 & 95.0 & 35.8 & 97.5 & 35.8 & 1 & 5 & 0 & 0 \\
-6 & 97.5 & 36.7 & 98.3 & 32.5 & 0 & 9 & 0 & 0 \\
+0 & 100.0 & 38.3 & 99.2 & 47.5 & 6 & 12 & 10 & 100 \\
+1 & 96.7 & 32.5 & 99.2 & 42.5 & 1 & 7 & 20 & 100 \\
+2 & 100.0 & 38.3 & 98.3 & 36.7 & 4 & 10 & 10 & 100 \\
+3 & 97.5 & 37.5 & 98.3 & 43.3 & 2 & 4 & 0 & 0 \\
+4 & 90.8 & 45.8 & 98.3 & 40.8 & 1 & 3 & 20 & 100 \\
+5 & 95.0 & 35.8 & 97.5 & 35.8 & 1 & 5 & 10 & 0 \\
+6 & 97.5 & 36.7 & 98.3 & 32.5 & 0 & 9 & 20 & 100 \\
 7 & 96.7 & 40.0 & 98.3 & 30.8 & 2 & 7 & 0 & 0 \\
-8 & 98.3 & 30.8 & 100.0 & 49.2 & 2 & 14 & 0 & 0 \\
-9 & 94.2 & 37.5 & 100.0 & 40.0 & 1 & 17 & 10 & 100 \\
+8 & 98.3 & 30.8 & 100.0 & 49.2 & 2 & 14 & 10 & 0 \\
+9 & 94.2 & 37.5 & 100.0 & 40.0 & 1 & 17 & 30 & 67 \\
 \bottomrule
 \end{longtable}
+\endgroup
 
-\begin{center}\footnotesize\emph{Table C.4c: Taiwan Default --- cutoff-regime ablation, component-ablation consequences, and DiCE baseline, per seed. 'Drift-off' and 'Tamper-off' count the unsound decisions that occur when that defence is removed --- the measure of how load-bearing each component is.}\end{center}
+\begin{center}\footnotesize\emph{Table C.4c: Taiwan Default --- cutoff-regime ablation, component-ablation consequences, and DiCE baseline, per seed. 'Drift-off' and 'Tamper-off' count the unsound decisions that occur when that defence is removed; this measures how much each component contributes to soundness.}\end{center}
 \addcontentsline{lot}{table}{Table C.4c: Taiwan Default --- cutoff-regime ablation, component-ablation consequences, and DiCE baseline, per s}
 
 \clearpage
@@ -1234,83 +1409,91 @@ Aggregates in Chapter 6 are means over ten seeds with 95\% t-intervals. This app
 
 \section{D.1  Synthetic}
 
-\begin{longtable}{p{0.32\linewidth}p{0.60\linewidth}}
+\begingroup\setlength{\tabcolsep}{6pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.34\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.64\linewidth-2\tabcolsep\relax}}
 \toprule
 \textbf{Property} & \textbf{Value} \\
 \midrule
 \endhead
 Model features & 5 \\
-Monotone subset F\_$\mu$ & 5 (100.0\% of model features) \\
-F\_$\mu$ share of raw attributes & 100.0\% \\
-Actionable features & existing\_emi\_monthly, monthly\_income, requested\_emi \\
-Rows dropped (special codes in F\_$\mu$) & 0 \\
-F\_$\mu$ members & cibil\_score, employment\_tenure\_months, existing\_emi\_monthly, monthly\_income, requested\_emi \\
+Monotone subset F\_\allowbreak{}$\mu$ & 5 (100.0\% of model features) \\
+F\_\allowbreak{}$\mu$ share of raw attributes & 100.0\% \\
+Actionable features & existing\_\allowbreak{}emi\_\allowbreak{}monthly, monthly\_\allowbreak{}income, requested\_\allowbreak{}emi \\
+Rows dropped (special codes in F\_\allowbreak{}$\mu$) & 0 \\
+F\_\allowbreak{}$\mu$ members & cibil\_\allowbreak{}score, employment\_\allowbreak{}tenure\_\allowbreak{}months, existing\_\allowbreak{}emi\_\allowbreak{}monthly, monthly\_\allowbreak{}income, requested\_\allowbreak{}emi \\
 \bottomrule
 \end{longtable}
+\endgroup
 
 \begin{center}\footnotesize\emph{Table D.1: Synthetic feature accounting.}\end{center}
 \addcontentsline{lot}{table}{Table D.1: Synthetic feature accounting.}
 
 \section{D.2  German Credit}
 
-\begin{longtable}{p{0.32\linewidth}p{0.60\linewidth}}
+\begingroup\setlength{\tabcolsep}{6pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.34\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.64\linewidth-2\tabcolsep\relax}}
 \toprule
 \textbf{Property} & \textbf{Value} \\
 \midrule
 \endhead
 Model features & 10 \\
-Monotone subset F\_$\mu$ & 5 (50.0\% of model features) \\
-F\_$\mu$ share of raw attributes & 25.0\% \\
-Actionable features & credit\_amount, duration\_months, installment\_rate\_pct \\
-Rows dropped (special codes in F\_$\mu$) & 0 \\
-F\_$\mu$ members & credit\_amount, duration\_months, employment\_level, installment\_rate\_pct, savings\_level \\
+Monotone subset F\_\allowbreak{}$\mu$ & 5 (50.0\% of model features) \\
+F\_\allowbreak{}$\mu$ share of raw attributes & 25.0\% \\
+Actionable features & credit\_\allowbreak{}amount, duration\_\allowbreak{}months, installment\_\allowbreak{}rate\_\allowbreak{}pct \\
+Rows dropped (special codes in F\_\allowbreak{}$\mu$) & 0 \\
+F\_\allowbreak{}$\mu$ members & credit\_\allowbreak{}amount, duration\_\allowbreak{}months, employment\_\allowbreak{}level, installment\_\allowbreak{}rate\_\allowbreak{}pct, savings\_\allowbreak{}level \\
 \bottomrule
 \end{longtable}
+\endgroup
 
 \begin{center}\footnotesize\emph{Table D.2: German Credit feature accounting.}\end{center}
 \addcontentsline{lot}{table}{Table D.2: German Credit feature accounting.}
 
 \section{D.3  FICO HELOC}
 
-\begin{longtable}{p{0.32\linewidth}p{0.60\linewidth}}
+\begingroup\setlength{\tabcolsep}{6pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.34\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.64\linewidth-2\tabcolsep\relax}}
 \toprule
 \textbf{Property} & \textbf{Value} \\
 \midrule
 \endhead
 Model features & 23 \\
-Monotone subset F\_$\mu$ & 10 (43.5\% of model features) \\
-F\_$\mu$ share of raw attributes & 43.5\% \\
+Monotone subset F\_\allowbreak{}$\mu$ & 10 (43.5\% of model features) \\
+F\_\allowbreak{}$\mu$ share of raw attributes & 43.5\% \\
 Actionable features & NetFractionRevolvingBurden, NumInqLast6M, PercentTradesWBalance \\
-Rows dropped (special codes in F\_$\mu$) & 3372 \\
-F\_$\mu$ members & AverageMInFile, ExternalRiskEstimate, MSinceMostRecentInqexcl7days, NetFractionRevolvingBurden, NumBank2NatlTradesWHighUtilization, NumInqLast6M, NumSatisfactoryTrades, NumTradesOpeninLast12M, PercentTradesNeverDelq, PercentTradesWBalance \\
+Rows dropped (special codes in F\_\allowbreak{}$\mu$) & 3372 \\
+F\_\allowbreak{}$\mu$ members & AverageMInFile, ExternalRiskEstimate, MSinceMostRecentInqexcl7days, NetFractionRevolvingBurden, NumBank2NatlTradesWHighUtilization, NumInqLast6M, NumSatisfactoryTrades, NumTradesOpeninLast12M, PercentTradesNeverDelq, PercentTradesWBalance \\
 \bottomrule
 \end{longtable}
+\endgroup
 
 \begin{center}\footnotesize\emph{Table D.3: FICO HELOC feature accounting.}\end{center}
 \addcontentsline{lot}{table}{Table D.3: FICO HELOC feature accounting.}
 
 \section{D.4  Taiwan Default}
 
-\begin{longtable}{p{0.32\linewidth}p{0.60\linewidth}}
+\begingroup\setlength{\tabcolsep}{6pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.34\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.64\linewidth-2\tabcolsep\relax}}
 \toprule
 \textbf{Property} & \textbf{Value} \\
 \midrule
 \endhead
 Model features & 23 \\
-Monotone subset F\_$\mu$ & 7 (30.4\% of model features) \\
-F\_$\mu$ share of raw attributes & 30.4\% \\
-Actionable features & PAY\_AMT1, PAY\_AMT2, PAY\_AMT3 \\
-Rows dropped (special codes in F\_$\mu$) & 0 \\
-F\_$\mu$ members & LIMIT\_BAL, PAY\_0, PAY\_2, PAY\_3, PAY\_AMT1, PAY\_AMT2, PAY\_AMT3 \\
+Monotone subset F\_\allowbreak{}$\mu$ & 7 (30.4\% of model features) \\
+F\_\allowbreak{}$\mu$ share of raw attributes & 30.4\% \\
+Actionable features & PAY\_\allowbreak{}AMT1, PAY\_\allowbreak{}AMT2, PAY\_\allowbreak{}AMT3 \\
+Rows dropped (special codes in F\_\allowbreak{}$\mu$) & 0 \\
+F\_\allowbreak{}$\mu$ members & LIMIT\_\allowbreak{}BAL, PAY\_\allowbreak{}0, PAY\_\allowbreak{}2, PAY\_\allowbreak{}3, PAY\_\allowbreak{}AMT1, PAY\_\allowbreak{}AMT2, PAY\_\allowbreak{}AMT3 \\
 \bottomrule
 \end{longtable}
+\endgroup
 
 \begin{center}\footnotesize\emph{Table D.4: Taiwan Default feature accounting.}\end{center}
 \addcontentsline{lot}{table}{Table D.4: Taiwan Default feature accounting.}
 
 Licensing: German Credit and Taiwan Default are UCI datasets under citation terms and are fetched by the downloader. FICO HELOC is subject to a data-usage agreement that restricts redistribution; the artifact ships a downloader pointing at a research mirror and users are directed to register with FICO for canonical access. No licensed data is redistributed.
 
-HELOC exclusion analysis: 3372 of 10459 rows (32.24\%) are excluded because a special code ($-$7/$-$8/$-$9) falls inside a selected F\_$\mu$ feature. The excluded population is 44.51\% approvable against 49.37\% for retained rows, and the dominant trigger is the code $-$7 on MSinceMostRecentInqexcl7days ('no recent inquiry'), which is often a favourable signal. The monotone region never serves this thin-file population, and box certificates do not change that because the rows are dropped before training. This is stated as a measured fairness limitation, not a footnote.
+HELOC exclusion analysis: 3372 of 10459 rows (32.24\%) are excluded because a special code ($-$7/$-$8/$-$9) falls inside a selected F\_\allowbreak{}$\mu$ feature. The excluded population is 44.51\% approvable against 49.37\% for retained rows, and the dominant trigger is the code $-$7 on MSinceMostRecentInqexcl7days ('no recent inquiry'), which is often a favourable signal. The monotone region never serves this thin-file population, and box certificates do not change that because the rows are dropped before training. The report treats this as a measured fairness limitation in its own right.
 
 \clearpage
 
@@ -1408,34 +1591,36 @@ until cleared).
 \clearpage
 \section{APPENDIX F --- Claims Ledger}
 
-Every claim in this report maps to a committed run. This ledger is the index; the machine readable sources are ieee/experiments/*.json. A consistency checker (ieee/phase2/docs/check\_consistency.py) compares the conference paper's figures against these runs and fails on drift.
+Every claim in this report maps to a committed run. This ledger is the index; the machine readable sources are ieee/experiments/*.json. A consistency checker (ieee/phase2/docs/check\_\allowbreak{}consistency.py) compares the conference paper's figures against these runs and fails on drift.
 
-\begin{longtable}{p{0.20\linewidth}p{0.24\linewidth}p{0.24\linewidth}p{0.24\linewidth}}
+\begingroup\small\setlength{\tabcolsep}{5pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.22\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.253\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.253\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.253\linewidth-2\tabcolsep\relax}}
 \toprule
 \textbf{\#} & \textbf{Claim} & \textbf{Value} & \textbf{Source} \\
 \midrule
 \endhead
-A1 & Unsound automatic decisions & 0 / 309,600 & results.json $\rightarrow$ grand\_totals \\
-A2 & Per-dataset evaluations & 77,400 each, 0 unsound & results.json $\rightarrow$ guarantee\_mode\_totals \\
-A3 & Wilson 95\% upper bound on unsound rate & $\leq$ 0.213\% & results.json $\rightarrow$ E4\_*.unsound\_wilson95\_upper\_pct \\
-A4 & Monotonicity proven statically & 80 / 80 models & verify\_monotone.py; unit tests \\
+A1 & Unsound automatic decisions & 0 / 309,600 & results.json $\rightarrow$ grand\_\allowbreak{}totals \\
+A2 & Per-dataset evaluations & 77,400 each, 0 unsound & results.json $\rightarrow$ guarantee\_\allowbreak{}mode\_\allowbreak{}totals \\
+A3 & Wilson 95\% upper bound on unsound rate & $\leq$ 0.213\% & results.json $\rightarrow$ E4\_\allowbreak{}*.unsound\_\allowbreak{}wilson95\_\allowbreak{}upper\_\allowbreak{}pct \\
+A4 & Monotonicity proven statically & 80 / 80 models & verify\_\allowbreak{}monotone.py; unit tests \\
 A5 & Box soundness machine-checked & Lean 4.32.2, exit 0 & theory/BoxSoundness.lean \\
-B1 & Band certificates preserve decisions & 0 mismatches / 14,400 & results.json $\rightarrow$ band\_mismatches\_total \\
-B2 & Drift guard blocks stale replay & 4,800/4,800; 55 unsound if ablated & results.json $\rightarrow$ ablation\_drift \\
-B3 & Tamper detection & 1,200/1,200; 373 unsound if ablated & results.json $\rightarrow$ ablation\_tamper \\
-C1 & Three products at portfolio scale & 8,342 artifacts, 100\% coverage, 0 unsound & multiproduct.json \\
-C2 & Load at 500 concurrent clients & 122.5 rps, decide p95 3.79 s & load\_test.json \\
+B1 & Band certificates preserve decisions & 0 mismatches / 14,400 & results.json $\rightarrow$ band\_\allowbreak{}mismatches\_\allowbreak{}total \\
+B2 & Drift guard blocks stale replay & 4,800/4,800; 55 unsound if ablated & results.json $\rightarrow$ ablation\_\allowbreak{}drift \\
+B3 & Tamper detection & 1,200/1,200; 373 unsound if ablated & results.json $\rightarrow$ ablation\_\allowbreak{}tamper \\
+C1 & Three products at portfolio-scale simulation & 8,342 artifacts, 100\% coverage, 0 unsound & multiproduct.json \\
+C2 & Load at 500 concurrent clients & 122.5 rps, decide p95 3.79 s & load\_\allowbreak{}test.json \\
 C3 & Statement coverage & 80\% package / 82\% re-decision core & pytest --cov \\
 N1 & Global KD mesh & 0 decisive cells at d=10 & mesh.json \\
 N2 & Witness index & 0.3--5\% hit rate, no speed-up & index.json \\
 N3 & Proposed robust bound & FALSE --- counterexample & \S{}4.5 \\
 \bottomrule
 \end{longtable}
+\endgroup
 
 \begin{center}\footnotesize\emph{Table F.1: Claims ledger (abridged; full version in ieee/phase2/docs/claims-status.md).}\end{center}
 \addcontentsline{lot}{table}{Table F.1: Claims ledger (abridged; full version in ieee/phase2/docs/claims-status.md).}
 
-\textbf{NOT CLAIMED, for the avoidance of doubt: any human-subject finding; any deployment, pilot or production performance figure; mechanisation of the leakage or placement theorems; zero-knowledge certificate verification; CatBoost or Kaggle-gated dataset results.}
+\textbf{Not claimed: any human-subject finding; any deployment, pilot or production performance figure; mechanisation of the leakage or placement theorems; zero-knowledge certificate verification; CatBoost or Kaggle-gated dataset results.}
 
 \clearpage
 
@@ -1473,7 +1658,8 @@ Determinism: all experiment seeds are fixed and committed. Timing measurements a
 \clearpage
 \section{APPENDIX H --- Threat Model}
 
-\begin{longtable}{p{0.184\linewidth}p{0.184\linewidth}p{0.184\linewidth}p{0.184\linewidth}p{0.184\linewidth}}
+\begingroup\small\setlength{\tabcolsep}{5pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.198\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.198\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.198\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.198\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.198\linewidth-2\tabcolsep\relax}}
 \toprule
 \textbf{Actor} & \textbf{Capability} & \textbf{Attack} & \textbf{Defence} & \textbf{Residual risk} \\
 \midrule
@@ -1482,9 +1668,10 @@ Self-interested customer & Holds own artifact; may contest repeatedly & Binary-s
 Colluding customer pool & Pools many artifacts & Train a surrogate model & Band-only certificates; measured weaker than equal-budget oracle queries & Converges to answer-channel leakage --- provably no worse (Thm 4.3) \\
 External tamperer & Can modify artifacts in transit or at rest & Forge certificates or bands & Ed25519 signature verified before any re-decision; 1,200/1,200 tampered artifacts escalated & Key compromise is out of scope \\
 Insider without keys & Store access & Substitute or replay artifacts & Signature plus drift guard; stale artifacts escalate 4,800/4,800 & Reduces to the tamperer case; key custody is standard PKI practice \\
-Regulator as verifier & Holds artifact and public key & Audit the institution's claims & Welcome by design --- every claim is signed and independently replayable & None; this is the intended use \\
+Regulator as verifier & Holds artifact and public key & Audit the institution's claims & Supported by design: every claim is signed and independently replayable & None; this is the intended use \\
 \bottomrule
 \end{longtable}
+\endgroup
 
 \begin{center}\footnotesize\emph{Table H.1: Threat model with measured defences. Out of scope: denial of service, serving-stack side channels, training-data poisoning, key compromise.}\end{center}
 \addcontentsline{lot}{table}{Table H.1: Threat model with measured defences. Out of scope: denial of service, serving-stack side channels, }
@@ -1496,7 +1683,7 @@ Regulator as verifier & Holds artifact and public key & Audit the institution's 
 
 The modules on the soundness-critical path are reproduced in full so that the guarantees claimed in Chapter 4 can be checked against the code that implements them, rather than against a description of it. Supporting modules (service, schema, signing, Merkle, evidence, regulation mapping) are in the released artifact.
 
-\section{J.1  boxbounds.py --- exact tree-ensemble bounds over boxes (Theorem 4.1)}
+\section{I.1  boxbounds.py --- exact tree-ensemble bounds over boxes (Theorem 4.1)}
 
 \begingroup\codefont\setlength{\parskip}{0pt}\setlength{\baselineskip}{9.5pt}
 \noindent\mbox{}"""Exact~tree-ensemble~score~bounds~over~feature~boxes~(Phase~7H,~B2).\\
@@ -1527,6 +1714,20 @@ The modules on the soundness-critical path are reproduced in full so that the gu
 \noindent\mbox{}import~math\\
 \noindent\mbox{}from~typing~import~Dict,~List,~Tuple\\
 \noindent\mbox{}~\\
+\noindent\mbox{}import~struct\\
+\noindent\mbox{}~\\
+\noindent\mbox{}~\\
+\noindent\mbox{}def~\_f32(v:~float)~->~float:\\
+\noindent\mbox{}~~~~"""Narrow~to~float32~and~back,~so~comparisons~match~the~scorer's~precision.\\
+\noindent\mbox{}~\\
+\noindent\mbox{}~~~~xgboost~stores~features~and~split~thresholds~as~float32~and~routes~by\\
+\noindent\mbox{}~~~~comparing~them~there.~Reproducing~that~narrowing~is~what~makes~branch\\
+\noindent\mbox{}~~~~pruning~agree~with~the~model~at~ties;~see~\_tree\_minmax.\\
+\noindent\mbox{}~~~~"""\\
+\noindent\mbox{}~~~~if~v~==~math.inf~or~v~==~-math.inf:\\
+\noindent\mbox{}~~~~~~~~return~v\\
+\noindent\mbox{}~~~~return~struct.unpack("f",~struct.pack("f",~v))[0]\\
+\noindent\mbox{}~\\
 \noindent\mbox{}~\\
 \noindent\mbox{}def~\_tree\_minmax(node,~box:~Dict[str,~Tuple[float,~float]])~->~Tuple[float,~float]:\\
 \noindent\mbox{}~~~~if~"leaf"~in~node:\\
@@ -1537,9 +1738,26 @@ The modules on the soundness-critical path are reproduced in full so that the gu
 \noindent\mbox{}~~~~kids~=~\{ch["nodeid"]:~ch~for~ch~in~node["children"]\}\\
 \noindent\mbox{}~~~~yes,~no~=~kids[node["yes"]],~kids[node["no"]]~~~~~~\#~yes:~x\_f~<~theta\\
 \noindent\mbox{}~~~~lo\_f,~hi\_f~=~box.get(f,~(-math.inf,~math.inf))\\
-\noindent\mbox{}~~~~if~hi\_f~<~theta:~~~~~~~~~~~~~~~~~\#~box~entirely~on~the~yes~side\\
+\noindent\mbox{}~~~~\#~Route~the~way~the~SCORER~routes,~rather~than~the~way~float64~would.\\
+\noindent\mbox{}~~~~\#\\
+\noindent\mbox{}~~~~\#~`split\_condition`~is~a~decimal~rendering~of~a~float32~threshold,~and\\
+\noindent\mbox{}~~~~\#~xgboost~compares~float32~values~(DMatrix~stores~float32).~Comparing~the\\
+\noindent\mbox{}~~~~\#~float64~parse~against~a~float64~box~edge~can~therefore~send~a~point~down\\
+\noindent\mbox{}~~~~\#~a~different~branch~than~the~model~takes.~Observed~before~this~fix:~a\\
+\noindent\mbox{}~~~~\#~point~sitting~exactly~on~a~split~scored~2.9e-4~BELOW~its~own~lower~bound\\
+\noindent\mbox{}~~~~\#~--~a~real~unsoundness,~far~too~large~to~be~rounding~noise.\\
+\noindent\mbox{}~~~~\#\\
+\noindent\mbox{}~~~~\#~Narrowing~to~float32~on~both~sides~reproduces~the~model's~own~comparison\\
+\noindent\mbox{}~~~~\#~exactly,~so~ties~resolve~the~same~way~the~scorer~resolves~them.~An\\
+\noindent\mbox{}~~~~\#~earlier~version~instead~widened~by~a~tolerance~and~descended~both\\
+\noindent\mbox{}~~~~\#~branches~near~a~threshold;~that~was~sound~but~expensive,~costing~\textasciitilde{}2.5x\\
+\noindent\mbox{}~~~~\#~the~decisive~certificates~on~Taiwan~(16.2~->~6.5~per~artifact)~for~a\\
+\noindent\mbox{}~~~~\#~discrepancy~that~matching~the~arithmetic~removes~outright.\\
+\noindent\mbox{}~~~~theta32~=~\_f32(theta)\\
+\noindent\mbox{}~~~~hi32,~lo32~=~\_f32(hi\_f),~\_f32(lo\_f)\\
+\noindent\mbox{}~~~~if~hi32~<~theta32:~~~~~~~~~~~~~~~\#~box~entirely~on~the~yes~side\\
 \noindent\mbox{}~~~~~~~~return~\_tree\_minmax(yes,~box)\\
-\noindent\mbox{}~~~~if~lo\_f~>=~theta:~~~~~~~~~~~~~~~~\#~entirely~on~the~no~side\\
+\noindent\mbox{}~~~~if~lo32~>=~theta32:~~~~~~~~~~~~~~\#~entirely~on~the~no~side\\
 \noindent\mbox{}~~~~~~~~return~\_tree\_minmax(no,~box)\\
 \noindent\mbox{}~~~~a1,~b1~=~\_tree\_minmax(yes,~box)\\
 \noindent\mbox{}~~~~a2,~b2~=~\_tree\_minmax(no,~box)\\
@@ -1559,7 +1777,23 @@ The modules on the soundness-critical path are reproduced in full so that the gu
 \noindent\mbox{}~~~~return~1.0~/~(1.0~+~math.exp(-z))\\
 \noindent\mbox{}~\\
 \noindent\mbox{}~\\
-\noindent\mbox{}\_MACHINE\_EPS~=~2.220446049250313e-16~~\#~float64~ulp~at~1.0\\
+\noindent\mbox{}\#~Unit~roundoff~used~for~the~outward-rounding~correction.\\
+\noindent\mbox{}\#\\
+\noindent\mbox{}\#~This~is~deliberately~float32,~not~float64.~The~bounder~reconstructs~the\\
+\noindent\mbox{}\#~margin~in~float64~from~the~booster's~JSON~dump,~but~the~DEPLOYED~scorer~--\\
+\noindent\mbox{}\#~the~thing~a~bound~has~to~be~sound~against~--~evaluates~in~float32:\\
+\noindent\mbox{}\#~xgboost's~predict()~returns~a~float32~array.~Rounding~outward~by~the~float64\\
+\noindent\mbox{}\#~unit~roundoff~(2.22e-16)~therefore~misses~the~dominant~error~term~by~about\\
+\noindent\mbox{}\#~nine~orders~of~magnitude,~and~the~resulting~interval~can~exclude~the~true\\
+\noindent\mbox{}\#~score.~Adversarial~tests~in~tests/test\_ieee.py~caught~exactly~that:~a\\
+\noindent\mbox{}\#~saturating~point~scored~4.8e-8~ABOVE~its~own~upper~bound,~which~is~\textasciitilde{}0.4x~the\\
+\noindent\mbox{}\#~float32~epsilon~below.\\
+\noindent\mbox{}\#\\
+\noindent\mbox{}\#~Using~the~float32~epsilon~makes~the~correction~dominate~the~real~error~source.\\
+\noindent\mbox{}\#~The~bound~stays~a~superset~of~the~exact-arithmetic~bound~rather~than~an\\
+\noindent\mbox{}\#~approximation~of~it,~which~is~the~property~the~soundness~claim~needs.\\
+\noindent\mbox{}\_MACHINE\_EPS~=~1.1920929e-07~~\#~float32~ulp~at~1.0~---~the~scorer's~precision\\
+\noindent\mbox{}\_MARGIN\_FLOOR~=~1e-9~~~~~~~~~~\#~guards~boxes~whose~margin~terms~sum~to~\textasciitilde{}0\\
 \noindent\mbox{}~\\
 \noindent\mbox{}~\\
 \noindent\mbox{}class~BoxBounder:\\
@@ -1573,17 +1807,22 @@ The modules on the soundness-critical path are reproduced in full so that the gu
 \noindent\mbox{}~~~~~~~~"""Sound~[lower,~upper]~on~the~predicted~probability~over~the~box.\\
 \noindent\mbox{}~\\
 \noindent\mbox{}~~~~~~~~BoxSoundness.lean~proves~soundness~of~the~pruning~recursion~over~an\\
-\noindent\mbox{}~~~~~~~~ordered~additive~group;~the~deployed~accumulator~is~float64,~which~is\\
-\noindent\mbox{}~~~~~~~~neither~associative~nor~exact,~so~the~theorem~does~not~transfer\\
-\noindent\mbox{}~~~~~~~~verbatim~(scope~note~in~the~.lean~file).~We~close~that~gap~here~by\\
-\noindent\mbox{}~~~~~~~~outward-rounding~the~summed~margin~using~the~standard~forward-error\\
-\noindent\mbox{}~~~~~~~~bound~for~sequential~floating-point~summation~(Higham,~"Accuracy~and\\
-\noindent\mbox{}~~~~~~~~Stability~of~Numerical~Algorithms",~2nd~ed.,~Thm~4.2:~accumulated\\
-\noindent\mbox{}~~~~~~~~error~<=~(n-1)~*~u~*~sum(|terms|)~to~first~order,~u~=~machine~epsilon)\\
-\noindent\mbox{}~~~~~~~~before~applying~the~sigmoid.~Sigmoid~is~exactly~monotone,~so~widening\\
-\noindent\mbox{}~~~~~~~~the~margin~interval~by~eps~widens~the~returned~probability~interval\\
-\noindent\mbox{}~~~~~~~~in~the~same~direction~--~the~result~stays~a~superset~of~the~exact\\
-\noindent\mbox{}~~~~~~~~real-valued~bound~rather~than~a~float64~approximation~of~it.\\
+\noindent\mbox{}~~~~~~~~ordered~additive~group.~Two~things~separate~that~theorem~from~this\\
+\noindent\mbox{}~~~~~~~~code,~and~both~are~handled~by~widening~the~interval~outward~before~the\\
+\noindent\mbox{}~~~~~~~~sigmoid~is~applied:\\
+\noindent\mbox{}~\\
+\noindent\mbox{}~~~~~~~~~~1.~accumulation~is~floating~point,~so~the~sum~carries~the~standard\\
+\noindent\mbox{}~~~~~~~~~~~~~forward~error~for~sequential~summation~(Higham,~"Accuracy~and\\
+\noindent\mbox{}~~~~~~~~~~~~~Stability~of~Numerical~Algorithms",~2nd~ed.,~Thm~4.2:\\
+\noindent\mbox{}~~~~~~~~~~~~~error~<=~(n-1)~*~u~*~sum(|terms|)~to~first~order);~and\\
+\noindent\mbox{}~~~~~~~~~~2.~more~importantly,~the~scorer~this~bound~must~hold~against\\
+\noindent\mbox{}~~~~~~~~~~~~~evaluates~in~float32,~so~u~is~the~float32~unit~roundoff~--~see\\
+\noindent\mbox{}~~~~~~~~~~~~~the~note~on~\_MACHINE\_EPS.\\
+\noindent\mbox{}~\\
+\noindent\mbox{}~~~~~~~~The~sigmoid~is~exactly~monotone,~so~widening~the~margin~interval\\
+\noindent\mbox{}~~~~~~~~widens~the~probability~interval~in~the~same~direction.~The~result~is~a\\
+\noindent\mbox{}~~~~~~~~superset~of~the~exact-arithmetic~bound~rather~than~an~approximation~of\\
+\noindent\mbox{}~~~~~~~~it,~which~is~what~the~soundness~claim~requires.\\
 \noindent\mbox{}~~~~~~~~"""\\
 \noindent\mbox{}~~~~~~~~lo~=~hi~=~self.\_m0\\
 \noindent\mbox{}~~~~~~~~abs\_sum~=~abs(self.\_m0)\\
@@ -1594,8 +1833,25 @@ The modules on the soundness-critical path are reproduced in full so that the gu
 \noindent\mbox{}~~~~~~~~~~~~hi~+=~b\\
 \noindent\mbox{}~~~~~~~~~~~~abs\_sum~+=~max(abs(a),~abs(b))\\
 \noindent\mbox{}~~~~~~~~~~~~n~+=~1\\
-\noindent\mbox{}~~~~~~~~eps~=~n~*~\_MACHINE\_EPS~*~abs\_sum\\
-\noindent\mbox{}~~~~~~~~return~\_sigmoid(lo~-~eps),~\_sigmoid(hi~+~eps)\\
+\noindent\mbox{}~~~~~~~~\#~The~floor~matters~for~boxes~whose~terms~cancel~to~nearly~zero:~a\\
+\noindent\mbox{}~~~~~~~~\#~purely~relative~bound~would~collapse~to~nothing~exactly~where~the\\
+\noindent\mbox{}~~~~~~~~\#~margin~is~smallest~and~the~band~decision~is~most~delicate.\\
+\noindent\mbox{}~~~~~~~~eps~=~n~*~\_MACHINE\_EPS~*~max(abs\_sum,~\_MARGIN\_FLOOR)\\
+\noindent\mbox{}~~~~~~~~p\_lo,~p\_hi~=~\_sigmoid(lo~-~eps),~\_sigmoid(hi~+~eps)\\
+\noindent\mbox{}~\\
+\noindent\mbox{}~~~~~~~~\#~Widening~the~MARGIN~is~not~sufficient~on~its~own.~Where~the~ensemble\\
+\noindent\mbox{}~~~~~~~~\#~saturates,~the~sigmoid~is~flat,~so~a~margin-space~pad~maps~to~almost\\
+\noindent\mbox{}~~~~~~~~\#~no~probability~change~--~yet~that~is~exactly~where~the~float32~scorer\\
+\noindent\mbox{}~~~~~~~~\#~and~this~float64~reconstruction~diverge~most~in~probability~terms.\\
+\noindent\mbox{}~~~~~~~~\#~(The~failing~case~that~motivated~this:~a~saturated~point~scored\\
+\noindent\mbox{}~~~~~~~~\#~4.8e-8~above~an~upper~bound~that~the~margin~pad~had~moved~by~\textasciitilde{}3e-9.)\\
+\noindent\mbox{}~~~~~~~~\#~So~pad~again~in~probability~space,~where~the~band~comparison~is\\
+\noindent\mbox{}~~~~~~~~\#~actually~made.~p~is~in~[0,1],~so~the~float32~representation~error~is\\
+\noindent\mbox{}~~~~~~~~\#~at~most~\_MACHINE\_EPS;~a~few~ulps~of~headroom~covers~the~sigmoid's~own\\
+\noindent\mbox{}~~~~~~~~\#~evaluation~error~as~well.~The~pad~is~\textasciitilde{}5e-7~--~four~orders~of~magnitude\\
+\noindent\mbox{}~~~~~~~~\#~below~any~band~separation,~so~it~costs~no~coverage~in~practice.\\
+\noindent\mbox{}~~~~~~~~pad~=~4.0~*~\_MACHINE\_EPS\\
+\noindent\mbox{}~~~~~~~~return~max(0.0,~p\_lo~-~pad),~min(1.0,~p\_hi~+~pad)\\
 \noindent\mbox{}~\\
 \noindent\mbox{}~\\
 \noindent\mbox{}def~make\_box\_certificates(bounder:~BoxBounder,~x:~Dict[str,~float],\\
@@ -1755,7 +2011,7 @@ The modules on the soundness-critical path are reproduced in full so that the gu
 \endgroup
 \vspace{4pt}
 
-\section{J.2  redecision.py --- the contest-time runtime (imports no model)}
+\section{I.2  redecision.py --- the contest-time runtime (never invokes the scorer)}
 
 \begingroup\codefont\setlength{\parskip}{0pt}\setlength{\baselineskip}{9.5pt}
 \noindent\mbox{}"""Re-Decisioning~Runtime~(Algorithm~6)~---~the~soundness-critical~module.\\
@@ -1944,6 +2200,50 @@ The modules on the soundness-critical path are reproduced in full so that the gu
 \noindent\mbox{}~~~~~~~~~~~~~~~~"approval~not~provable~without~the~model",~t0,~metrics=\_metrics(clauses2))\\
 \noindent\mbox{}~\\
 \noindent\mbox{}~\\
+\noindent\mbox{}class~CutoffBearingArtifact(Exception):\\
+\noindent\mbox{}~~~~"""Raised~when~a~cutoff-free~re-decision~is~asked~to~read~a~cutoff-bearing~artifact."""\\
+\noindent\mbox{}~\\
+\noindent\mbox{}~\\
+\noindent\mbox{}def~redecide\_cutoff\_free(artifact,~changes:~List[Dict],\\
+\noindent\mbox{}~~~~~~~~~~~~~~~~~~~~~~~~~current:~Optional[Dict]~=~None)~->~Dict:\\
+\noindent\mbox{}~~~~"""Strict~cutoff-free~re-decision.\\
+\noindent\mbox{}~\\
+\noindent\mbox{}~~~~`redecide()`~above~is~permissive:~it~serves~band/box~artifacts~and~the~older\\
+\noindent\mbox{}~~~~raw-score~artifacts~through~one~entry~point,~and~for~the~latter~it~falls~back\\
+\noindent\mbox{}~~~~to~the~manifest's~numeric~cutoffs~when~the~artifact~carries~none.~That\\
+\noindent\mbox{}~~~~fallback~is~correct~for~the~raw-score~channel,~but~it~means~`redecide()`\\
+\noindent\mbox{}~~~~alone~cannot~witness~the~cutoff-free~property~---~the~runtime~still~has~a~path\\
+\noindent\mbox{}~~~~that~reads~thresholds.\\
+\noindent\mbox{}~\\
+\noindent\mbox{}~~~~This~entry~point~closes~that~gap,~so~the~claim~is~enforced~rather~than\\
+\noindent\mbox{}~~~~documented:\\
+\noindent\mbox{}~\\
+\noindent\mbox{}~~~~~~*~it~REFUSES~any~artifact~carrying~`score\_certificates`~or\\
+\noindent\mbox{}~~~~~~~~`decision\_cutoffs`,~rather~than~silently~taking~the~raw-score~path;\\
+\noindent\mbox{}~~~~~~*~it~decides~from~band~labels~and~box~membership~only,~so~no~numeric\\
+\noindent\mbox{}~~~~~~~~threshold~is~read~from~the~artifact~OR~from~the~manifest.\\
+\noindent\mbox{}~\\
+\noindent\mbox{}~~~~The~bank-side~manifest~still~holds~cutoffs~---~it~must,~to~score~new\\
+\noindent\mbox{}~~~~applications~---~but~nothing~on~this~path~consults~them.~Bands~were~assigned\\
+\noindent\mbox{}~~~~against~those~cutoffs~once,~at~generation~time,~on~the~bank's~side.\\
+\noindent\mbox{}~\\
+\noindent\mbox{}~~~~Raises~CutoffBearingArtifact~if~the~artifact~is~not~cutoff-free.\\
+\noindent\mbox{}~~~~"""\\
+\noindent\mbox{}~~~~a~=~artifact~if~isinstance(artifact,~dict)~else~artifact.model\_dump()\\
+\noindent\mbox{}~~~~leaked~=~[f~for~f~in~("score",~"decision\_cutoffs",~"score\_certificates")\\
+\noindent\mbox{}~~~~~~~~~~~~~~if~a.get(f)~is~not~None]\\
+\noindent\mbox{}~~~~if~leaked:\\
+\noindent\mbox{}~~~~~~~~raise~CutoffBearingArtifact(\\
+\noindent\mbox{}~~~~~~~~~~~~f"artifact~carries~cutoff-bearing~field(s)~\{leaked\};~use~redecide()~for~"\\
+\noindent\mbox{}~~~~~~~~~~~~"raw-score~artifacts,~or~strip~them~with~"\\
+\noindent\mbox{}~~~~~~~~~~~~"assembler.to\_cutoff\_free\_artifact()~first")\\
+\noindent\mbox{}~~~~if~not~(a.get("band\_certificates")~or~a.get("box\_certificates")):\\
+\noindent\mbox{}~~~~~~~~raise~CutoffBearingArtifact(\\
+\noindent\mbox{}~~~~~~~~~~~~"artifact~carries~neither~band~nor~box~certificates;~there~is~nothing~"\\
+\noindent\mbox{}~~~~~~~~~~~~"for~a~cutoff-free~runtime~to~decide~from")\\
+\noindent\mbox{}~~~~return~redecide(a,~changes,~mode="certificates",~current=current)\\
+\noindent\mbox{}~\\
+\noindent\mbox{}~\\
 \noindent\mbox{}def~\_metrics(clauses:~List[Dict])~->~Dict[str,~float]:\\
 \noindent\mbox{}~~~~return~\{c.get("metric\_id")~or~c["clause\_id"]:~c["actual\_value"]~for~c~in~clauses\}\\
 \noindent\mbox{}~\\
@@ -1956,7 +2256,7 @@ The modules on the soundness-critical path are reproduced in full so that the gu
 \endgroup
 \vspace{4pt}
 
-\section{J.3  placement.py --- band certificates and placement (Theorems 4.5--4.6)}
+\section{I.3  placement.py --- band certificates and placement (Theorems 4.5--4.6)}
 
 \begingroup\codefont\setlength{\parskip}{0pt}\setlength{\baselineskip}{9.5pt}
 \noindent\mbox{}"""Certificate~placement~(C2)~and~decision-bound~certificates~(C1)~---~IEEE~track.\\
@@ -2142,7 +2442,7 @@ The modules on the soundness-critical path are reproduced in full so that the gu
 \endgroup
 \vspace{4pt}
 
-\section{J.4  verify\_monotone.py --- static monotonicity verifier (Lemma 4.8)}
+\section{I.4  verify\_\allowbreak{}monotone.py --- static monotonicity verifier (Lemma 4.8)}
 
 \begingroup\codefont\setlength{\parskip}{0pt}\setlength{\baselineskip}{9.5pt}
 \noindent\mbox{}"""Exact~structural~monotonicity~verification~for~tree~ensembles~(IEEE~track).\\
@@ -2257,7 +2557,7 @@ The modules on the soundness-critical path are reproduced in full so that the gu
 \endgroup
 \vspace{4pt}
 
-\section{J.5  counterfactual.py --- witness search with batching and policy prefilter}
+\section{I.5  counterfactual.py --- witness search with batching and policy prefilter}
 
 \begingroup\codefont\setlength{\parskip}{0pt}\setlength{\baselineskip}{9.5pt}
 \noindent\mbox{}"""Counterfactual~construction~(Algorithm~3).\\
@@ -2385,7 +2685,8 @@ The modules on the soundness-critical path are reproduced in full so that the gu
 
 34 tests pass; statement coverage is 80\% overall and 82\% on the re-decision core. The suite is property-oriented: tests assert invariants over randomised inputs rather than checking fixed expected values.
 
-\begin{longtable}{p{0.32\linewidth}p{0.60\linewidth}}
+\begingroup\setlength{\tabcolsep}{6pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.34\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.64\linewidth-2\tabcolsep\relax}}
 \toprule
 \textbf{Area} & \textbf{What is asserted} \\
 \midrule
@@ -2404,6 +2705,7 @@ Multi-agent flow & Agent-flow outcome is bit-identical to the monolithic pipelin
 Dataset loaders & Shape, label orientation, and disclosed exclusion counts \\
 \bottomrule
 \end{longtable}
+\endgroup
 
 \begin{center}\footnotesize\emph{Table I.1: Test suite coverage by area.}\end{center}
 \addcontentsline{lot}{table}{Table I.1: Test suite coverage by area.}

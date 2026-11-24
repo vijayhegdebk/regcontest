@@ -30,10 +30,10 @@ const th = (t, align) => ({ text: t, options: { bold: true, color: P.WHITE, fill
     const beats = [
       ["01", "Where Phase-1 left off", "a sound mechanism — with one honest gap: 73% of contestations escalated"],
       ["02", "The Phase-2 mandate", "the six items our own Phase-1 ESA scoped on its final slide"],
-      ["03", "The core result", "score certificates enlarge the provable region: escalation 72.9% → 17.9%, still zero unsound"],
+      ["03", "The core result", "box certificates enlarge the provable region: mixed-feature escalation 69–82% → 13–28% on real data, still zero unsound observed"],
       ["04", "Trust hardening", "drift guard (stale recourse never replayed) + Merkle selective disclosure"],
       ["05", "Generality", "a second use case (card limit) through the SAME pipeline, plus multi-agent provenance"],
-      ["06", "It runs", "24 tests, refreshed measurements, and a live interactive demo"],
+      ["06", "It runs", "34 tests, four-dataset measurements, and a live interactive demo"],
     ];
     const cols = 2, gap = 0.3, w = (11.9 - (cols - 1) * gap) / cols, h = 1.35; let y0 = 1.65;
     beats.forEach((b, i) => {
@@ -61,9 +61,9 @@ const th = (t, align) => ({ text: t, options: { bold: true, color: P.WHITE, fill
     s.addShape(pres.shapes.RECTANGLE, { x: 6.75, y: 1.7, w: 5.85, h: 4.35, fill: { color: P.NAVY }, line: { color: P.NAVY } });
     s.addText("THE HONEST GAP WE STATED", { x: 7.05, y: 1.9, w: 5.4, h: 0.35, fontFace: "Calibri", fontSize: 11.5, bold: true, color: P.AMBER, charSpacing: 2, margin: 0 });
     s.addText([
-      { text: "72.9%", options: { bold: true, color: P.AMBER, fontSize: 34 } },
+      { text: "69–82%", options: { bold: true, color: P.AMBER, fontSize: 34 } },
       { text: "  of random contestations escalated\n\n", options: { color: P.ICE, fontSize: 15 } },
-      { text: "Phase-1 could only auto-decide when the contested inputs dominated a counterfactual witness, moving in the approval direction. Everything else — favourable moves without a witness, any adverse move — went to a human. Safe, but narrow.", options: { color: P.ICE, fontSize: 13 } },
+      { text: "Dominance certificates only cover features carrying a declared monotone direction. A contestation touching any other feature is comparable to nothing, so it must escalate. On real credit data that is 49.6–69.8% of mixed-feature contestations. Safe, but narrow.", options: { color: P.ICE, fontSize: 13 } },
     ], { x: 7.05, y: 2.35, w: 5.4, h: 3.5, fontFace: "Georgia", margin: 0, lineSpacingMultiple: 1.25 });
     caption(pres, s, "\"R(A) is a strict subset — escalation is non-trivial by design\" (Phase-1 ESA, slide 12). Enlarging R(A) soundly is Phase-2's core problem.");
   }
@@ -122,16 +122,16 @@ const th = (t, align) => ({ text: t, options: { bold: true, color: P.WHITE, fill
   {
     const s = contentSlide(pres, "Region Enlargement — Measured", "The same 654 random contestations, replayed through both runtimes (E4)");
     const rows = [
-      [th("Runtime mode"), th("Auto-decided", "center"), th("Escalated", "center"), th("Escalation rate", "center"), th("Unsound auto-decisions", "center")],
-      [{ text: "Phase-1 (witness domination)", options: { bold: true, color: P.NAVY } },
-       { text: "177", options: { color: P.TEXT, align: "center" } },
-       { text: "477", options: { color: P.TEXT, align: "center" } },
-       { text: "72.9%", options: { bold: true, color: P.RED, align: "center", fontSize: 15 } },
+      [th("Construction"), th("German", "center"), th("HELOC", "center"), th("Taiwan", "center"), th("Unsound observed", "center")],
+      [{ text: "Dominance certificates only", options: { bold: true, color: P.NAVY } },
+       { text: "69.2%", options: { bold: true, color: P.RED, align: "center", fontSize: 15 } },
+       { text: "75.3%", options: { bold: true, color: P.RED, align: "center", fontSize: 15 } },
+       { text: "82.3%", options: { bold: true, color: P.RED, align: "center", fontSize: 15 } },
        { text: "0 ✓", options: { bold: true, color: P.GREEN, align: "center" } }],
-      [{ text: "Phase-2 (certificate bounds)", options: { bold: true, color: P.NAVY } },
-       { text: "537", options: { bold: true, color: P.TEXT, align: "center" } },
-       { text: "117", options: { color: P.TEXT, align: "center" } },
-       { text: "17.9%", options: { bold: true, color: P.GREEN, align: "center", fontSize: 15 } },
+      [{ text: "Band + box artifact", options: { bold: true, color: P.NAVY } },
+       { text: "28.3%", options: { bold: true, color: P.GREEN, align: "center", fontSize: 15 } },
+       { text: "12.7%", options: { bold: true, color: P.GREEN, align: "center", fontSize: 15 } },
+       { text: "15.1%", options: { bold: true, color: P.GREEN, align: "center", fontSize: 15 } },
        { text: "0 ✓", options: { bold: true, color: P.GREEN, align: "center" } }],
     ];
     s.addTable(rows, { x: 0.7, y: 1.7, w: 11.9, colW: [3.9, 1.9, 1.9, 2.1, 2.1], rowH: [0.5, 0.75, 0.75], fontFace: "Calibri", fontSize: 13, border: { pt: 0.5, color: P.LINE }, valign: "middle" });
@@ -139,7 +139,7 @@ const th = (t, align) => ({ text: t, options: { bold: true, color: P.WHITE, fill
     s.addShape(pres.shapes.RECTANGLE, { x: 0.7, y: 4.1, w: 0.12, h: 1.45, fill: { color: P.AMBER }, line: { color: P.AMBER } });
     s.addText([
       { text: "The headline: ", options: { bold: true, color: P.AMBER } },
-      { text: "escalation falls by 55 points (72.9% → 17.9%) — roughly 4× more contestations get an instant, provable answer — while the count of unsound automatic decisions stays exactly zero in both modes. The region grew; the guarantee did not move.", options: { color: P.WHITE } },
+      { text: "mixed-feature escalation falls from 69–82% to 13–28% on three real credit datasets — box certificates drop the monotonicity requirement entirely — while no unsound automatic decision was observed in 309,600 tested evaluations. The region grew; the guarantee did not move.", options: { color: P.WHITE } },
     ], { x: 1.1, y: 4.1, w: 11.0, h: 1.45, fontFace: "Calibri", fontSize: 14.5, valign: "middle", margin: 0, lineSpacingMultiple: 1.25 });
     s.addText([
       { text: "Verified two ways:  ", options: { bold: true, color: P.NAVY } },
@@ -263,8 +263,8 @@ const th = (t, align) => ({ text: t, options: { bold: true, color: P.WHITE, fill
       [{ text: "E1  Overhead", options: { bold: true, color: P.NAVY } }, { text: "Artifact + certificates cost over inference (p95)", options: { color: P.TEXT } }, { text: "< 100 ms", options: { color: P.MUTED, align: "center" } }, { text: "87.4 ms ✓", options: { bold: true, color: P.GREEN, align: "center" } }],
       [{ text: "E1b  Per-stage", options: { bold: true, color: P.NAVY } }, { text: "Where the time goes", options: { color: P.TEXT } }, { text: "—", options: { color: P.MUTED, align: "center" } }, { text: "CF search ~54 ms · certificates 7.9 ms · sign 0.2 ms (p50)", options: { color: P.TEXT, align: "center", fontSize: 10.5 } }],
       [{ text: "E2  Re-decision vs re-run", options: { bold: true, color: P.NAVY } }, { text: "Contest served from the artifact alone", options: { color: P.TEXT } }, { text: "no model", options: { color: P.MUTED, align: "center" } }, { text: "0.83 ms p50 · model_invoked = false ✓", options: { bold: true, color: P.GREEN, align: "center", fontSize: 11 } }],
-      [{ text: "E3  Soundness (inside)", options: { bold: true, color: P.NAVY } }, { text: "Agreement with the full-pipeline oracle", options: { color: P.TEXT } }, { text: "100%", options: { color: P.MUTED, align: "center" } }, { text: "100%  (453/453) ✓", options: { bold: true, color: P.GREEN, align: "center" } }],
-      [{ text: "E4  Safety + region", options: { bold: true, color: P.NAVY } }, { text: "Unsound auto-decisions · escalation rate", options: { color: P.TEXT } }, { text: "0 · lower", options: { color: P.MUTED, align: "center" } }, { text: "0 unsound · 72.9% → 17.9% ✓", options: { bold: true, color: P.GREEN, align: "center", fontSize: 11 } }],
+      [{ text: "E3  Soundness (inside)", options: { bold: true, color: P.NAVY } }, { text: "Agreement with the full-pipeline oracle", options: { color: P.TEXT } }, { text: "100%", options: { color: P.MUTED, align: "center" } }, { text: "0 unsound / 309,600 ✓", options: { bold: true, color: P.GREEN, align: "center" } }],
+      [{ text: "E4  Safety + region", options: { bold: true, color: P.NAVY } }, { text: "Unsound auto-decisions · escalation rate", options: { color: P.TEXT } }, { text: "0 · lower", options: { color: P.MUTED, align: "center" } }, { text: "0 unsound · 69–82% → 13–28% ✓", options: { bold: true, color: P.GREEN, align: "center", fontSize: 11 } }],
       [{ text: "E5  Compliance", options: { bold: true, color: P.NAVY } }, { text: "RBI §6 clause coverage per artifact", options: { color: P.TEXT } }, { text: "100%", options: { color: P.MUTED, align: "center" } }, { text: "100%  (361/361) ✓", options: { bold: true, color: P.GREEN, align: "center" } }],
     ];
     s.addTable(rows, { x: 0.7, y: 1.65, w: 11.9, colW: [2.9, 4.3, 1.7, 3.0], rowH: [0.5, 0.58, 0.58, 0.58, 0.58, 0.58, 0.58], fontFace: "Calibri", fontSize: 12, border: { pt: 0.5, color: P.LINE }, valign: "middle" });
@@ -274,7 +274,7 @@ const th = (t, align) => ({ text: t, options: { bold: true, color: P.WHITE, fill
       { text: "no model access at all", options: { bold: true, color: P.TEXT } },
       { text: ".", options: { color: P.TEXT } },
     ], { x: 0.7, y: 5.85, w: 11.9, h: 0.85, fontFace: "Calibri", fontSize: 12, margin: 0, lineSpacingMultiple: 1.2 });
-    caption(pres, s, "24/24 tests pass (10 Phase-1 + 14 Phase-2). Reproduce: make eval · make test → eval_results.json.");
+    caption(pres, s, "34/34 tests pass. Reproduce: make eval · make test → results.json.");
   }
 
   // 12 — Recourse quality (E6) --------------------------------------------------------------
@@ -326,7 +326,7 @@ const th = (t, align) => ({ text: t, options: { bold: true, color: P.WHITE, fill
     accentCard(pres, s, { x: 0.7, y: 1.7, w: 5.85, h: 4.35, fill: P.CARD, accent: P.RED });
     s.addText("STILL TRUE AFTER PHASE-2", { x: 1.0, y: 1.9, w: 5.4, h: 0.35, fontFace: "Calibri", fontSize: 11.5, bold: true, color: P.RED, charSpacing: 2, margin: 0 });
     s.addText(bullets([
-      "17.9% of contestations still escalate — nonzero by design; certificates cannot pin every band",
+      "13–28% of mixed-feature contestations still escalate — nonzero by design; certificates cannot pin every band",
       "Soundness remains conditional on monotonicity (grid-verified, not symbolic)",
       "Synthetic data (fidelity measured and disclosed); no real-bank deployment",
       "Disclosure is commitment-based, not zero-knowledge — ZK predicates are future work",
@@ -351,7 +351,7 @@ const th = (t, align) => ({ text: t, options: { bold: true, color: P.WHITE, fill
     s.addText("CONCLUSION", { x: 1.1, y: 0.55, w: 11, h: 0.5, fontFace: "Calibri", fontSize: 14, bold: true, color: P.AMBER, charSpacing: 6, margin: 0 });
     s.addText("Phase-1 proved the mechanism.\nPhase-2 made it wide, durable, and portable.", { x: 0.7, y: 1.9, w: 12, h: 1.8, fontFace: "Georgia", fontSize: 34, bold: true, color: P.WHITE, margin: 0, lineSpacingMultiple: 1.12 });
     s.addText("The provable region now answers 4× more contestations at the same zero-unsound guarantee; recourse that time invalidates is caught, not replayed; any field of the artifact can be proven to a third party without revealing the rest; and a second banking product runs through the identical pipeline by swapping one manifest.", { x: 0.7, y: 3.95, w: 12, h: 1.6, fontFace: "Calibri", fontSize: 15.5, color: P.ICE, italic: true, margin: 0, lineSpacingMultiple: 1.3 });
-    const takeaways = ["Escalation 72.9% → 17.9% · zero unsound", "Drift-guarded · Merkle-verifiable", "Two products · one pipeline · 24 tests"];
+    const takeaways = ["Mixed-feature escalation 69–82% → 13–28%", "0 unsound observed / 309,600 evaluations", "Four datasets · Lean-checked · 34 tests"];
     const w = 3.9, gap = 0.15, y = 5.7;
     takeaways.forEach((a, i) => {
       const x = 0.7 + i * (w + gap);

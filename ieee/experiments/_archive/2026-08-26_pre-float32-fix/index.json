@@ -1,0 +1,74 @@
+{
+  "synthetic": {
+    "n_rejected": 300,
+    "index_build_s": 3.7,
+    "index_stats": {
+      "cells": 400,
+      "bins_per_feature": 8,
+      "hits": 15,
+      "misses": 285,
+      "hit_rate": 0.05
+    },
+    "witness_search_p50_ms": 6.212,
+    "witness_search_p95_ms": 16.523,
+    "indexed_p50_ms": 5.975,
+    "indexed_p95_ms": 18.887,
+    "speedup_p50_x": 1.04,
+    "index_served_pct": 4.0,
+    "served_witnesses_verified_ok": 17
+  },
+  "german": {
+    "n_rejected": 105,
+    "index_build_s": 4.91,
+    "index_stats": {
+      "cells": 400,
+      "bins_per_feature": 8,
+      "hits": 1,
+      "misses": 104,
+      "hit_rate": 0.0095
+    },
+    "witness_search_p50_ms": 5.085,
+    "witness_search_p95_ms": 10.215,
+    "indexed_p50_ms": 5.551,
+    "indexed_p95_ms": 10.699,
+    "speedup_p50_x": 0.92,
+    "index_served_pct": 1.0,
+    "served_witnesses_verified_ok": 2
+  },
+  "heloc": {
+    "n_rejected": 300,
+    "index_build_s": 133.2,
+    "index_stats": {
+      "cells": 400,
+      "bins_per_feature": 8,
+      "hits": 0,
+      "misses": 300,
+      "hit_rate": 0.0
+    },
+    "witness_search_p50_ms": 4.757,
+    "witness_search_p95_ms": 10.901,
+    "indexed_p50_ms": 4.881,
+    "indexed_p95_ms": 10.023,
+    "speedup_p50_x": 0.97,
+    "index_served_pct": 0.0,
+    "served_witnesses_verified_ok": 0
+  },
+  "taiwan": {
+    "n_rejected": 300,
+    "index_build_s": 3.36,
+    "index_stats": {
+      "cells": 400,
+      "bins_per_feature": 8,
+      "hits": 1,
+      "misses": 299,
+      "hit_rate": 0.0033
+    },
+    "witness_search_p50_ms": 4.668,
+    "witness_search_p95_ms": 8.549,
+    "indexed_p50_ms": 4.845,
+    "indexed_p95_ms": 8.908,
+    "speedup_p50_x": 0.96,
+    "index_served_pct": 0.0,
+    "served_witnesses_verified_ok": 0
+  }
+}

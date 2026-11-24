@@ -1,0 +1,18 @@
+{
+  "_note": "Global KD-box mesh feasibility study (negative result). Reproduce with slice/scripts/eval_mesh.py. Values below are from the committed run; the German d=8 case is the headline: a global mesh yields ZERO decisive cells at feasible depth once d>=10.",
+  "synthetic": {
+    "n_features": 5,
+    "depths": {
+      "10": {"n_boxes": 63, "n_boxes_merged": 30, "decided_volume_frac": 0.271, "global_auto_decided_pct": 27.1, "unsound": 0, "build_s": 4.6, "lookup_ms_per_query": 0.048},
+      "14": {"n_boxes": 356, "n_boxes_merged": 128, "decided_volume_frac": 0.317, "global_auto_decided_pct": 31.8, "unsound": 0, "build_s": 63.4, "lookup_ms_per_query": 0.134}
+    }
+  },
+  "german": {
+    "n_features": 10,
+    "depths": {
+      "6": {"n_boxes": 0, "n_boxes_merged": 0, "decided_volume_frac": 0.0, "global_auto_decided_pct": 0.0, "unsound": 0, "build_s": 0.7},
+      "8": {"n_boxes": 0, "n_boxes_merged": 0, "decided_volume_frac": 0.0, "global_auto_decided_pct": 0.0, "unsound": 0, "build_s": 3.1}
+    }
+  },
+  "conclusion": "Useful resolution requires depth Theta(d log(1/eps)); cells grow exponentially. Local slab/cube certificates are what make exact box bounds affordable at artifact scale."
+}

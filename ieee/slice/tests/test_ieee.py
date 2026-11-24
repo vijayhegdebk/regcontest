@@ -1,6 +1,7 @@
 """IEEE-track unit tests: exact monotonicity verifier, band certificates,
 greedy placement, dataset loaders."""
 
+import math
 import os
 import sys
 
@@ -171,3 +172,143 @@ def test_band_box_artifact_through_runtime():
         oracle = float(booster.predict(xgb.DMatrix(row, feature_names=spec.features))[0])
         band = 2 if oracle >= 0.6 else (1 if oracle >= 0.4 else 0)
         assert r["result"] == {0: "rejected", 1: "manual_review", 2: "approved"}[band]
+
+
+# ===========================================================================
+# Adversarial numeric tests for the box bounder (external review, item 2).
+#
+# The Lean development proves the pruning recursion over exact arithmetic. The
+# deployed bounder runs in float64 and outward-rounds the accumulated margin.
+# These tests attack the seam between the two: split-threshold ties, degenerate
+# and inverted boxes, saturation, unconstrained features, and the sign of the
+# rounding. A bound that is merely *approximate* would pass a random sample and
+# fail here.
+# ===========================================================================
+
+def _bounder_and_feats(monotone=True):
+    xgb = pytest.importorskip("xgboost")
+    from regcontest.boxbounds import BoxBounder
+    b = _toy_booster(monotone=monotone)
+    return BoxBounder(b), b, ["a", "b"]
+
+
+def _score(booster, feats, pt):
+    xgb = pytest.importorskip("xgboost")
+    row = np.array([[pt[f] for f in feats]], dtype=float)
+    return float(booster.predict(xgb.DMatrix(row, feature_names=feats))[0])
+
+
+def _thresholds(booster):
+    """Every split threshold in the ensemble — the values most likely to break
+    an off-by-one in the pruning comparisons."""
+    import json as _json
+    out = []
+    def walk(n):
+        if "leaf" in n:
+            return
+        out.append(float(n["split_condition"]))
+        for ch in n.get("children", []):
+            walk(ch)
+    for d in booster.get_dump(dump_format="json"):
+        walk(_json.loads(d))
+    return sorted(set(out))
+
+
+def test_box_bounds_hold_exactly_at_split_thresholds():
+    """Boxes pinned exactly on split thresholds. Ties are where a < vs <= slip."""
+    bounder, booster, feats = _bounder_and_feats()
+    ths = _thresholds(booster)
+    assert ths, "toy model produced no splits"
+    checked = 0
+    for t in ths[:40]:
+        for f in feats:
+            other = [g for g in feats if g != f][0]
+            for val in (t, np.nextafter(t, -np.inf), np.nextafter(t, np.inf)):
+                pt = {f: float(val), other: 0.5}
+                box = {f: (float(val), float(val)), other: (0.5, 0.5)}
+                lo, hi = bounder.bounds(box)
+                s = _score(booster, feats, pt)
+                assert lo - 1e-9 <= s <= hi + 1e-9, (f, val, lo, s, hi)
+                checked += 1
+    assert checked > 50
+
+
+def test_degenerate_box_collapses_to_the_point_score():
+    """A single-point box must bracket that point tightly, not loosely."""
+    bounder, booster, feats = _bounder_and_feats()
+    rng = np.random.default_rng(11)
+    for _ in range(60):
+        pt = {f: float(rng.uniform(0, 1)) for f in feats}
+        lo, hi = bounder.bounds({f: (pt[f], pt[f]) for f in feats})
+        s = _score(booster, feats, pt)
+        assert lo - 1e-9 <= s <= hi + 1e-9
+        # outward rounding widens it, but only marginally on a point box
+        assert hi - lo < 1e-3, (hi - lo)
+
+
+def test_unconstrained_feature_is_treated_as_full_range():
+    """Omitting a feature from the box must mean (-inf, +inf), never 0."""
+    bounder, booster, feats = _bounder_and_feats()
+    partial = {"a": (0.4, 0.6)}                      # 'b' omitted entirely
+    lo, hi = bounder.bounds(partial)
+    rng = np.random.default_rng(5)
+    for _ in range(300):
+        pt = {"a": float(rng.uniform(0.4, 0.6)), "b": float(rng.uniform(-50, 50))}
+        s = _score(booster, feats, pt)
+        assert lo - 1e-9 <= s <= hi + 1e-9, (pt, lo, s, hi)
+
+
+def test_extreme_and_saturating_inputs_stay_bracketed():
+    """Very large magnitudes drive the logistic to saturation; bounds must hold
+    and stay inside [0,1] rather than drifting outside by rounding."""
+    bounder, booster, feats = _bounder_and_feats()
+    for mag in (1e3, 1e6, 1e12):
+        box = {f: (-mag, mag) for f in feats}
+        lo, hi = bounder.bounds(box)
+        assert 0.0 <= lo <= hi <= 1.0, (mag, lo, hi)
+        rng = np.random.default_rng(3)
+        for _ in range(50):
+            pt = {f: float(rng.uniform(-mag, mag)) for f in feats}
+            s = _score(booster, feats, pt)
+            assert lo - 1e-9 <= s <= hi + 1e-9, (mag, pt, lo, s, hi)
+
+
+def test_outward_rounding_is_conservative_not_tightening():
+    """The float64 correction must only ever widen. A box containing another
+    box must have bounds no tighter than the inner one."""
+    bounder, _, feats = _bounder_and_feats()
+    inner = {f: (0.45, 0.55) for f in feats}
+    outer = {f: (0.30, 0.70) for f in feats}
+    ilo, ihi = bounder.bounds(inner)
+    olo, ohi = bounder.bounds(outer)
+    assert olo <= ilo + 1e-12 and ohi >= ihi - 1e-12, (ilo, ihi, olo, ohi)
+
+
+def test_bounds_are_ordered_and_finite_everywhere():
+    """No box may produce NaN, inf, or an inverted interval."""
+    bounder, _, feats = _bounder_and_feats()
+    rng = np.random.default_rng(17)
+    for _ in range(200):
+        a0, a1 = sorted(rng.uniform(-10, 10, 2))
+        b0, b1 = sorted(rng.uniform(-10, 10, 2))
+        lo, hi = bounder.bounds({"a": (float(a0), float(a1)), "b": (float(b0), float(b1))})
+        assert math.isfinite(lo) and math.isfinite(hi)
+        assert lo <= hi, (lo, hi)
+        assert 0.0 <= lo and hi <= 1.0
+
+
+def test_serialization_roundtrip_preserves_bounds():
+    """Bounds must be computed from the dumped model the artifact commits to,
+    not from in-memory state that a reload could change."""
+    xgb = pytest.importorskip("xgboost")
+    from regcontest.boxbounds import BoxBounder
+    import tempfile, os as _os
+    b = _toy_booster()
+    box = {"a": (0.3, 0.6), "b": (0.2, 0.8)}
+    before = BoxBounder(b).bounds(box)
+    with tempfile.TemporaryDirectory() as d:
+        p = _os.path.join(d, "m.json")
+        b.save_model(p)
+        b2 = xgb.Booster(); b2.load_model(p)
+        after = BoxBounder(b2).bounds(box)
+    assert before == pytest.approx(after, abs=1e-12), (before, after)

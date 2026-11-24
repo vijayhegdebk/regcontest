@@ -1,0 +1,18 @@
+{
+  "total_rows": 10459,
+  "kept": 7087,
+  "dropped": 3372,
+  "dropped_pct": 32.24,
+  "approvable_rate_kept_pct": 49.37,
+  "approvable_rate_dropped_pct": 44.51,
+  "all_neg9_no_bureau_record": 588,
+  "drop_triggers": {
+    "MSinceMostRecentInqexcl7days": 2331,
+    "all_-9_no_record": 588,
+    "NumBank2NatlTradesWHighUtilization": 583,
+    "NetFractionRevolvingBurden": 186,
+    "PercentTradesWBalance": 18,
+    "ExternalRiskEstimate": 10
+  },
+  "note": "Dropped rows are thin-file/special-code applicants; the paper discloses that the monotone region never serves them and box certificates do not change this (they are dropped before training). Serving this population is future work, not claimed."
+}

@@ -90,10 +90,95 @@ _HELOC_DIRS = {
 }
 
 
-def load_heloc(path: str):
+def _load_heloc_retained(header, body):
+    """HELOC with every row kept and missingness made explicit. See load_heloc."""
+    feats = header[:-1]
+    fidx = {f: i for i, f in enumerate(feats)}
+
+    raw, y = [], []
+    for r in body:
+        vals = [float(v) for v in r[:-1]]
+        if all(v == -9 for v in vals):
+            # No bureau record on ANY attribute: there is nothing to model and
+            # nothing to contest. Still excluded, and counted separately.
+            continue
+        raw.append(vals)
+        y.append(0 if r[-1].strip() == "1" else 1)
+    raw = np.array(raw, dtype=float)
+    y = np.array(y, dtype=int)
+
+    # Median of observed (non-special) values, per monotone feature.
+    mu_feats = [f for f in _HELOC_DIRS if f in fidx]
+    cols, dirs = [], {}
+    for f in feats:
+        j = fidx[f]
+        col = raw[:, j].copy()
+        if f in _HELOC_DIRS:
+            miss = col < 0
+            if miss.any():
+                observed = col[~miss]
+                col[miss] = float(np.median(observed)) if observed.size else 0.0
+            cols.append((f, col, miss))
+            dirs[f] = _HELOC_DIRS[f]
+        else:
+            cols.append((f, col, None))
+
+    out_feats, out_cols = [], []
+    for f, col, miss in cols:
+        out_feats.append(f)
+        out_cols.append(col)
+    for f, col, miss in cols:
+        if miss is not None and miss.any():
+            out_feats.append(f + "__missing")
+            out_cols.append(miss.astype(float))
+
+    X = np.column_stack(out_cols)
+    n_ind = len(out_feats) - len(feats)
+
+    good = X[y == 1, fidx["ExternalRiskEstimate"]].mean()
+    bad = X[y == 0, fidx["ExternalRiskEstimate"]].mean()
+    assert good > bad, "HELOC label orientation check failed (retained variant)"
+
+    spec = DatasetSpec(
+        name="heloc_retained", features=out_feats, dirs=dirs,
+        actionable=["NetFractionRevolvingBurden", "NumInqLast6M", "PercentTradesWBalance"],
+        n_raw_attributes=23, rows_dropped_specials=len(body) - len(raw),
+        notes=(f"All rows retained except {len(body) - len(raw)} with no bureau record at "
+               f"all. Special codes inside F_mu are median-imputed and flagged by "
+               f"{n_ind} '__missing' indicators, which are NON-monotone by design: "
+               "dominance certificates cannot serve them, box certificates can."))
+    return spec, X, y
+
+
+def load_heloc(path: str, retain_specials: bool = False):
+    """FICO HELOC.
+
+    `retain_specials=False` (default, and what the headline results use) drops
+    rows carrying a special code (-7/-8/-9) inside a monotone feature. That is
+    32.2% of the dataset and the excluded group is predominantly thin-file, so
+    the retained population is not the portfolio.
+
+    `retain_specials=True` keeps every row instead, by making missingness
+    explicit rather than pretending it is a small negative number:
+
+      * each affected monotone feature has its special codes replaced by the
+        median of its observed values, so the monotone direction still means
+        what it says (a special code is NOT "a very bad score");
+      * a companion `<feature>__missing` indicator carries the fact that the
+        value was absent.
+
+    The indicators are deliberately left OUT of F_mu. Missingness has no
+    monotone approval direction, and inventing one would be exactly the kind of
+    unjustified assumption the box construction exists to avoid. Dominance
+    certificates therefore cannot serve these rows at all -- but box
+    certificates can, because they need no monotonicity. This variant is how
+    that claim gets tested on the population it matters for.
+    """
     with open(path) as fh:
         rows = list(csv.reader(fh))
     header, body = rows[0], rows[1:]
+    if retain_specials:
+        return _load_heloc_retained(header, body)
     feats = header[:-1]
     fidx = {f: i for i, f in enumerate(feats)}
     mu_idx = [fidx[f] for f in _HELOC_DIRS]
@@ -196,6 +281,10 @@ def load_all(data_dir: str):
         out["german"] = load_german(g)
     if os.path.exists(h):
         out["heloc"] = load_heloc(h)
+        # Same source file, every row retained, missingness explicit. Selected
+        # with --datasets heloc_retained; not in the default set, so the
+        # headline run is unchanged.
+        out["heloc_retained"] = load_heloc(h, retain_specials=True)
     if os.path.exists(t):
         out["taiwan"] = load_taiwan(t)
     return out

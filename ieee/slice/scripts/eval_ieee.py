@@ -1078,6 +1078,66 @@ def main():
         "Regime, LightGBM-replication, and band+box-vs-dominance comparisons "
         "reported elsewhere are descriptive (CIs only), not in this Holm family.")
 
+    # ---- grand totals -------------------------------------------------------
+    # The headline "N evaluations, unsound = M" was previously present in
+    # results.json but produced by nothing in this script: no code path wrote
+    # it, so the figure every document quotes did not trace to the run it
+    # claimed to come from. Compute it here from the per-seed counters instead.
+    #
+    # An "evaluation" is one contested point put through a runtime and given an
+    # answer, counted once per (seed, dataset, battery, runtime mode). Cells
+    # that report only a rate and no denominator are excluded rather than
+    # guessed at.
+    # Counters that record a runtime ANSWERING a contestation. The sensitivity
+    # study runs three placement arms over the same n, so all three count.
+    _LIVE = ("unsound", "greedy_unsound", "robust_unsound", "uniform_unsound")
+    # Ablation counters deliberately measure what happens with a guard turned
+    # OFF. They are non-zero BY DESIGN -- that is the point of the ablation --
+    # and folding them into a soundness total would misreport the system as
+    # unsound. Kept separately so the number stays visible rather than dropped.
+    _ABLATION = ("noguard_unsound_replays", "unsound_if_verification_disabled")
+
+    def _walk_counts(node, out):
+        if isinstance(node, dict):
+            n = node.get("n")
+            if isinstance(n, (int, float)):
+                hit = [k for k in _LIVE if k in node]
+                if hit:
+                    # every arm present is its own set of n evaluations
+                    out["evaluations"] += int(n) * len(hit)
+                    out["unsound"] += sum(int(node[k] or 0) for k in hit)
+                    out["cells"] += len(hit)
+                for k in _ABLATION:
+                    if k in node:
+                        out["ablation_evaluations"] += int(n)
+                        out["ablation_unsound"] += int(node[k] or 0)
+            for v in node.values():
+                _walk_counts(v, out)
+        elif isinstance(node, list):
+            for v in node:
+                _walk_counts(v, out)
+
+    tot = {"evaluations": 0, "unsound": 0, "cells": 0,
+           "ablation_evaluations": 0, "ablation_unsound": 0}
+    for name in results["datasets"]:
+        for s in results["datasets"][name]["per_seed"]:
+            _walk_counts(s, tot)
+    results["grand_totals"] = {
+        "evaluations": tot["evaluations"],
+        "unsound": tot["unsound"],
+        "counted_cells": tot["cells"],
+        "ablation_evaluations": tot["ablation_evaluations"],
+        "ablation_unsound_by_design": tot["ablation_unsound"],
+        "definition": ("evaluations = one contested point answered by a runtime, "
+                       "summed over (seed, dataset, battery, runtime mode, "
+                       "placement arm). Ablation cells, which disable a guard on "
+                       "purpose and are non-zero by design, are counted "
+                       "separately and are NOT part of the soundness total."),
+    }
+    print(f"grand totals: {tot['evaluations']:,} evaluations, unsound = {tot['unsound']} "
+          f"({tot['cells']} cells); ablations {tot['ablation_evaluations']:,} evals, "
+          f"{tot['ablation_unsound']} unsound by design")
+
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
     with open(args.out, "w") as fh:
         json.dump(results, fh, indent=1, default=float)

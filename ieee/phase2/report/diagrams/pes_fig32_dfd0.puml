@@ -1,0 +1,38 @@
+@startuml pes_fig32_dfd0
+!include style.iuml
+left to right direction
+skinparam nodesep 36
+
+title
+<size:19><b>LEVEL-0 DATA FLOW DIAGRAM</b></size>
+<size:12><color:#4A5568>Context diagram</color></size>
+end title
+
+rectangle "<size:14><&person></size>\nApplicant /\nCustomer" as cust <<entity>>
+
+rectangle "$chip("0")  <size:14><&loop-circular></size>\nRegContest decisioning +\ncontestability runtime" as p0 <<process>>
+
+rectangle "<size:14><&person></size>\nCredit officer\n(human review)" as officer <<entityred>>
+rectangle "<size:14><&person></size>\nAuditor /\nRegulator" as auditor <<entity>>
+database "<size:13><&layers></size>  <b>D1</b>\nArtifact store\n(append-only)" as d1
+database "<size:13><&layers></size>  <b>D2</b>\nManifest /\npolicy registry" as d2
+
+cust -[#1A56B0,bold]-> p0 : application
+p0 -[#1A56B0,bold]-> cust : decision +\nsigned artifact
+cust -[#1A56B0,bold]-> p0 : contestation
+p0 -[#1A56B0,bold]-> cust : re-decision /\nescalation notice
+
+p0 -[#C62828,dashed]-> officer : escalated case\n+ findings
+officer -[#1A56B0,bold]-> p0 : manual\noutcome
+
+auditor -[#1A56B0,bold]-> p0 : disclosure\nrequest
+p0 -[#1A56B0,bold]-> auditor : field value +\nMerkle proof
+
+p0 -left[#1A56B0,dashed]-> d1 : signed artifacts\n(append / read)
+d2 -left[#1A56B0,dashed]-> p0 : manifest +\npolicy versions
+
+legend bottom
+<b>LEGEND</b>    <back:#1A4FA3><color:#FFFFFF><b> X.X </b></color></back> process (rounded)   |   <&person> external entity (rectangle)   |   <&layers> data store (cylinder)
+<back:#1A56B0><color:#1A56B0>▮▮▮▮▮▮</color></back> normal flow      <back:#1A56B0><color:#1A56B0>▮</color></back> <back:#1A56B0><color:#1A56B0>▮</color></back> <back:#1A56B0><color:#1A56B0>▮</color></back> data-store access      <back:#C62828><color:#C62828>▮</color></back> <back:#C62828><color:#C62828>▮</color></back> <back:#C62828><color:#C62828>▮</color></back> exception flow
+endlegend
+@enduml

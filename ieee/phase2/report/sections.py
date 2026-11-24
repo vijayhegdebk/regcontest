@@ -35,7 +35,7 @@ def ch4_formal(H, D):
              "phase, and the box construction removes the dependence entirely.")
     para("Features outside F_μ are unconstrained in the model. Under the dominance construction the "
          "runtime escalates any contestation touching them, so |F_μ|/|F| is a measured coverage "
-         "parameter rather than a modelling assumption — quantified per dataset in Chapter 6.")
+         "parameter rather than a modelling assumption; Chapter 6 quantifies it per dataset.")
 
     doc.add_heading("4.2  The Dominance Construction and Its Limit", level=2)
     para("A counterfactual witness w is a point verified at generation time to clear every hard clause "
@@ -45,10 +45,10 @@ def ch4_formal(H, D):
          "verified score s(c), x' ≥_μ c implies s(x') ≥ s(c) and c ≥_μ x' implies s(x') ≤ s(c). "
          "Combining all comparable certificates yields an interval for s(x'); when that interval lies "
          "inside one band the runtime decides, otherwise it escalates.")
-    para("The limit is structural: every step above quantifies over F_μ. A contestation that changes a "
-         "non-monotone feature is comparable to nothing, so the interval is (−∞, +∞) and the runtime "
-         "must escalate. On real credit data this is not a corner case — Chapter 6 measures it at "
-         "49.6–69.8% of mixed-feature contestations.")
+    para("The limit is structural, because every step above quantifies over F_μ. A contestation that "
+         "changes a non-monotone feature is comparable to nothing, so the interval is (−∞, +∞) and "
+         "the runtime must escalate. This situation is common on real credit data: Chapter 6 measures "
+         "it at 49.6–69.8% of mixed-feature contestations.")
 
     doc.add_heading("4.3  Box Certificates", level=2)
     para("The construction that removes the F_μ dependence computes bounds directly from the model's "
@@ -99,11 +99,12 @@ def ch4_formal(H, D):
     para("This theorem is additionally machine-checked in Lean 4 (§4.6, Appendix B). Note the "
          "ensemble bound is conservative even though each tree's bound is exact: the per-tree extremes "
          "may not be attained by a common x. This is the source of looseness, and it is why boxes must "
-         "be small enough to be decisive — quantified in the mesh study of §6.9.")
+         "be small enough to be decisive; the mesh study of §6.9 quantifies this.")
 
-    doc.add_heading("4.4  Leakage-Minimal, Cutoff-Free Artifacts", level=2)
-    para("Publishing signed (point, score) pairs hands an extraction adversary a labelled training set. "
-         "The design response is to publish strictly less while proving nothing is lost.")
+    doc.add_heading("4.4  Answer-Channel-Minimal, Cutoff-Free Artifacts", level=2)
+    para("Publishing signed (point, score) pairs would hand an extraction adversary a labelled training "
+         "set. The design therefore publishes strictly less, together with proofs that the reduction "
+         "loses no decision power.")
     proof("Proposition 4.2 (Equal decision power)",
           "For every artifact and every contestation over F_μ, the auto-decision computed from "
           "band certificates equals the one computed from raw-score certificates.",
@@ -115,7 +116,12 @@ def ch4_formal(H, D):
            "below b(τ). Each predicate is therefore determined by the band labels alone, so all "
            "three — and hence the decision — are preserved under band quantisation."])
     para("Because band comparisons and box membership suffice, the artifact needs no numeric cutoffs "
-         "either: they are removed entirely. This closes a channel that a raw-score design leaves open.")
+         "either: they are removed entirely. This closes a channel that a raw-score design leaves open. "
+         "The claim is precisely about the artifact, and the distinction matters. The deployment's "
+         "manifest still holds the cutoffs, because the bank must score new applications with them; "
+         "what changes is that nothing the customer receives contains them, so the disclosure surface "
+         "of a leaked artifact carries no thresholds. Band labels are assigned against those cutoffs "
+         "at generation time, once, on the bank's side.")
     proof("Theorem 4.3 (Certificates leak no more than answers)",
           "The certificate set of an artifact is a deterministic function of the contestation API's "
           "answer transcript on the certificate locations. Any adversary holding the artifact's "
@@ -141,6 +147,19 @@ def ch4_formal(H, D):
          "and γ cubes. Uniform dominance lattices leak nothing extra because their positions are a "
          "deterministic public function of the decision point and the feature ranges. Both terms are "
          "priced into the disclosure axis of the frontier in §6.6.")
+    para("Scope of Theorems 4.3 and 4.4. Both are statements about a single channel, namely the content "
+         "of the contestation answer, under a specific model of the responder, and neither is a general "
+         "privacy guarantee. They assume: the responder is deterministic; it is sound; it answers "
+         "from the artifact alone; the adversary queries the certificate points or box interiors; and "
+         "the covered query set Q is the one stated. Outside that model the following are explicitly "
+         "NOT covered, and are not measured here except where noted: response timing; error and "
+         "refusal behaviour; artifact size; certificate count, ordering and identifiers; drift-status "
+         "responses; signature and metadata structure; rate-limit behaviour; correlations across "
+         "artifacts issued to different customers; and adaptive multi-account attacks. The certificate "
+         "geometry channel is the one exception: it is out of the theorems' scope but is quantified "
+         "above and priced into the frontier. A serving stack that leaks through any of the others "
+         "can therefore disclose more than these theorems bound, and closing them is deployment work "
+         "this phase does not claim to have done.", after=10)
 
     doc.add_heading("4.5  Certificate Placement", level=2)
     proof("Theorem 4.5 (Submodular coverage; greedy is (1−1/e)-optimal)",
@@ -153,7 +172,7 @@ def ch4_formal(H, D):
            "Hence Cov(S) = D(∪_{c ∈ S ∪ {x*}} U_c) is a weighted coverage function. Coverage "
            "functions are monotone (adding a set cannot shrink a union) and submodular (the marginal "
            "gain of U_c can only shrink as more sets are already covered).",
-           "The classical Nemhauser–Wolsey–Fisher bound for greedy maximisation of a monotone "
+           "The classical Nemhauser–Wolsey–Fisher bound [cite:21] for greedy maximisation of a monotone "
            "submodular function under a cardinality constraint gives the factor.",
            "The decision point x* is a free anchor: it carries an exact verified band at zero "
            "additional model calls, so it is always in the covering family."])
@@ -173,7 +192,7 @@ def ch4_formal(H, D):
            "Escalation is therefore confined to the crossing gaps, of which there are at most two, "
            "each carrying mass at most ρ/k."])
     para("A distributionally robust variant was investigated. The max–min objective over an ambiguity "
-         "set is not submodular and admits no constant-factor guarantee. A bound of the form "
+         "set [cite:22] is not submodular and admits no constant-factor guarantee. A bound of the form "
          "(1/m)(1−1/e)·OPT_robust was proposed and found to be FALSE: with m = 2, budget 1, and "
          "candidates a, c where Cov_{D1}(a) = 1.00, Cov_{D2}(a) = 0.02 and Cov_{D_j}(c) = 0.5, "
          "mixture-greedy selects a (0.51 > 0.50) for a robust value of 0.02 against OPT_robust = 0.5 — "
@@ -187,13 +206,14 @@ def ch4_formal(H, D):
            "For any set S, Cov_D_avg(S) ≥ min_j Cov_{D_j}(S); applying this at the robust optimiser S* "
            "gives max_S Cov_D_avg(S) ≥ Cov_D_avg(S*) ≥ OPT_robust, and the claim follows.",
            "Verified numerically over 20,000 random instances with no violation."])
-    para("The robust arm is therefore reported as a heuristic with its measured worst-case behaviour, "
-         "not as a guaranteed method. This is a deliberate choice: publishing a false theorem would be "
-         "worse than publishing no theorem.")
+    para("The robust arm is therefore reported as a heuristic with its measured worst-case behaviour "
+         "rather than as a guaranteed method, because the constant-factor bound we first proposed for "
+         "it turned out to be false (the counterexample is given above).")
 
     doc.add_heading("4.6  Verification and Mechanisation", level=2)
     para("Assumption A3 was previously discharged by sampling: perturb inputs on a grid and check the "
-         "score never moves the wrong way. Sampling cannot prove monotonicity. A static check can.")
+         "score never moves the wrong way. Sampling cannot prove monotonicity, whereas a static check "
+         "can.")
     proof("Lemma 4.8 (Split-local verification is sufficient)",
           "If at every split on feature f with μ(f) = +1 the maximum leaf value reachable in the "
           "branch x_f < θ is at most the minimum reachable in the branch x_f ≥ θ (and symmetrically "
@@ -206,8 +226,8 @@ def ch4_formal(H, D):
          "'not proven' rather than 'non-monotone'. The verifier walks the dumped ensemble and checks "
          "every split; it passed for all 80 constrained models trained in this phase (40 XGBoost, 40 "
          "LightGBM) and correctly rejects unconstrained controls, which is asserted as a unit test.")
-    para("Theorem 4.1 is additionally mechanised in Lean 4 (version 4.32.2, core library only — no "
-         "Mathlib — so it compiles with a stock toolchain in roughly sixteen seconds). The development "
+    para("Theorem 4.1 is additionally mechanised in Lean 4 (version 4.32.2, core library only, without "
+         "Mathlib, so it compiles with a stock toolchain in roughly sixteen seconds). The development "
          "formalises the recursive pruning bound, its ensemble form, and the band-soundness corollary "
          "the runtime invokes. Two scope statements are made rather than hidden: the mechanisation is "
          "over the integers, since the argument is purely order-theoretic and transfers verbatim to any "
@@ -221,9 +241,55 @@ def ch6_extra(H, D):
         H["doc"], H["para"], H["table"], H["tcaption"], H["bullets"], H["figure"])
     R, m, agg, DS, LBL = D["R"], D["m"], D["agg"], D["DS"], D["LBL"]
 
-    doc.add_heading("6.7  Contestation Distributions in Detail", level=2)
+    MP = D["MP"]
+    doc.add_heading("6.7  The Three Products, Product by Product", level=2)
+    para("The multi-product claim is a portfolio-scale SIMULATION, not a deployment: three product "
+         "manifests are driven through the byte-identical pipeline at portfolio volumes. It is "
+         "reported per product below rather than as a single headline, because an aggregate hides "
+         "which product carries the cost and how differently the products behave.")
+    _PROD = [("personal_loan", "Personal loan", "FOIR <= 0.50", "XGBoost (monotone)"),
+             ("card_limit", "Card-limit change", "limit <= 3.0x income", "manifest scorer"),
+             ("overdraft", "Overdraft facility", "manifest hard clause", "manifest scorer")]
+    rows = []
+    for key, label, clause, scorer in _PROD:
+        p = MP[key]
+        d = p["decision_distribution"]
+        auto_pct = 100.0 * p["random_auto"] / p["random_contests"]
+        rows.append([
+            label, scorer, clause,
+            f"{p['n_applications']:,}",
+            f"{p['artifacts_emitted']:,}",
+            f"{d['refused']:,}",
+            f"{p['coverage_pct']:.0f}%",
+            f"{p['overhead_p95_ms']:.1f}",
+            f"{auto_pct:.1f}%",
+            str(p["random_unsound"]),
+        ])
+    table(["Product", "Scorer", "Hard clause", "Applications", "Artifacts",
+           "Refused", "RBI S6", "p95 ms", "Auto-decided", "Unsound"], rows)
+    tcaption("Table 6.7a: The three products individually. 'Refused' counts applications for which no "
+             "compliant recourse could be constructed: the assembler declines to emit and the case is "
+             "routed to a human; this is the intended behaviour of the emission gate.")
+    _tot_app = sum(MP[k]["n_applications"] for k, *_ in _PROD)
+    _tot_art = sum(MP[k]["artifacts_emitted"] for k, *_ in _PROD)
+    _tot_ref = sum(MP[k]["decision_distribution"]["refused"] for k, *_ in _PROD)
+    _tot_uns = sum(MP[k]["random_unsound"] for k, *_ in _PROD)
+    para(f"Across the three products: {_tot_app:,} applications, {_tot_art:,} artifacts emitted, "
+         f"{_tot_ref:,} refused by the emission gate, 100% clause-level RBI S6 coverage on every "
+         f"artifact, and {_tot_uns} unsound automatic decisions observed. The per-product spread that "
+         "the aggregate hides is the artifact-generation cost: the personal loan pays "
+         f"{MP['personal_loan']['overhead_p95_ms']:.1f} ms at p95 because it runs counterfactual "
+         "search against a trained XGBoost model, while the two manifest-scored products cost "
+         f"{MP['card_limit']['overhead_p95_ms']:.1f} and {MP['overdraft']['overhead_p95_ms']:.1f} ms. "
+         "The expensive step is the model search rather than the governance layer. Product-specific limit: "
+         "the card-limit and overdraft manifests use analytic scorers, so their results exercise the "
+         "manifest abstraction and the gates, not the box-certificate construction, which is "
+         "tree-specific.", after=10)
+
+    doc.add_heading("6.7b  Contestation Distributions in Detail", level=2)
     para("Aggregate escalation depends on what customers actually propose, so four distributions were "
-         "evaluated rather than one. Reporting only the random battery would flatter the system.")
+         "evaluated rather than one, because reporting only the random battery would overstate how much "
+         "the system covers.")
     bullets([
         "Random — uniform perturbations of a single F_μ feature. The easiest case, and the one prior "
         "work reports.",
@@ -244,17 +310,17 @@ def ch6_extra(H, D):
                      f"{m(d,'adversary','escalation_pct'):.1f}%",
                      f"{m(d,'adversary','bits_localised'):.1f}"])
     table(["Dataset", "Random", "Self-interested", "Mixed", "Adversary", "Bits localised"], rows)
-    tcaption("Table 6.7: Escalation by contestation distribution (dominance certificates), and the "
+    tcaption("Table 6.7b: Escalation by contestation distribution (dominance certificates), and the "
              "boundary information a binary-search adversary extracts over ten queries. Unsound "
              "decisions: zero in every cell.")
-    para("The adversary localises roughly ten bits of the decision boundary along its chosen ray — "
-         "about one bit per query, which is the information-theoretic maximum for a binary response and "
-         "therefore not a leak specific to this design. The boundary along a monotone ray is precisely "
-         "the recourse that adverse-action law compels disclosing. The defence is a per-account "
-         "contestation budget with SLA-metered answers, not obscurity, and it is stated as such.")
+    para("The adversary localises roughly ten bits of the decision boundary along its chosen ray, "
+         "about one bit per query. This is the information-theoretic maximum for a binary response, so "
+         "the leak is not specific to this design. The boundary along a monotone ray is precisely "
+         "the recourse that adverse-action law compels disclosing. The practical defence is a per-account "
+         "contestation budget with SLA-metered answers rather than obscurity, and it is stated as such.")
 
     doc.add_heading("6.8  Certificate Budget and Placement Strategy", level=2)
-    figure(D["F_KNOB"], "Figure 6.6: Escalation against certificate budget k for uniform, greedy and "
+    figure(D["F_KNOB"], "Figure 6.5: Escalation against certificate budget k for uniform, greedy and "
                         "robust placement, per dataset (10-seed means).")
     for d in DS:
         sens = agg(d, "sensitivity")
@@ -273,9 +339,9 @@ def ch6_extra(H, D):
 
     doc.add_heading("6.9  The Global Mesh Study (Negative Result)", level=2)
     para("A natural objection to anchoring certificates near the decision point is that one could "
-         "instead tile the whole feature domain. This was implemented — adaptive KD bisection of the "
-         "domain, splitting the widest dimension, emitting a certificate whenever a cell's interval "
-         "pins a band — and measured.")
+         "instead tile the whole feature domain. This was implemented and measured: adaptive KD "
+         "bisection of the domain, splitting the widest dimension and emitting a certificate whenever "
+         "a cell's interval pins a band.")
     mesh = D["MESH"]
     rows = []
     for ds_name in ("synthetic", "german"):
@@ -286,17 +352,18 @@ def ch6_extra(H, D):
                          v["n_boxes"], f"{v['decided_volume_frac']*100:.1f}%",
                          f"{v.get('build_s', 0):.1f} s"])
     table(["Dataset", "Features", "Depth", "Decisive cells", "Domain volume decided", "Build time"], rows)
-    tcaption("Table 6.9: Global KD-box mesh feasibility. The result is negative and instructive.")
+    tcaption("Table 6.9: Global KD-box mesh feasibility (a negative result).")
     para("With d features, a depth-δ bisection splits each dimension only δ/d times on average, so "
          "cells remain wide, per-tree intervals remain loose, and few cells are decisive. At five "
          "features the mesh decides 27.1% of domain volume at depth 10 and 31.8% at depth 14 for "
          "fourteen times the build cost; at ten features, depth 8 yields zero decisive cells. Useful "
          "resolution requires depth Θ(d·log(1/ε)), i.e. exponentially many cells.")
-    para("Two conclusions follow. First, 100% domain coverage is impossible in principle, not merely "
-         "expensive: any cell containing a genuine decision boundary straddles a cutoff and cannot be "
-         "decisive at any depth. Second, the local slab-and-cube design is not a shortcut but the "
-         "construction that makes exact box bounds affordable at artifact scale. The negative result is "
-         "reported because it is the evidence for the design.")
+    para("Two conclusions follow. First, 100% domain coverage is impossible in principle rather than "
+         "merely expensive, because any cell containing a genuine decision boundary straddles a cutoff "
+         "and cannot be decisive at any depth. Second, the local slab-and-cube design turns out to be "
+         "the construction that makes exact box bounds affordable at artifact scale, rather than a "
+         "shortcut past a better global method. The negative result is included because it is the "
+         "evidence behind that design choice.")
 
     doc.add_heading("6.10  The Witness Index Study (Negative Result)", level=2)
     idx = D["IDX"]
@@ -304,8 +371,8 @@ def ch6_extra(H, D):
              f"{v['speedup_p50_x']}×", f"{v['index_stats']['hit_rate']*100:.1f}%",
              f"{v['index_build_s']:.1f} s"] for k, v in idx.items()]
     table(["Dataset", "Baseline search p50", "Indexed p50", "Speed-up", "Hit rate", "Build"], rows)
-    tcaption("Table 6.10: Warm-started witness index — refuted. Grid-keyed caching cannot hit in high "
-             "dimensions.")
+    tcaption("Table 6.10: Warm-started witness index (a negative result): grid-keyed caching cannot "
+             "hit in high dimensions.")
     para("The hypothesis was that decision-time cost could be removed by precomputing witnesses offline "
          "and serving them from a quantised feature-vector index. With eight bins per feature the key "
          "space is 8^d cells; a cache of a few hundred entries therefore almost never hits, and the "
@@ -317,8 +384,8 @@ def ch6_extra(H, D):
     T = D["TIMING"]
     para("Two changes remove most of the generation cost without touching soundness. The ray is scored "
          "in a single batched call rather than one point at a time, and candidates are screened against "
-         "the hard clauses analytically before any oracle call — approval requires both the cutoff and "
-         "the policy, so screening discards non-witnesses for free. Both are prefilters over a superset "
+         "the hard clauses analytically before any oracle call. Approval requires both the cutoff and "
+         "the policy, so screening discards non-witnesses at no oracle cost. Both are prefilters over a superset "
          "(a tolerance guards the difference between batched and single-row floating-point prediction), "
          "and every witness that reaches an artifact is still verified by the full oracle.")
     table(["Measurement", "Before", "After", "Basis"], [
@@ -347,9 +414,9 @@ def ch7_discussion(H, D):
          "comparison: the baseline produces numeric counterfactuals that are frequently invalid on real "
          "data and, worse, silently invalidated by a modest policy tightening in 39–45% of valid cases. "
          "The artifact's failure mode under the same drift is an escalation and a re-notification, "
-         "never a promise that has quietly stopped being true.")
+         "rather than a promise that has quietly stopped being true.")
 
-    doc.add_heading("7.2  Escalation Is a Feature", level=2)
+    doc.add_heading("7.2  The Role of Escalation", level=2)
     para("A contestability system that never escalates should invite suspicion, because it is claiming "
          "to answer questions its evidence cannot settle. The design makes the trade-off explicit and "
          "tunable: the certificate budget moves escalation against generation cost along a measured "
@@ -359,20 +426,20 @@ def ch7_discussion(H, D):
 
     doc.add_heading("7.3  The Contestability–Confidentiality Frontier", level=2)
     para("Regulation compels disclosure; intellectual-property protection and gaming resistance resist "
-         "it. The usual framing treats this as a dilemma. Measuring it as a frontier — auto-decided "
-         "coverage against worst-case disclosure in bits, with the geometry side channel priced in — "
-         "turns it into a design parameter an institution selects. The band+box artifact sits above the "
+         "it. The usual framing treats this as a dilemma. Measuring it as a frontier, plotting "
+         "auto-decided coverage against worst-case disclosure in bits with the geometry side channel "
+         "priced in, turns it into a design parameter an institution selects. The band+box artifact sits above the "
          "dominance-only curve on every dataset, which is the operationally useful finding: box "
-         "certificates do not merely move the operating point along the frontier, they move the "
-         "frontier.")
+         "certificates improve the frontier itself rather than merely moving the operating point "
+         "along it.")
 
-    doc.add_heading("7.4  What the Negative Results Buy", level=2)
+    doc.add_heading("7.4  The Value of the Negative Results", level=2)
     para("Three proposals were implemented and refuted: a global box mesh, a grid witness index, and a "
          "worst-case placement bound. Reporting them costs pages and admits that plausible ideas "
-         "failed. It buys two things. It converts the local certificate design from an unexplained "
-         "choice into a measured necessity, and it makes the positive results checkable — a research "
-         "record that reports only successes gives a reader no way to calibrate how hard the authors "
-         "looked for problems.")
+         "failed. In return it earns two things. It converts the local certificate design from an "
+         "unexplained choice into a measured necessity, and it makes the positive results checkable, "
+         "because a research record that reports only successes gives a reader no way to calibrate "
+         "how hard the authors looked for problems.")
 
     doc.add_heading("7.5  Limitations of the Evidence", level=2)
     table(["Limitation", "Why it matters", "What would settle it"], [
@@ -399,7 +466,7 @@ def appendices(H, D):
     doc.add_page_break()
     doc.add_heading("APPENDIX A — Contestability Artifact Schema", level=1)
     para("The artifact is the contract between decision time and contest time. Fields marked "
-         "(cutoff-free) are those the leakage-minimal variant omits relative to earlier designs.")
+         "(cutoff-free) are those the answer-channel-minimal variant omits relative to earlier designs.")
     table(["Field", "Type", "Purpose"], [
         ["artifact_version", "string", "Schema version; the runtime dispatches on it"],
         ["use_case_id / manifest_version", "string", "Which product manifest governs this decision"],
@@ -496,8 +563,8 @@ def appendices(H, D):
                "Drift-off unsound", "Tamper-off unsound", "DiCE valid%", "DiCE drift-inval%"], rows)
         tcaption(f"Table C.{DS.index(d)+1}c: {LBL[d]} — cutoff-regime ablation, component-ablation "
                  "consequences, and DiCE baseline, per seed. 'Drift-off' and 'Tamper-off' count the "
-                 "unsound decisions that occur when that defence is removed — the measure of how "
-                 "load-bearing each component is.")
+                 "unsound decisions that occur when that defence is removed; this measures how much each "
+                 "component contributes to soundness.")
 
     doc.add_page_break()
     doc.add_heading("APPENDIX D — Data Cards", level=1)
@@ -524,8 +591,8 @@ def appendices(H, D):
          f"{dr['approvable_rate_kept_pct']}% for retained rows, and the dominant trigger is the code −7 "
          "on MSinceMostRecentInqexcl7days ('no recent inquiry'), which is often a favourable signal. "
          "The monotone region never serves this thin-file population, and box certificates do not change "
-         "that because the rows are dropped before training. This is stated as a measured fairness "
-         "limitation, not a footnote.")
+         "that because the rows are dropped before training. The report treats this as a measured "
+         "fairness limitation in its own right.")
 
     doc.add_page_break()
     doc.add_heading("APPENDIX E — Expert-Panel Study Pre-Registration (NOT RUN)", level=1)
@@ -562,7 +629,7 @@ def appendices(H, D):
         ["B1", "Band certificates preserve decisions", "0 mismatches / 14,400", "results.json → band_mismatches_total"],
         ["B2", "Drift guard blocks stale replay", "4,800/4,800; 55 unsound if ablated", "results.json → ablation_drift"],
         ["B3", "Tamper detection", "1,200/1,200; 373 unsound if ablated", "results.json → ablation_tamper"],
-        ["C1", "Three products at portfolio scale", "8,342 artifacts, 100% coverage, 0 unsound", "multiproduct.json"],
+        ["C1", "Three products at portfolio-scale simulation", "8,342 artifacts, 100% coverage, 0 unsound", "multiproduct.json"],
         ["C2", "Load at 500 concurrent clients", "122.5 rps, decide p95 3.79 s", "load_test.json"],
         ["C3", "Statement coverage", "80% package / 82% re-decision core", "pytest --cov"],
         ["N1", "Global KD mesh", "0 decisive cells at d=10", "mesh.json"],
@@ -570,9 +637,9 @@ def appendices(H, D):
         ["N3", "Proposed robust bound", "FALSE — counterexample", "§4.5"],
     ])
     tcaption("Table F.1: Claims ledger (abridged; full version in ieee/phase2/docs/claims-status.md).")
-    para("NOT CLAIMED, for the avoidance of doubt: any human-subject finding; any deployment, pilot or "
-         "production performance figure; mechanisation of the leakage or placement theorems; "
-         "zero-knowledge certificate verification; CatBoost or Kaggle-gated dataset results.", bold=True)
+    para("Not claimed: any human-subject finding; any deployment, pilot or production performance "
+         "figure; mechanisation of the leakage or placement theorems; zero-knowledge certificate "
+         "verification; CatBoost or Kaggle-gated dataset results.", bold=True)
 
     doc.add_page_break()
     doc.add_heading("APPENDIX G — Reproduction", level=1)
@@ -618,7 +685,7 @@ ieee/.venv/Scripts/python.exe ieee/phase2/docs/check_consistency.py""")
          "Signature plus drift guard; stale artifacts escalate 4,800/4,800",
          "Reduces to the tamperer case; key custody is standard PKI practice"],
         ["Regulator as verifier", "Holds artifact and public key", "Audit the institution's claims",
-         "Welcome by design — every claim is signed and independently replayable", "None; this is the intended use"],
+         "Supported by design: every claim is signed and independently replayable", "None; this is the intended use"],
     ])
     tcaption("Table H.1: Threat model with measured defences. Out of scope: denial of service, "
              "serving-stack side channels, training-data poisoning, key compromise.")
@@ -633,11 +700,11 @@ ieee/.venv/Scripts/python.exe ieee/phase2/docs/check_consistency.py""")
     slice_dir = _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.dirname(
         _os.path.abspath(__file__)))), "slice", "regcontest")
     listings = [
-        ("J.1  boxbounds.py — exact tree-ensemble bounds over boxes (Theorem 4.1)", "boxbounds.py"),
-        ("J.2  redecision.py — the contest-time runtime (imports no model)", "redecision.py"),
-        ("J.3  placement.py — band certificates and placement (Theorems 4.5–4.6)", "placement.py"),
-        ("J.4  verify_monotone.py — static monotonicity verifier (Lemma 4.8)", "verify_monotone.py"),
-        ("J.5  counterfactual.py — witness search with batching and policy prefilter", "counterfactual.py"),
+        ("I.1  boxbounds.py — exact tree-ensemble bounds over boxes (Theorem 4.1)", "boxbounds.py"),
+        ("I.2  redecision.py — the contest-time runtime (never invokes the scorer)", "redecision.py"),
+        ("I.3  placement.py — band certificates and placement (Theorems 4.5–4.6)", "placement.py"),
+        ("I.4  verify_monotone.py — static monotonicity verifier (Lemma 4.8)", "verify_monotone.py"),
+        ("I.5  counterfactual.py — witness search with batching and policy prefilter", "counterfactual.py"),
     ]
     for heading, fname in listings:
         doc.add_heading(heading, level=2)

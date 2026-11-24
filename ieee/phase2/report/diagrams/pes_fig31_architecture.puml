@@ -1,0 +1,49 @@
+@startuml pes_fig31_architecture
+!include style.iuml
+skinparam nodesep 24
+skinparam ranksep 34
+
+title
+<size:19><b>SYSTEM ARCHITECTURE</b></size>
+<size:12><color:#4A5568>Two-plane contestability runtime</color></size>
+end title
+
+rectangle "DECISION TIME  ·  the only time the model may be called" as DT <<bandblue>> {
+  rectangle "<size:14><&file></size>\nApplication\n(loan / card-limit\n/ overdraft)" as appl <<process>>
+  rectangle "<size:14><&list></size>\nIntake + feature\nderivation\n(manifest-driven)" as intake <<process>>
+  rectangle "<size:14><&shield></size>\nPolicy engine\n(hard clauses)" as pol <<process>>
+  rectangle "<size:14><&graph></size>\nMonotone scorer\n(XGBoost / LightGBM)" as scorer <<process>>
+  rectangle "<size:14><&check></size>\nDecision rule\n(bands)" as rule <<process>>
+  rectangle "<size:14><&fork></size>\nCausal derivation tree\n+ completeness gate" as tree <<process>>
+  rectangle "<size:14><&people></size>\nCounterfactual\nwitnesses" as wit <<process>>
+  rectangle "<size:14><&badge></size>\nBand + box\ncertificates" as certs <<process>>
+  rectangle "<size:14><&book></size>\nRBI Section 6 mapping\n+ evidence gate" as rbi <<process>>
+  rectangle "<size:14><&lock-locked></size>  <b>Artifact assembler</b>:  gates, Merkle commitment, Ed25519 signature\n-> signed contestability artifact (cutoff-free)" as asm <<assembler>>
+}
+
+rectangle "CONTEST TIME  ·  no model access" as CT <<bandblue>> {
+  rectangle "<size:14><&person></size>\nCustomer contestation\n(proposed changes)" as contest <<process>>
+  rectangle "<size:14><&loop-circular></size>\n<b>Re-decisioning runtime</b>:  verify signature,\ndrift check, certificate + box bounds" as rt <<process>>
+  rectangle "<size:14><&circle-check></size>\nRe-decision\n(no model call)" as redec <<process>>
+  rectangle "<size:14><&warning></size>\nEscalate to\nhuman review" as esc <<procred>>
+}
+
+appl -right[#1A56B0,bold]-> intake
+intake -right[#1A56B0,bold]-> pol
+pol -right[#1A56B0,bold]-> scorer
+scorer -right[#1A56B0,bold]-> rule
+scorer -[#1A56B0]-> certs : verified scores
+rule -[#1A56B0]-> asm : decision
+tree -[#1A56B0]-> asm
+wit -[#1A56B0]-> asm
+certs -[#1A56B0]-> asm
+rbi -[#1A56B0]-> asm
+asm -[#1A56B0,bold]-> rt : signed artifact
+contest -right[#1A56B0,bold]-> rt
+rt -right[#1A56B0,bold]-> redec : in bounds
+rt -[#C62828,dashed]-> esc : outside bounds
+
+legend bottom
+<b>LEGEND</b>    <back:#1A56B0><color:#1A56B0>▮▮▮▮▮▮</color></back> data / decision flow      <back:#C62828><color:#C62828>▮</color></back> <back:#C62828><color:#C62828>▮</color></back> <back:#C62828><color:#C62828>▮</color></back> escalation      |   the model is reachable only from the decision-time plane
+endlegend
+@enduml

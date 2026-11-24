@@ -28,10 +28,10 @@ FIGDIR = os.path.join(OUTDIR, "figures")
 OUT = os.path.join(OUTDIR, "RegContest_Phase2_Final_Report.docx")
 os.makedirs(FIGDIR, exist_ok=True)
 
-STUDENT = "Vijay Hegde"
+STUDENT = "Vijay Hegde BK"
 SRN = "PES2PGE24DS217"
-GUIDE = "Dr. Pulkit Dwedi"
-PERIOD = "May 2026 – July 2026"
+GUIDE = "Dr. Pulkit Dwivedi"
+PERIOD = "May 2026 – October 2026"
 TITLE_1 = "RegContest: Contestability-by-Construction for Regulated Banking AI"
 TITLE_2 = "A Decision-Time Artifact with Provably Sound, Model-Free Re-Decisioning and a Certificate-Enlarged Re-Decidable Region"
 

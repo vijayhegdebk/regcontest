@@ -1,0 +1,62 @@
+[
+  {
+    "file": "download.sh",
+    "bytes": 914,
+    "sha256": "5df1c14ece9567c2b52a905c241be0f0983b3d2dffd8294a4fb46ec3daebb54d"
+  },
+  {
+    "file": "german.data",
+    "bytes": 79793,
+    "sha256": "b21f3d81db8071257d5ff1deaeba1fd4303b62712e6fcc9715c7a86202cb5871"
+  },
+  {
+    "file": "heloc.csv",
+    "bytes": 642103,
+    "sha256": "d08177838e0fd20c071702106787f026f1f21654961ed12144675fc2ebd41f00"
+  },
+  {
+    "file": "taiwan.csv",
+    "bytes": 2728312,
+    "sha256": "303cf916663273a345671688c96e9be7a83c76e39f0a2727f8d0ed33b8d6df1e"
+  },
+  {
+    "file": "taiwan.xls",
+    "bytes": 5539328,
+    "sha256": "30c6be3abd8dcfd3e6096c828bad8c2f011238620f5369220bd60cfc82700933"
+  },
+  {
+    "file": "experiments/heloc_drops.json",
+    "bytes": 718,
+    "sha256": "fba04e5a44bfabefbab9f4b60dafe9358b858c51e6819e136f318dfb4a5b74e9"
+  },
+  {
+    "file": "experiments/index.json",
+    "bytes": 1812,
+    "sha256": "9287c1f70a36a92850436d7a764b84a1673f4d485da202d9ee7a09fd67928a17"
+  },
+  {
+    "file": "experiments/load_test.json",
+    "bytes": 712,
+    "sha256": "e249dda5ec36d7a600facd67080947e57d992c79496123ee9ed82a9269a5319b"
+  },
+  {
+    "file": "experiments/mesh.json",
+    "bytes": 1207,
+    "sha256": "07b419e83370f612f81f38780e085afccf0ae85a156621e7f1aa22c21da5ca55"
+  },
+  {
+    "file": "experiments/multiproduct.json",
+    "bytes": 1521,
+    "sha256": "6ab28300d6d3b422d84b264c0a10dc69c7230e5425ce22cb6257b2fada9dc94f"
+  },
+  {
+    "file": "experiments/results.json",
+    "bytes": 259752,
+    "sha256": "88a31c0c6ef956ad939ec25876526514b16babc64f194fdf8421c211ee37ed29"
+  },
+  {
+    "file": "experiments/timing.json",
+    "bytes": 354,
+    "sha256": "077778e0a16b0ce9bdee601954111f0ee63a5f31910c370a743fa77b81e716bf"
+  }
+]

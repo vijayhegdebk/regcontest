@@ -1,14 +1,16 @@
-# RegContest — Journal Paper (Overleaf project)
+# RegContest — Paper (Overleaf project, Springer sn-article template)
 
-**Vijay Hegde · SRN PES2PGE24DS217 · Guide: Dr. Pulkit Dwedi**
+**Vijay Hegde BK · SRN PES2PGE24DS217 · Guide: Dr. Pulkit Dwivedi**
 M.Tech (Data Science), PES University + Great Learning — Project Phase-2
 
 ## How to use on Overleaf
 
 1. Go to overleaf.com → **New Project → Upload Project** and upload the zip
    containing this folder (or add these files to the existing shared project).
-2. Compiler: **pdfLaTeX** · Main document: **`main.tex`** (IEEEtran journal
-   class — built into Overleaf, nothing to install).
+2. Compiler: **pdfLaTeX** · Main document: **`main.tex`** (Springer Nature
+   sn-article template, as provided in the programme's Springer_Latex_Package;
+   `sn-jnl.cls` is included in this folder). Upload `sn-jnl.cls` and the four
+   PNG figures alongside `main.tex`.
 3. Recompile. The bibliography is inlined (`thebibliography`), so no `.bib`
    run is needed.
 

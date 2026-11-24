@@ -1,7 +1,7 @@
 /-
   RegContest — mechanized proof of Theorem 1 (Box Soundness).
 
-  Scope note (stated in the paper, not hidden): the argument is purely
+  Scope note, also stated in the paper: the argument is purely
   order-theoretic, so we mechanize it over `Int` using core Lean 4 only (no
   Mathlib). This keeps the development self-contained and machine-checkable
   with a stock toolchain; the identical proof goes through verbatim over any

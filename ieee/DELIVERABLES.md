@@ -9,60 +9,117 @@ sources, on separate timelines. They are not synced and must not be:
 the ESA bundles are submitted academic records, while the IEEE track continues to
 be revised. A change made to one does not belong in the other.
 
-Status legend: **FINAL** — use this one · **SUBMITTED** — a frozen academic record,
-do not edit · **SUPERSEDED** — kept for history · **BUILD OUTPUT** — regenerated,
-never edited by hand · **HISTORICAL** — point-in-time record of a past event.
+The **Status** column is intentionally left blank — whether something has been
+submitted or still needs to go is the author's call, not something this file infers
+from a file date. **Built** is the last-modified date of the file on disk.
 
 ---
 
-## The register
+## The register — organised by PES deliverable
 
-| # | Deliverable | Path | For | Status |
+Rows follow the university's own deliverable list, phase by phase, from
+`guidelines\PES MTech WE Project Guidelines.docx.pdf` (per-review expectations,
+report and evaluation rules) and `guidelines\Brief Explanation regarding complete
+Individual Project Process (1)-1.docx` (review cadence, ESA panel composition).
+
+**Submission status is deliberately not recorded here.** This file states only
+what exists, where it is, and when it was last built. Whether a given artifact was
+submitted, accepted, or still needs to go is the author's call, not something
+inferable from a file date — use the blank **Status** column to track it.
+
+Repository root: `D:\mtech\4sem\workspace\files\regcontest-repo`
+
+### Phase 2 — PES deliverables
+
+| PES expects | Artifact | Full path | Built | Status |
 |---|---|---|---|---|
-| **IEEE research track** — `ieee/`, actively revised |
-| 1 | Conference paper (source) | `ieee/paper/RegContest_Conference_Paper_IEEE.tex` | IEEE venue submission | **FINAL** |
-| 2 | Conference paper (PDF) | `ieee/paper/RegContest_Conference_Paper_IEEE.pdf` | the artifact you submit | **FINAL** · 9 pp |
-| 3 | Conference paper, copy | `ieee/phase2/pdf/RegContest_Conference_Paper_IEEE.pdf` | distribution copy; byte-identical to #2 | BUILD OUTPUT |
-| 4 | Conference paper, earlier drafts | `ieee/paper/_superseded/` (2 drafts) | — | **SUPERSEDED** (2026-07-29) |
-| 5 | Detailed research report | `ieee/phase2/pdf/RegContest_Phase2_Report_Detailed_IEEE.pdf` | full technical record: proofs, per-seed tables, appendices A–J | **FINAL** |
-| 6 | ↳ builder | `ieee/phase2/report/build_report_pdf.py` + `sections.py` | XeLaTeX; auto ToC, renders Unicode | source |
-| 7 | ↳ build intermediate | `ieee/phase2/report/_latex/report.pdf` | identical to #5; ignore | BUILD OUTPUT |
-| 8 | Detailed report, PES layout | `ieee/phase2/report/RegContest_Phase2_Report_Detailed_IEEE.docx` | same content as #5 in university report format, for guide/mentor review | **FINAL** |
-| 9 | ↳ builder | `ieee/phase2/report/build_report_pes.py` + `sections.py` | shares `sections.py` with #6 — rebuild both | source |
-| 10 | Concise report (.docx) | `ieee/phase2/report/RegContest_Phase2_Report_Concise_IEEE.docx` | short circulation version | **FINAL** |
-| 11 | Concise report (PDF) | `ieee/phase2/pdf/RegContest_Phase2_Report_Concise_IEEE.pdf` | export of #10 | **SUPERSEDED** — 2026-08-10, predates the current wording; needs a Word re-export |
-| 12 | Review decks | `ieee/phase2/presentations/*.pptx` and `ieee/phase2/pdf/RegContest_Phase2_{First,Second,Third}_Review_IEEE.pdf` | records of IEEE-track reviews already given | HISTORICAL — not regenerated |
-| 13 | Implementation notebook | `ieee/phase2/notebook/RegContest_Phase2_Implementation_IEEE.ipynb` | IEEE-track code walkthrough | current |
-| 14 | Mechanised proof | `ieee/theory/BoxSoundness.lean` | Lean 4 machine-check of Thm. 1 | **FINAL** |
-| 15 | Results of record | `ieee/experiments/results.json` | every number in #1–#11 traces here | **FINAL** |
-| **M.Tech Phase-2 (PES)** — submitted July 2026 |
-| 16 | **Phase-2 ESA bundle** | `RegContest-Phase2-ESA-Submission/` | the graded Phase-2 submission | **SUBMITTED** |
-| 17 | ↳ ESA report | `…/PES2PGE24DS217_Phase2_Final_Report_PES.pdf` / `.docx` | PES format, Ch. 1–7, no appendices | **SUBMITTED** |
-| 18 | ↳ ESA deck | `…/PES2PGE24DS217_Phase2_ESA_Review_PPT_PES.pptx` | 16-slide ESA presentation | **SUBMITTED** |
-| 19 | ↳ implementation notebook | `…/PES2PGE24DS217_RegContest_Phase2_Implementation_PES.ipynb` | 100% code as executable cells + executed run, 24 tests | **SUBMITTED** |
-| 20 | ↳ journal paper | `…/PES2PGE24DS217_Journal_Paper_Preview_PES.pdf` + `_Overleaf_PES.zip` | the journal-paper deliverable **for PES** — a different, shorter paper than #1 | **SUBMITTED** |
-| 21 | ↳ zipped bundle | `PES2PGE24DS217_Phase2_ESA_Submission_PES.zip` | what was uploaded | **SUBMITTED** |
-| 22 | Working copies of #17–#19 | `RegContest-Phase2/phase2-report/`, `phase2-notebook/` | byte-identical to the bundle | duplicate of #16 |
-| 23 | Phase-2 traceability | `RegContest-Phase2/PHASE2.md`, `PHASE2_V2.md` | ESA item → code → evidence; open-items ledger | current |
-| 24 | Phase-2 internal-review decks | `presentations/phase2_{first,second,third}_review/*.pptx` | the three internal reviews | HISTORICAL |
-| **M.Tech Phase-1 (PES)** — submitted July 2026 |
-| 25 | **Phase-1 ESA bundle** | `RegContest-Phase1-ESA-Submission/` | the graded Phase-1 submission | **SUBMITTED** |
-| 26 | ↳ ESA report | `…/PES2PGE24DS217_Phase1_Final_Report_PES.pdf` / `.docx` | PES format | **SUBMITTED** |
-| 27 | ↳ ESA deck | `…/PES2PGE24DS217_Phase1_ESA_Review_PPT_PES.pptx` | Phase-1 ESA presentation | **SUBMITTED** |
-| 28 | ↳ notebook + journal draft | `…/PES2PGE24DS217_RegContest_Phase1_Implementation_PES.ipynb`, `…_Phase1_Journal_Paper_Draft_PES.pdf` | Phase-1 asks for a journal *draft*, not publication proof | **SUBMITTED** |
-| 29 | ↳ zipped bundle | `PES2PGE24DS217_Phase1_ESA_Submission_PES.zip` | what was uploaded | **SUBMITTED** |
-| 30 | Phase-1 report, early version | `RegContest-Phase1/phase1-report/_superseded/RegContest_Phase1_Report_PES_2026-06-14.docx` | 2026-06-14, 52 KB | **SUPERSEDED** by #26 |
-| 31 | Phase-1 internal-review decks | `presentations/{zeroth,first,second,third}_review/*.pptx` | the four early reviews | HISTORICAL |
-| 32 | ↳ earlier cuts | `…/RegContest_First_Review.pptx`, `…/RegContest_Third_Review.pptx` | replaced by `_Corrected` / `_v2` alongside them | **SUPERSEDED** |
-| 33 | Phase-1 ESA deck, earlier cut | `presentations/esa/RegContest_Phase1_ESA.pptx` | replaced by `_Final.pptx` | **SUPERSEDED** |
-| 34 | Claims ledger | `RegContest-Phase1/review-analysis/claims-status.md` | every claim → evidence; the honesty guardrail | current |
-| 34b | ESA zips *as uploaded* | `_superseded/PES2PGE24DS217_Phase{1,2}_ESA_Submission_as-uploaded-*.zip` | the bundles under their **original filenames**, before the `_PES` rename — cite these to prove what the university actually received | **SUPERSEDED** (kept as proof of record) |
-| **M.Tech-track conference paper** — the fork origin |
-| 35 | Conference paper | `conference-paper/regcontest-ieee/main.tex` / `main.pdf` | the M.Tech-track paper `ieee/paper/` was **forked from** (2026-07-28) | **SUPERSEDED** for IEEE purposes by #1 |
-| **Reference material** (not deliverables) |
-| 36 | PES guidelines | `guidelines/PES MTech WE Project Guidelines.docx.pdf` | phase/review requirements, marks, submission rules | reference |
-| 37 | PES process note | `guidelines/Brief Explanation regarding complete Individual Project Process (1)-1.docx` | reviews, guidance calls, ESA panel composition | reference |
-| 38 | PES report template | `guidelines/Sample-Project-Phase-1-Report.pdf` | the structure #17/#26 and #8 follow | reference |
+| **Project report**, approved format, signed by guide + HoD, submitted to the Head of the Institution | Phase-2 final report (PDF) | `D:\mtech\4sem\workspace\files\regcontest-repo\RegContest-Phase2-ESA-Submission\PES2PGE24DS217_Phase2_Final_Report_PES.pdf` | 2026-07-16 | |
+| ↳ editable source for corrections | Phase-2 final report (Word) | `D:\mtech\4sem\workspace\files\regcontest-repo\RegContest-Phase2-ESA-Submission\PES2PGE24DS217_Phase2_Final_Report_PES.docx` | 2026-07-16 | |
+| **ESA: PPT presentation** coupled with code walkthrough / demo, before a panel of 1 GL + 1 PES member (PES mandatory) | Phase-2 ESA deck (16 slides) | `D:\mtech\4sem\workspace\files\regcontest-repo\RegContest-Phase2-ESA-Submission\PES2PGE24DS217_Phase2_ESA_Review_PPT_PES.pptx` | 2026-07-15 | |
+| **100% code of implementation — Demo** | Phase-2 implementation notebook (all source as executable cells + executed run) | `D:\mtech\4sem\workspace\files\regcontest-repo\RegContest-Phase2-ESA-Submission\PES2PGE24DS217_RegContest_Phase2_Implementation_PES.ipynb` | 2026-07-16 | |
+| ↳ live demo for the walkthrough | Demo UI (customer / underwriter / auditor screens) | `D:\mtech\4sem\workspace\files\regcontest-repo\webapp` → `#/demo/journey`, backend `D:\mtech\4sem\workspace\files\regcontest-repo\regcontest-vertical-slice` (`make serve`) | 2026-08-22 | |
+| **Journal paper publication proof** | Phase-2 journal paper (PDF preview) | `D:\mtech\4sem\workspace\files\regcontest-repo\RegContest-Phase2-ESA-Submission\PES2PGE24DS217_Journal_Paper_Preview_PES.pdf` | 2026-07-16 | |
+| ↳ Overleaf source | Phase-2 journal paper (Overleaf zip) | `D:\mtech\4sem\workspace\files\regcontest-repo\RegContest-Phase2-ESA-Submission\PES2PGE24DS217_Journal_Paper_Overleaf_PES.zip` | 2026-07-16 | |
+| ↳ LaTeX source | Phase-2 journal paper (tex) | `D:\mtech\4sem\workspace\files\regcontest-repo\RegContest-Phase2-ESA-Submission\overleaf-journal-paper\main.tex` | 2026-07-16 | |
+| Complete upload package | Phase-2 ESA bundle (zip) | `D:\mtech\4sem\workspace\files\regcontest-repo\PES2PGE24DS217_Phase2_ESA_Submission_PES.zip` | 2026-08-22 | |
+| ↳ bundle folder | Phase-2 ESA bundle (folder + README.txt) | `D:\mtech\4sem\workspace\files\regcontest-repo\RegContest-Phase2-ESA-Submission` | 2026-08-22 | |
+| ↳ the zip **as originally uploaded**, pre-rename | Phase-2 ESA bundle, original filenames | `D:\mtech\4sem\workspace\files\regcontest-repo\_superseded\PES2PGE24DS217_Phase2_ESA_Submission_as-uploaded-2026-07-16.zip` | 2026-07-16 | |
+| **Three internal reviews** — presentation on progress before the committee | Phase-2 first review deck | `D:\mtech\4sem\workspace\files\regcontest-repo\presentations\phase2_first_review\RegContest_Phase2_First_Review.pptx` | 2026-07-19 | |
+| | Phase-2 second review deck | `D:\mtech\4sem\workspace\files\regcontest-repo\presentations\phase2_second_review\RegContest_Phase2_Second_Review.pptx` | 2026-07-19 | |
+| | Phase-2 third review deck | `D:\mtech\4sem\workspace\files\regcontest-repo\presentations\phase2_third_review\RegContest_Phase2_Third_Review.pptx` | 2026-07-19 | |
+| ↳ ESA deck, working copy | Phase-2 ESA deck (same file as above) | `D:\mtech\4sem\workspace\files\regcontest-repo\presentations\esa2\RegContest_Phase2_ESA.pptx` | 2026-07-15 | |
+| *Contribution of the candidate* · *Comparison with existing system* | Phase-2 traceability: ESA item → code → evidence | `D:\mtech\4sem\workspace\files\regcontest-repo\RegContest-Phase2\PHASE2.md` | — | |
+| ↳ v2 additive layer | Phase-2 v2 record (ZK proof, model card, drift, second use case) | `D:\mtech\4sem\workspace\files\regcontest-repo\RegContest-Phase2\PHASE2_V2.md` | — | |
+| *Results obtained* · *Performance evaluation* | Runnable implementation + evaluation harness | `D:\mtech\4sem\workspace\files\regcontest-repo\regcontest-vertical-slice` (`make demo` / `make eval` / `make test`) | 2026-08-22 | |
+| ↳ working copies of the report / notebook | Phase-2 report + notebook (identical to bundle) | `D:\mtech\4sem\workspace\files\regcontest-repo\RegContest-Phase2\phase2-report`, `…\phase2-notebook` | 2026-07-16 | |
+
+### Phase 1 — PES deliverables
+
+| PES expects | Artifact | Full path | Built | Status |
+|---|---|---|---|---|
+| **Project report**, approved format, signed | Phase-1 final report (PDF) | `D:\mtech\4sem\workspace\files\regcontest-repo\RegContest-Phase1-ESA-Submission\PES2PGE24DS217_Phase1_Final_Report_PES.pdf` | 2026-07-20 | |
+| ↳ editable source | Phase-1 final report (Word) | `D:\mtech\4sem\workspace\files\regcontest-repo\RegContest-Phase1-ESA-Submission\PES2PGE24DS217_Phase1_Final_Report_PES.docx` | 2026-07-20 | |
+| ↳ Overleaf source | Phase-1 report (Overleaf zip) | `D:\mtech\4sem\workspace\files\regcontest-repo\RegContest-Phase1-ESA-Submission\PES2PGE24DS217_Phase1_Report_Overleaf_PES.zip` | 2026-07-26 | |
+| **ESA: PPT + code walkthrough / demo**, panel of 2 GL members | Phase-1 ESA deck | `D:\mtech\4sem\workspace\files\regcontest-repo\RegContest-Phase1-ESA-Submission\PES2PGE24DS217_Phase1_ESA_Review_PPT_PES.pptx` | 2026-07-28 | |
+| **100% code of implementation — Demo** | Phase-1 implementation notebook | `D:\mtech\4sem\workspace\files\regcontest-repo\RegContest-Phase1-ESA-Submission\PES2PGE24DS217_RegContest_Phase1_Implementation_PES.ipynb` | 2026-07-16 | |
+| **Journal paper version (Draft)** — Phase 1 asks for a *draft*, not publication proof | Phase-1 journal paper draft | `D:\mtech\4sem\workspace\files\regcontest-repo\RegContest-Phase1-ESA-Submission\PES2PGE24DS217_Phase1_Journal_Paper_Draft_PES.pdf` | 2026-07-16 | |
+| ↳ Overleaf source | Phase-1 journal paper (Overleaf zip) | `D:\mtech\4sem\workspace\files\regcontest-repo\RegContest-Phase1-ESA-Submission\PES2PGE24DS217_Phase1_Journal_Paper_Overleaf_PES.zip` | 2026-07-16 | |
+| Complete upload package | Phase-1 ESA bundle (zip) | `D:\mtech\4sem\workspace\files\regcontest-repo\PES2PGE24DS217_Phase1_ESA_Submission_PES.zip` | 2026-08-22 | |
+| ↳ bundle folder | Phase-1 ESA bundle (folder + README.txt) | `D:\mtech\4sem\workspace\files\regcontest-repo\RegContest-Phase1-ESA-Submission` | 2026-08-22 | |
+| ↳ nested inner copy | Phase-1 ESA inner folder + zip | `D:\mtech\4sem\workspace\files\regcontest-repo\RegContest-Phase1-ESA-Submission\RegContest-Phase1-ESA` | 2026-07-28 | |
+| ↳ the zip **as originally uploaded**, pre-rename | Phase-1 ESA bundle, original filenames | `D:\mtech\4sem\workspace\files\regcontest-repo\_superseded\PES2PGE24DS217_Phase1_ESA_Submission_as-uploaded-2026-07-26.zip` | 2026-07-26 | |
+| **Zeroth review** — title & abstract, introduction, literature survey, proposed system, timeline, expected outcomes, references | Zeroth review deck | `D:\mtech\4sem\workspace\files\regcontest-repo\presentations\zeroth_review\RegContest_Zeroth_Review.pptx` | 2026-05-16 | |
+| **First review** — architectural design, algorithms / techniques, references, 30% code | First review deck (corrected cut) | `D:\mtech\4sem\workspace\files\regcontest-repo\presentations\first_review\RegContest_First_Review_Corrected.pptx` | 2026-06-13 | |
+| **Second review** — detailed algorithm design, contribution of the candidate, intermediate results, references, 80% code | Second review deck | `D:\mtech\4sem\workspace\files\regcontest-repo\presentations\second_review\RegContest_Second_Review.pptx` | 2026-06-13 | |
+| **Third review** — overall design, experimental results, performance evaluation, model comparison, references, 100% code + demo, journal draft | Third review deck (v2 cut) | `D:\mtech\4sem\workspace\files\regcontest-repo\presentations\third_review\RegContest_Third_Review_v2.pptx` | 2026-06-13 | |
+| ↳ ESA deck, working copy | Phase-1 ESA deck (final cut) | `D:\mtech\4sem\workspace\files\regcontest-repo\presentations\esa\RegContest_Phase1_ESA_Final.pptx` | 2026-07-16 | |
+| Claims → evidence audit | Claims ledger | `D:\mtech\4sem\workspace\files\regcontest-repo\RegContest-Phase1\review-analysis\claims-status.md` | — | |
+| ↳ working copies of the report / notebook | Phase-1 report + notebook | `D:\mtech\4sem\workspace\files\regcontest-repo\RegContest-Phase1\phase1-report`, `…\phase1-notebook` | 2026-07-20 | |
+
+### Earlier cuts, kept for history (PES expects nothing from these)
+
+| Artifact | Full path | Built |
+|---|---|---|
+| Phase-1 report, early version | `D:\mtech\4sem\workspace\files\regcontest-repo\RegContest-Phase1\phase1-report\_superseded\RegContest_Phase1_Report_PES_2026-06-14.docx` | 2026-06-14 |
+| First review deck, pre-correction | `D:\mtech\4sem\workspace\files\regcontest-repo\presentations\first_review\RegContest_First_Review.pptx` | 2026-06-13 |
+| Third review deck, v1 | `D:\mtech\4sem\workspace\files\regcontest-repo\presentations\third_review\RegContest_Third_Review.pptx` | 2026-06-13 |
+| Phase-1 ESA deck, earlier cut | `D:\mtech\4sem\workspace\files\regcontest-repo\presentations\esa\RegContest_Phase1_ESA.pptx` | 2026-07-04 |
+
+---
+
+## IEEE research track (separate activity — PES expects none of it)
+
+Produced after and beyond the graded submission. Kept here only so the two sets are
+never confused; nothing below is a PES deliverable. The conference paper is the
+candidate for a future *"journal paper publication proof"* if and when it is
+submitted and accepted — that decision is the author's.
+
+| Artifact | Full path | Built |
+|---|---|---|
+| Conference paper (source) | `D:\mtech\4sem\workspace\files\regcontest-repo\ieee\paper\RegContest_Conference_Paper_IEEE.tex` | 2026-08-22 |
+| Conference paper (PDF, 9 pp) | `D:\mtech\4sem\workspace\files\regcontest-repo\ieee\paper\RegContest_Conference_Paper_IEEE.pdf` | 2026-08-22 |
+| ↳ distribution copy | `D:\mtech\4sem\workspace\files\regcontest-repo\ieee\phase2\pdf\RegContest_Conference_Paper_IEEE.pdf` | 2026-08-22 |
+| ↳ earlier drafts | `D:\mtech\4sem\workspace\files\regcontest-repo\ieee\paper\_superseded` | 2026-07-29 |
+| Detailed research report (PDF) | `D:\mtech\4sem\workspace\files\regcontest-repo\ieee\phase2\pdf\RegContest_Phase2_Report_Detailed_IEEE.pdf` | 2026-08-22 |
+| Detailed report, PES layout (Word) | `D:\mtech\4sem\workspace\files\regcontest-repo\ieee\phase2\report\RegContest_Phase2_Report_Detailed_IEEE.docx` | 2026-08-22 |
+| Concise report (Word) | `D:\mtech\4sem\workspace\files\regcontest-repo\ieee\phase2\report\RegContest_Phase2_Report_Concise_IEEE.docx` | 2026-08-22 |
+| Concise report (PDF) — behind its source; needs a Word re-export | `D:\mtech\4sem\workspace\files\regcontest-repo\ieee\phase2\pdf\RegContest_Phase2_Report_Concise_IEEE.pdf` | 2026-08-10 |
+| Review decks (3) | `D:\mtech\4sem\workspace\files\regcontest-repo\ieee\phase2\presentations` and `…\ieee\phase2\pdf` | 2026-07-29 |
+| Implementation notebook | `D:\mtech\4sem\workspace\files\regcontest-repo\ieee\phase2\notebook\RegContest_Phase2_Implementation_IEEE.ipynb` | 2026-07-29 |
+| Mechanised proof (Lean 4) | `D:\mtech\4sem\workspace\files\regcontest-repo\ieee\theory\BoxSoundness.lean` | 2026-08-22 |
+| Results of record — every IEEE number traces here | `D:\mtech\4sem\workspace\files\regcontest-repo\ieee\experiments\results.json` | 2026-07-29 |
+| M.Tech-track conference paper this was forked from | `D:\mtech\4sem\workspace\files\regcontest-repo\conference-paper\regcontest-ieee\main.tex` | 2026-07-28 |
+
+---
+
+## Reference material (rules, not deliverables)
+
+| Document | Full path |
+|---|---|
+| PES M.Tech project guidelines — per-review expectations, marks, report rules | `D:\mtech\4sem\workspace\files\regcontest-repo\guidelines\PES MTech WE Project Guidelines.docx.pdf` |
+| PES individual-project process — review cadence, guidance calls, ESA panels | `D:\mtech\4sem\workspace\files\regcontest-repo\guidelines\Brief Explanation regarding complete Individual Project Process (1)-1.docx` |
+| PES report exemplar — the structure the reports follow | `D:\mtech\4sem\workspace\files\regcontest-repo\guidelines\Sample-Project-Phase-1-Report.pdf` |
+| Sample completed project report | `D:\mtech\4sem\workspace\files\regcontest-repo\guidelines\PES2PG19CS003_ProjectReport (2).pdf` |
 
 ---
 
@@ -70,12 +127,43 @@ never edited by hand · **HISTORICAL** — point-in-time record of a past event.
 
 | If you need… | Send |
 |---|---|
-| The IEEE paper | `ieee/paper/RegContest_Conference_Paper_IEEE.pdf` (#2) |
-| The full technical record behind it | `ieee/phase2/pdf/RegContest_Phase2_Report_Detailed_IEEE.pdf` (#5) |
-| The same, in university report format | `ieee/phase2/report/RegContest_Phase2_Report_Detailed_IEEE.docx` (#8) |
-| Proof of what was submitted to PES for Phase 2 | `RegContest-Phase2-ESA-Submission/` (#16) |
-| Proof of what was submitted to PES for Phase 1 | `RegContest-Phase1-ESA-Submission/` (#25) |
-| A live demo | `webapp/` → `#/demo/journey`, backend `make serve` |
+| The IEEE paper | `D:\mtech\4sem\workspace\files\regcontest-repo\ieee\paper\RegContest_Conference_Paper_IEEE.pdf` |
+| The full technical record behind it | `D:\mtech\4sem\workspace\files\regcontest-repo\ieee\phase2\pdf\RegContest_Phase2_Report_Detailed_IEEE.pdf` |
+| The same, in university report format | `D:\mtech\4sem\workspace\files\regcontest-repo\ieee\phase2\report\RegContest_Phase2_Report_Detailed_IEEE.docx` |
+| The PES Phase-2 package | `D:\mtech\4sem\workspace\files\regcontest-repo\PES2PGE24DS217_Phase2_ESA_Submission_PES.zip` |
+| The PES Phase-1 package | `D:\mtech\4sem\workspace\files\regcontest-repo\PES2PGE24DS217_Phase1_ESA_Submission_PES.zip` |
+| The packages under their original pre-rename filenames | `D:\mtech\4sem\workspace\files\regcontest-repo\_superseded\` |
+| A live demo | `D:\mtech\4sem\workspace\files\regcontest-repo\webapp` → `#/demo/journey`, backend `make serve` in `…\regcontest-vertical-slice` |
+
+---
+
+## Run archive — which run produced which document
+
+`eval_ieee.py` writes `experiments/results.json` **in place**, and every document
+here reads its figures from that one file. So a re-run silently changes what the
+next build says, and once it has happened there is no way to ask "which run
+produced the numbers in the PDF I submitted?"
+
+That question became real on 2026-08-26: a soundness fix to the box bounder
+changed the bounds, which invalidated a set of already-built documents. Snapshots
+exist so it can be answered next time.
+
+```bash
+# before any re-run, snapshot the current one
+python ieee/artifact/archive_run.py "why this run is being replaced"
+
+# what snapshots exist, with commit, dirty state and headline totals
+python ieee/artifact/archive_run.py --list
+
+# put a previous run back, to rebuild a document exactly as it was
+python ieee/artifact/archive_run.py --restore 2026-08-26_pre-float32-fix
+```
+
+Snapshots live in `ieee/experiments/_archive/<stamp>/` and carry an
+`ARCHIVE_MANIFEST.json` recording the source commit, whether the tree was dirty,
+Python and package versions (numpy / scipy / xgboost / lightgbm / sklearn), a
+SHA-256 per file, and the headline `grand_totals`. `--restore` snapshots the live
+run first, so restoring never destroys the current one.
 
 ---
 
@@ -128,16 +216,19 @@ by rendering a page to an image, never by `pdftotext`.
 
 ## Open items, by owner
 
-**M.Tech track** — `RegContest-Phase2/PHASE2.md`:
+**M.Tech track** — ledger at
+`D:\mtech\4sem\workspace\files\regcontest-repo\RegContest-Phase1\review-analysis\claims-status.md`,
+carried forward in
+`D:\mtech\4sem\workspace\files\regcontest-repo\RegContest-Phase2\PHASE2.md`:
 
 - #5 the 100-user/30-min Locust run has never been executed; decks must keep the
   "single-process eval" wording until it is
 - #17 backup screencast — not recorded
 - #18 30-minute stability run — not measured
 
-`ieee/experiments/load_test.json` does **not** close these: it is IEEE-track
-evidence, runs 40–60 s rather than 30 min, and `CLAUDE.md`'s isolation rule forbids
-M.Tech claims resting on `ieee/`.
+`D:\mtech\4sem\workspace\files\regcontest-repo\ieee\experiments\load_test.json` does
+**not** close these: it is IEEE-track evidence, runs 40–60 s rather than 30 min, and
+`CLAUDE.md`'s isolation rule forbids M.Tech claims resting on `ieee\`.
 
 **IEEE track** — from the external reviews:
 
@@ -148,8 +239,11 @@ M.Tech claims resting on `ieee/`.
   threshold values, malformed trees) not written
 - the novelty claim is a *targeted* not systematic review; the stronger wording
   needs a recorded search protocol
-- for PES Phase-2 the guidelines ask for journal paper **publication proof**; #1 is
-  submission-ready but not submitted, so no proof exists yet
+
+**Cross-track note.** PES Phase-2 asks for journal paper **publication proof** —
+i.e. evidence of acceptance, which is a different artifact from a paper. Both the
+Phase-2 journal paper and the IEEE conference paper exist; whether either has been
+submitted anywhere, and which one to put forward, is the author's call.
 
 ---
 

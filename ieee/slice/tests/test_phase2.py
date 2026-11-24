@@ -256,3 +256,84 @@ def test_assert_cutoff_free_catches_a_leaked_field():
         assert False, "expected AssemblyRefused when a cutoff-bearing field survives"
     except assembler.AssemblyRefused:
         pass
+
+
+# --------------------------------------------------------------------------
+# 7. Cutoff-free runtime (external review, item 1). The claim "the artifact
+#    is cutoff-free" is only meaningful if a runtime path exists that reads no
+#    threshold at all — not from the artifact and not from the manifest.
+#    redecide() is permissive and falls back to manifest cutoffs for raw-score
+#    artifacts; redecide_cutoff_free() refuses them outright. The decisive test
+#    is the last one: with the manifest's cutoffs made unreadable, decisions
+#    must be unchanged.
+# --------------------------------------------------------------------------
+
+def _band_box_artifact():
+    """A cutoff-free artifact built the way the eval script builds them."""
+    from regcontest import placement
+    ctx, art = _artifact_for(_reject_case())
+    base = art.model_dump()
+    cutoffs = base["decision_cutoffs"]
+    bands = [{"cert_id": c["cert_id"], "point": c["point"],
+              "band": placement.band_of(c["score"], cutoffs)}
+             for c in base["score_certificates"]]
+    return assembler.to_cutoff_free_artifact(base, bands, [])
+
+
+def test_cutoff_free_runtime_refuses_cutoff_bearing_artifact():
+    from regcontest.redecision import redecide_cutoff_free, CutoffBearingArtifact
+    ctx, art = _artifact_for(_reject_case())
+    raw = art.model_dump()
+    assert raw.get("decision_cutoffs"), "sanity: the v0.2 artifact does carry cutoffs"
+    try:
+        redecide_cutoff_free(raw, [{"feature": "cibil_score", "to": 800.0}])
+        assert False, "expected CutoffBearingArtifact on a raw-score artifact"
+    except CutoffBearingArtifact:
+        pass
+
+
+def test_cutoff_free_runtime_decides_from_bands():
+    from regcontest.redecision import redecide_cutoff_free
+    art = _band_box_artifact()
+    cf = art["minimal_counterfactuals"][0]
+    changes = [{"feature": c["feature"], "to": c["to"]} for c in cf["changes"]]
+    out = redecide_cutoff_free(art, changes)
+    assert out["model_invoked"] is False
+    assert out["result"] in ("approved", "rejected", "manual_review", "escalated")
+
+
+def test_cutoff_free_decisions_survive_manifest_cutoff_removal(monkeypatch):
+    """The property the 'cutoff-free' claim actually rests on.
+
+    Make the manifest's numeric cutoffs unreadable, then replay a battery of
+    contestations through the cutoff-free path. If any decision changes — or if
+    anything raises — the runtime was consulting a threshold it should not have.
+    """
+    import random
+    from regcontest.redecision import redecide_cutoff_free
+    from regcontest.manifests import PERSONAL_LOAN
+
+    art = _band_box_artifact()
+    rng = random.Random(4242)
+    battery = []
+    for _ in range(200):
+        f = rng.choice(list(art["monotone_features"]))
+        battery.append([{"feature": f,
+                         "to": round(art["inputs"][f] * rng.uniform(0.4, 1.8), 6)}])
+
+    before = [redecide_cutoff_free(art, ch)["result"] for ch in battery]
+
+    class _Poisoned:
+        """Reading a cutoff off the manifest now fails loudly."""
+        def __getattr__(self, name):
+            if name in ("approve_cutoff", "review_cutoff"):
+                raise AssertionError(
+                    f"cutoff-free path read manifest.{name} — not cutoff-free")
+            return getattr(PERSONAL_LOAN, name)
+
+    monkeypatch.setitem(__import__("regcontest.redecision", fromlist=["REGISTRY"]).REGISTRY,
+                        art["manifest_version"], _Poisoned())
+    after = [redecide_cutoff_free(art, ch)["result"] for ch in battery]
+
+    assert before == after, "decisions changed when manifest cutoffs were removed"
+    assert any(r != "escalated" for r in after), "battery decided nothing; test is vacuous"

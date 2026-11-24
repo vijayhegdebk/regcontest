@@ -1,0 +1,51 @@
+@startuml pes_fig34_dfd1_contest
+!include style.iuml
+skinparam nodesep 30
+skinparam ranksep 34
+
+title
+<size:19><b>LEVEL-1 DATA FLOW DIAGRAM</b></size>
+<size:12><color:#4A5568>Contest-time re-decisioning plane</color></size>
+end title
+
+rectangle "<size:14><&person></size>\nCustomer" as cust <<entity>>
+
+rectangle "PRIMARY DECISION FLOW" as PRIMARY <<bandblue>> {
+  rectangle "$chip("2.1")  <size:14><&shield></size>  Verify signature" as p21 <<process>>
+  rectangle "$chip("2.2")  <size:14><&pulse></size>  Drift check (graded)" as p22 <<process>>
+  rectangle "$chip("2.3")  <size:14><&box></size>  Certificate + box bound test" as p23 <<process>>
+  rectangle "$chip("2.4")  <size:14><&loop-circular></size>  Auto re-decision" as p24 <<process>>
+}
+
+database "<size:13><&layers></size>  <b>D1</b>\nArtifact store" as d1
+database "<size:13><&layers></size>  <b>D2</b>\nManifest registry" as d2
+
+rectangle "EXCEPTION /\nESCALATION FLOW" as EXCEPT <<bandred>> {
+  rectangle "$chipred("2.5")  <size:14><&warning></size>\nEscalate\nwith findings" as p25 <<procred>>
+}
+
+rectangle "<size:14><&person></size>\nCredit officer" as officer <<entityred>>
+rectangle "<size:14><&person></size>\nCustomer" as cust2 <<entity>>
+
+' happy path: one straight top-to-bottom lane
+cust -[#1A56B0,bold]-> p21 : contestation
+p21 -[#1A56B0,bold]-> p22 : verified artifact
+p22 -[#1A56B0,bold]-> p23 : valid / degraded
+p23 -[#1A56B0,bold]-> p24 : bounds pin one band
+p24 -[#1A56B0,bold]-> cust2 : re-decision\n(model_invoked = false)
+
+' data-store access (stores sit beside the lane)
+d1 -left[#1A56B0,dashed]-> p21 : stored artifact\n+ public key
+d2 -left[#1A56B0,dashed]-> p22 : current policy /\nmodel versions
+
+' exception drops into the escalation band
+p21 -[#C62828,dashed]-> p25 : signature invalid
+p22 -[#C62828,dashed]-> p25 : stale artifact
+p23 -[#C62828,dashed]-> p25 : interval spans\na cutoff
+p25 -[#C62828,bold]-> officer : escalated case\n+ findings
+
+legend bottom
+<b>LEGEND</b>    <back:#1A4FA3><color:#FFFFFF><b> X.X </b></color></back> process (rounded)   |   <&person> external entity (rectangle)   |   <&layers> data store (cylinder)
+<back:#1A56B0><color:#1A56B0>▮▮▮▮▮▮</color></back> normal flow      <back:#1A56B0><color:#1A56B0>▮</color></back> <back:#1A56B0><color:#1A56B0>▮</color></back> <back:#1A56B0><color:#1A56B0>▮</color></back> data-store access      <back:#C62828><color:#C62828>▮</color></back> <back:#C62828><color:#C62828>▮</color></back> <back:#C62828><color:#C62828>▮</color></back> exception flow      |   the Customer entity is repeated for readability
+endlegend
+@enduml

@@ -92,3 +92,11 @@ config.local.json
 ui/dist/
 ui/build/
 ui/*.tgz
+
+# === Added before final push (2026-11-24) ===
+# Private keys / local Claude settings must never be pushed
+*.key
+*_private.bin
+.claude/settings.local.json
+# Office lock files
+~$*

@@ -26,6 +26,20 @@ import json
 import math
 from typing import Dict, List, Tuple
 
+import struct
+
+
+def _f32(v: float) -> float:
+    """Narrow to float32 and back, so comparisons match the scorer's precision.
+
+    xgboost stores features and split thresholds as float32 and routes by
+    comparing them there. Reproducing that narrowing is what makes branch
+    pruning agree with the model at ties; see _tree_minmax.
+    """
+    if v == math.inf or v == -math.inf:
+        return v
+    return struct.unpack("f", struct.pack("f", v))[0]
+
 
 def _tree_minmax(node, box: Dict[str, Tuple[float, float]]) -> Tuple[float, float]:
     if "leaf" in node:
@@ -36,9 +50,26 @@ def _tree_minmax(node, box: Dict[str, Tuple[float, float]]) -> Tuple[float, floa
     kids = {ch["nodeid"]: ch for ch in node["children"]}
     yes, no = kids[node["yes"]], kids[node["no"]]      # yes: x_f < theta
     lo_f, hi_f = box.get(f, (-math.inf, math.inf))
-    if hi_f < theta:                 # box entirely on the yes side
+    # Route the way the SCORER routes, rather than the way float64 would.
+    #
+    # `split_condition` is a decimal rendering of a float32 threshold, and
+    # xgboost compares float32 values (DMatrix stores float32). Comparing the
+    # float64 parse against a float64 box edge can therefore send a point down
+    # a different branch than the model takes. Observed before this fix: a
+    # point sitting exactly on a split scored 2.9e-4 BELOW its own lower bound
+    # -- a real unsoundness, far too large to be rounding noise.
+    #
+    # Narrowing to float32 on both sides reproduces the model's own comparison
+    # exactly, so ties resolve the same way the scorer resolves them. An
+    # earlier version instead widened by a tolerance and descended both
+    # branches near a threshold; that was sound but expensive, costing ~2.5x
+    # the decisive certificates on Taiwan (16.2 -> 6.5 per artifact) for a
+    # discrepancy that matching the arithmetic removes outright.
+    theta32 = _f32(theta)
+    hi32, lo32 = _f32(hi_f), _f32(lo_f)
+    if hi32 < theta32:               # box entirely on the yes side
         return _tree_minmax(yes, box)
-    if lo_f >= theta:                # entirely on the no side
+    if lo32 >= theta32:              # entirely on the no side
         return _tree_minmax(no, box)
     a1, b1 = _tree_minmax(yes, box)
     a2, b2 = _tree_minmax(no, box)
@@ -58,7 +89,23 @@ def _sigmoid(z: float) -> float:
     return 1.0 / (1.0 + math.exp(-z))
 
 
-_MACHINE_EPS = 2.220446049250313e-16  # float64 ulp at 1.0
+# Unit roundoff used for the outward-rounding correction.
+#
+# This is deliberately float32, not float64. The bounder reconstructs the
+# margin in float64 from the booster's JSON dump, but the DEPLOYED scorer --
+# the thing a bound has to be sound against -- evaluates in float32:
+# xgboost's predict() returns a float32 array. Rounding outward by the float64
+# unit roundoff (2.22e-16) therefore misses the dominant error term by about
+# nine orders of magnitude, and the resulting interval can exclude the true
+# score. Adversarial tests in tests/test_ieee.py caught exactly that: a
+# saturating point scored 4.8e-8 ABOVE its own upper bound, which is ~0.4x the
+# float32 epsilon below.
+#
+# Using the float32 epsilon makes the correction dominate the real error source.
+# The bound stays a superset of the exact-arithmetic bound rather than an
+# approximation of it, which is the property the soundness claim needs.
+_MACHINE_EPS = 1.1920929e-07  # float32 ulp at 1.0 — the scorer's precision
+_MARGIN_FLOOR = 1e-9          # guards boxes whose margin terms sum to ~0
 
 
 class BoxBounder:
@@ -72,17 +119,22 @@ class BoxBounder:
         """Sound [lower, upper] on the predicted probability over the box.
 
         BoxSoundness.lean proves soundness of the pruning recursion over an
-        ordered additive group; the deployed accumulator is float64, which is
-        neither associative nor exact, so the theorem does not transfer
-        verbatim (scope note in the .lean file). We close that gap here by
-        outward-rounding the summed margin using the standard forward-error
-        bound for sequential floating-point summation (Higham, "Accuracy and
-        Stability of Numerical Algorithms", 2nd ed., Thm 4.2: accumulated
-        error <= (n-1) * u * sum(|terms|) to first order, u = machine epsilon)
-        before applying the sigmoid. Sigmoid is exactly monotone, so widening
-        the margin interval by eps widens the returned probability interval
-        in the same direction -- the result stays a superset of the exact
-        real-valued bound rather than a float64 approximation of it.
+        ordered additive group. Two things separate that theorem from this
+        code, and both are handled by widening the interval outward before the
+        sigmoid is applied:
+
+          1. accumulation is floating point, so the sum carries the standard
+             forward error for sequential summation (Higham, "Accuracy and
+             Stability of Numerical Algorithms", 2nd ed., Thm 4.2:
+             error <= (n-1) * u * sum(|terms|) to first order); and
+          2. more importantly, the scorer this bound must hold against
+             evaluates in float32, so u is the float32 unit roundoff -- see
+             the note on _MACHINE_EPS.
+
+        The sigmoid is exactly monotone, so widening the margin interval
+        widens the probability interval in the same direction. The result is a
+        superset of the exact-arithmetic bound rather than an approximation of
+        it, which is what the soundness claim requires.
         """
         lo = hi = self._m0
         abs_sum = abs(self._m0)
@@ -93,8 +145,25 @@ class BoxBounder:
             hi += b
             abs_sum += max(abs(a), abs(b))
             n += 1
-        eps = n * _MACHINE_EPS * abs_sum
-        return _sigmoid(lo - eps), _sigmoid(hi + eps)
+        # The floor matters for boxes whose terms cancel to nearly zero: a
+        # purely relative bound would collapse to nothing exactly where the
+        # margin is smallest and the band decision is most delicate.
+        eps = n * _MACHINE_EPS * max(abs_sum, _MARGIN_FLOOR)
+        p_lo, p_hi = _sigmoid(lo - eps), _sigmoid(hi + eps)
+
+        # Widening the MARGIN is not sufficient on its own. Where the ensemble
+        # saturates, the sigmoid is flat, so a margin-space pad maps to almost
+        # no probability change -- yet that is exactly where the float32 scorer
+        # and this float64 reconstruction diverge most in probability terms.
+        # (The failing case that motivated this: a saturated point scored
+        # 4.8e-8 above an upper bound that the margin pad had moved by ~3e-9.)
+        # So pad again in probability space, where the band comparison is
+        # actually made. p is in [0,1], so the float32 representation error is
+        # at most _MACHINE_EPS; a few ulps of headroom covers the sigmoid's own
+        # evaluation error as well. The pad is ~5e-7 -- four orders of magnitude
+        # below any band separation, so it costs no coverage in practice.
+        pad = 4.0 * _MACHINE_EPS
+        return max(0.0, p_lo - pad), min(1.0, p_hi + pad)
 
 
 def make_box_certificates(bounder: BoxBounder, x: Dict[str, float],

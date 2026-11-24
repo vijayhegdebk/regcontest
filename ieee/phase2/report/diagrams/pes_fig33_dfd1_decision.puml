@@ -1,0 +1,54 @@
+@startuml pes_fig33_dfd1_decision
+!include style.iuml
+skinparam nodesep 30
+skinparam ranksep 34
+
+title
+<size:19><b>LEVEL-1 DATA FLOW DIAGRAM</b></size>
+<size:12><color:#4A5568>Decision-time plane</color></size>
+end title
+
+rectangle "<size:14><&person></size>\nApplicant" as app <<entity>>
+
+rectangle "PRIMARY DECISION FLOW" as PRIMARY <<bandblue>> {
+  rectangle "$chip("1.1")  <size:14><&list></size>  Derive features" as p11 <<process>>
+  rectangle "$chip("1.2")  <size:14><&shield></size>  Evaluate hard clauses" as p12 <<process>>
+  rectangle "$chip("1.3")  <size:14><&graph></size>  Score (monotone ensemble)" as p13 <<process>>
+  rectangle "$chip("1.4")  <size:14><&check></size>  Apply decision rule" as p14 <<process>>
+  rectangle "$chip("1.5")  <size:14><&badge></size>  Build witnesses + certificates" as p15 <<process>>
+  rectangle "$chip("1.6")  <size:14><&lock-locked></size>  Gate, assemble + sign" as p16 <<process>>
+}
+
+database "<size:13><&layers></size>  <b>D2</b>\nManifest registry" as d2
+database "<size:13><&layers></size>  <b>D3</b>\nModel store" as d3
+database "<size:13><&layers></size>  <b>D1</b>\nArtifact store" as d1
+
+rectangle "EXCEPTION /\nESCALATION FLOW" as EXCEPT <<bandred>> {
+  rectangle "<size:14><&person></size>\nManual queue\n(credit officer)" as mq <<entityred>>
+}
+
+rectangle "<size:14><&person></size>\nApplicant" as app2 <<entity>>
+
+' happy path: one straight top-to-bottom lane
+app -[#1A56B0,bold]-> p11 : application
+p11 -[#1A56B0,bold]-> p12 : derived features
+p12 -[#1A56B0,bold]-> p13 : clause outcomes + features
+p13 -[#1A56B0,bold]-> p14 : score
+p14 -[#1A56B0,bold]-> p15 : decision + band edges
+p15 -[#1A56B0,bold]-> p16 : witnesses + certificates
+p16 -[#1A56B0,bold]-> app2 : decision +\nsigned artifact
+
+' data-store access (stores sit beside the lane)
+d2 -left[#1A56B0,dashed]-> p12 : manifest (features,\nclauses, bands)
+d3 -left[#1A56B0,dashed]-> p13 : trained model
+d3 -left[#1A56B0,dashed]-> p15 : oracle scores for\nwitness verification
+p16 -[#1A56B0,dashed]-> d1 : append-only\nwrite
+
+' exception drop
+p16 -[#C62828,dashed]-> mq : gate failure:\nrouted to review
+
+legend bottom
+<b>LEGEND</b>    <back:#1A4FA3><color:#FFFFFF><b> X.X </b></color></back> process (rounded)   |   <&person> external entity (rectangle)   |   <&layers> data store (cylinder)
+<back:#1A56B0><color:#1A56B0>▮▮▮▮▮▮</color></back> normal flow      <back:#1A56B0><color:#1A56B0>▮</color></back> <back:#1A56B0><color:#1A56B0>▮</color></back> <back:#1A56B0><color:#1A56B0>▮</color></back> data-store access      <back:#C62828><color:#C62828>▮</color></back> <back:#C62828><color:#C62828>▮</color></back> <back:#C62828><color:#C62828>▮</color></back> exception flow      |   the Applicant entity is repeated for readability
+endlegend
+@enduml

@@ -33,7 +33,10 @@ UNI = {
     "⁻": "$^-$", "⁷": "$^7$", "⪰": "$\\succeq$", "⪯": "$\\preceq$",
     "⋃": "$\\bigcup$", "∎": "$\\blacksquare$",
 }
-SPECIAL = {"&": r"\&", "%": r"\%", "$": r"\$", "#": r"\#", "_": r"\_",
+SPECIAL = {"&": r"\&", "%": r"\%", "$": r"\$", "#": r"\#",
+           # \allowbreak lets long identifiers (snake_case keys, file names)
+           # wrap at underscores instead of overflowing a narrow table cell
+           "_": r"\_\allowbreak{}",
            "{": r"\{", "}": r"\}", "~": r"\textasciitilde{}",
            "^": r"\textasciicircum{}", "\\": r"\textbackslash{}"}
 
@@ -56,7 +59,19 @@ def tex(s):
             out.append(ch)
     t = "".join(out)
     # collapse adjacent inline-math so "$\leq$$\tau$" reads as one group
-    return t.replace("$$", "")
+    t = t.replace("$$", "")
+    # [cite:5,7] markers become "[5, 7]" with each number hyperlinked to its
+    # bibliography entry (anchors emitted by the bibliography loop)
+    return _CITE_RE.sub(_cite_links, t)
+
+
+_CITE_RE = re.compile(r"\[cite:([0-9,\s]+)\]")
+
+
+def _cite_links(m):
+    nums = [n.strip() for n in m.group(1).split(",") if n.strip()]
+    links = ", ".join("\\hyperlink{bibref:%s}{%s}" % (n, n) for n in nums)
+    return "[%s]" % links
 
 
 def verb(s):
@@ -119,35 +134,66 @@ def make_helpers(doc, figdir):
 
     def table(headers, rows, widths=None):
         n = len(headers)
-        # proportional widths so wide prose tables wrap instead of overflowing
+        # Column fractions sum to ~1.0 of \linewidth; each p-width subtracts
+        # its own 2\tabcolsep so the TOTAL table width never exceeds the text
+        # block (the old fixed fractions ignored \tabcolsep, so tables with
+        # many columns ran past the right margin and the last columns were
+        # clipped at the page edge).
         if n <= 2:
-            spec = "p{0.32\\linewidth}p{0.60\\linewidth}"
+            fracs = [0.34, 0.64]
         elif n == 3:
-            spec = "p{0.20\\linewidth}p{0.36\\linewidth}p{0.36\\linewidth}"
+            fracs = [0.24, 0.37, 0.37]
         elif n == 4:
-            spec = "p{0.20\\linewidth}p{0.24\\linewidth}p{0.24\\linewidth}p{0.24\\linewidth}"
+            fracs = [0.22, 0.253, 0.253, 0.253]
         else:
-            w = round(0.92 / n, 3)
-            spec = ("p{%s\\linewidth}" % w) * n
-        doc.body.append("\n\\begin{longtable}{%s}\n\\toprule\n" % spec)
+            fracs = [round(0.99 / n, 4)] * n
+        # \hspace{0pt} lets TeX hyphenate even the FIRST word of a cell
+        # (without leading glue a long first word cannot break and overhangs
+        # into the neighbouring column).
+        spec = "".join(
+            ">{\\raggedright\\arraybackslash\\hspace{0pt}}"
+            "p{\\dimexpr %s\\linewidth-2\\tabcolsep\\relax}" % f
+            for f in fracs)
+        # Narrower columns get a smaller face and tighter padding so header
+        # words and numbers fit without wrapping every token.
+        if n >= 6:
+            size, sep = "\\footnotesize", "3.5pt"
+        elif n >= 4:
+            size, sep = "\\small", "5pt"
+        else:
+            size, sep = "", "6pt"
+        doc.body.append("\n\\begingroup%s\\setlength{\\tabcolsep}{%s}\n"
+                        % (size, sep))
+        doc.body.append("\\begin{longtable}{%s}\n\\toprule\n" % spec)
         doc.body.append(" & ".join("\\textbf{%s}" % tex(h) for h in headers) + " \\\\\n")
         doc.body.append("\\midrule\n\\endhead\n")
         for r in rows:
             doc.body.append(" & ".join(tex(c) for c in r) + " \\\\\n")
-        doc.body.append("\\bottomrule\n\\end{longtable}\n")
+        doc.body.append("\\bottomrule\n\\end{longtable}\n\\endgroup\n")
 
     def tcaption(text):
         doc.body.append("\n\\begin{center}\\footnotesize\\emph{%s}\\end{center}\n"
                         % tex(text))
-        # register in the List of Tables
-        doc.body.append("\\addcontentsline{lot}{table}{%s}\n" % tex(text[:110]))
+        # register in the List of Tables; citation markers become plain "[n]"
+        # text first -- a \hyperlink inside \addcontentsline would nest links
+        plain = _CITE_RE.sub(
+            lambda m: "[%s]" % ", ".join(
+                x.strip() for x in m.group(1).split(",") if x.strip()),
+            str(text))
+        doc.body.append("\\addcontentsline{lot}{table}{%s}\n" % tex(plain[:110]))
 
     def figure(path, caption_text, width=6.2):
         rel = path.replace("\\", "/")
         doc.body.append(
             "\n\\begin{figure}[H]\\centering\n"
-            "\\includegraphics[width=0.92\\linewidth]{%s}\n"
-            "\\caption{%s}\n\\end{figure}\n" % (rel, tex(caption_text)))
+            "\\includegraphics[width=\\linewidth]{%s}\n"
+            # The caption text already carries its own "Figure 6.N:" label, so
+            # \caption would print a second, LaTeX-numbered one on top of
+            # it ("Figure 4: Figure 6.4: ..."). Render it the way tcaption does
+            # and register it in the List of Figures by hand.
+            "\\par\\vspace{4pt}{\\footnotesize\\emph{%s}}\n\\end{figure}\n"
+            "\\addcontentsline{lof}{figure}{%s}\n"
+            % (rel, tex(caption_text), tex(caption_text[:110])))
 
     CODE_ESC = {"\\": "\\textbackslash{}", "{": "\\{", "}": "\\}", "$": "\\$",
                 "&": "\\&", "#": "\\#", "%": "\\%", "_": "\\_",
@@ -190,7 +236,11 @@ def make_helpers(doc, figdir):
                         "\\setlength{\\itemsep}{2pt}\n")
         for s in steps:
             doc.body.append("  \\item %s\n" % tex(s))
-        doc.body.append("\\end{enumerate}\n\\noindent\\hfill$\\square$\n\\vspace{4pt}\n")
+        # End-of-proof tombstone. Deliberately SOLID, not the conventional
+        # hollow square: a missing glyph always renders as a hollow box, so a
+        # filled mark can never be mistaken for one. The .docx builder emits
+        # U+25A0 for the same reason, keeping the two formats identical.
+        doc.body.append("\\end{enumerate}\n\\noindent\\hfill$\\blacksquare$\n\\vspace{4pt}\n")
 
     return {"doc": doc, "para": para, "table": table, "tcaption": tcaption,
             "bullets": bullets, "figure": figure, "code": code, "algo": algo,
@@ -201,31 +251,51 @@ def make_helpers(doc, figdir):
 # fidelity with the real .lean / .py files. Uses only packages present in this
 # TinyTeX install (tlmgr cannot add more without `update --self`, which is
 # forbidden here because it deletes bin/).
-PREAMBLE = r"""\documentclass[11pt,a4paper]{article}
+PREAMBLE = r"""\documentclass[12pt,a4paper]{article}
 \usepackage{fontspec}
 \usepackage[margin=1in]{geometry}
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{array}
 \usepackage{longtable}
 \usepackage{float}
 \usepackage{amsmath,amssymb}
 \usepackage{verbatim}
 \usepackage{xcolor}
-\usepackage[hidelinks]{hyperref}
+\definecolor{linknavy}{HTML}{1A3E75}
+\usepackage[colorlinks=true,linkcolor=linknavy,citecolor=linknavy,urlcolor=linknavy]{hyperref}
 
 \setmainfont{Times New Roman}
 \newfontfamily\codefont{Consolas}[Scale=0.72]
 \definecolor{navy}{HTML}{0F2447}
 
+% Exemplar format: TNR 12pt body at 1.5 line spacing, 16pt bold chapter
+% headings, 14pt bold section headings.
+\linespread{1.241}
+
 \makeatletter
 \renewcommand{\section}{\@startsection{section}{1}{0pt}
-  {12pt plus 3pt minus 2pt}{6pt}{\normalfont\Large\bfseries\color{navy}}}
+  {12pt plus 3pt minus 2pt}{6pt}{\normalfont\fontsize{16}{19.2}\selectfont\bfseries\color{navy}}}
 \renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}
-  {10pt plus 2pt minus 2pt}{4pt}{\normalfont\large\bfseries\color{navy}}}
+  {10pt plus 2pt minus 2pt}{4pt}{\normalfont\fontsize{14}{16.8}\selectfont\bfseries\color{navy}}}
 \makeatother
 
 \pagestyle{plain}
+
+% Full-page border frame on every shipped page ("square" page format required
+% by the department; drawn with kernel shipout hooks -- no extra packages).
+\newlength\pgframemargin \setlength\pgframemargin{24pt}
+\newlength\pgframew \setlength\pgframew{\dimexpr\paperwidth-2\pgframemargin\relax}
+\newlength\pgframeh \setlength\pgframeh{\dimexpr\paperheight-2\pgframemargin\relax}
+\AddToHook{shipout/background}{%
+  \put(\pgframemargin,\dimexpr\pgframemargin-\paperheight\relax){%
+    \setlength\fboxsep{0pt}\setlength\fboxrule{0.8pt}%
+    \fbox{\vbox to\pgframeh{\vss\hbox to\pgframew{\hss}}}}}
+
 \setlength{\parskip}{5pt}\setlength{\parindent}{0pt}
+% Loosen justification before letting an unbreakable token (an arXiv id, a
+% long identifier) overflow the right margin.
+\setlength{\emergencystretch}{3em}
 \setcounter{tocdepth}{2}\setcounter{secnumdepth}{0}
 \begin{document}
 """

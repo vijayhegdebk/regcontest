@@ -1,0 +1,29 @@
+@startuml pes_fig35_usecase
+!include style.iuml
+left to right direction
+
+title
+<size:19><b>USE CASE DIAGRAM</b></size>
+<size:12><color:#4A5568>Actors and interactions</color></size>
+end title
+
+actor "Applicant /\nCustomer" as customer
+actor "Credit\nofficer" as officer
+actor "Auditor /\nRegulator" as auditor
+
+rectangle "<b>RegContest</b>" as SYS <<bandblue>> {
+  usecase "Apply for a\ncredit product" as UC1
+  usecase "Receive decision +\nsigned artifact" as UC2
+  usecase "Contest a decision" as UC3
+  usecase "Receive instant\nre-decision" as UC4
+  usecase "Review escalated /\nrefused case" as UC5
+  usecase "Verify a field by\nselective disclosure" as UC6
+}
+
+customer -[#16325C]- UC1
+customer -[#16325C]- UC2
+customer -[#16325C]- UC3
+customer -[#16325C]- UC4
+UC5 -[#8E1B1B]- officer
+UC6 -[#16325C]- auditor
+@enduml
