@@ -142,7 +142,7 @@
       id: 'officer', act: 2, actor: 'officer', short: 'The officer decides', title: 'The officer decides, with the model',
       focus: 'bank', target_seconds: 40,
       say: 'The loan officer runs the full pipeline on the new figures. This path does call the model; it approves, and a fresh signed artifact replaces the old one. A human decides exactly where the mathematics stops.',
-      watch: 'Right: the officer\'s case file. Top bar: this model call is counted under officer re-assessment; contest stays at 0.',
+      watch: 'Right: the officer\'s case file. Top bar: this model call is counted separately, "at officer review"; contest stays at 0.',
       isDone: function (s) {
         var c = findContest(s, 'esc_bounds', false);
         return !!(c && s.officer['c:' + c.cid] && s.officer['c:' + c.cid].record);
