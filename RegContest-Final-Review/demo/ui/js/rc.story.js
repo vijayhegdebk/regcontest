@@ -168,17 +168,16 @@
     {
       id: 'drift', act: 3, actor: 'bank', short: 'Policy changes', title: 'The bank changes policy', focus: 'bank', target_seconds: 40,
       say: 'Promises age. If the bank tightens the FOIR cap from 0.50 to 0.40, every artifact issued under the old cap is stale. The contest that was approved a minute ago is now refused and sent to a human.',
-      watch: 'Right: the policy desk; the chip in the top bar turns amber. Middle: the drift check stops the replay. The cap is then restored.',
-      isDone: function (s) { return !!findContest(s, 'esc_stale', true) && !!s.policy && s.policy.is_shipped_policy; },
+      watch: 'Right: the policy desk; the chip in the top bar turns amber. Middle: the drift check stops the replay. The cap goes back to 0.50 when you move on.',
+      isDone: function (s) { return !!findContest(s, 'esc_stale', true); },
       run: function () {
         needMain();
         return focus('bank').then(function () { return bankTab('policy'); }).then(function () { return pause(500); })
           .then(function () { return st().policy.is_shipped_policy ? press(tid('policy-tighten')) : null; })
           .then(function () { return pause(1500); })
           .then(function () { return findContest(st(), 'esc_stale', true) ? null : press(act('policy-replay')); })
-          .then(function () { return pause(3600); })
-          .then(function () { RC.setFocus('bank'); return pause(600); })
-          .then(function () { return press(tid('policy-restore')); });
+          .then(function () { return pause(2200); })
+          .then(function () { RC.setFocus('bank'); return pause(400); });
       }
     },
     {
@@ -240,6 +239,19 @@
 
   function safeDone(step, s) { try { return !!step.isDone(s); } catch (e) { return false; } }
 
+  /* Step 9 leaves the tightened FOIR cap on screen for as long as the presenter
+   * talks about it. Every other step assumes the shipped policy, so the cap is put
+   * back -- through the real Restore button when the policy desk is showing -- before
+   * the story moves on. */
+  function ensureShippedPolicy() {
+    var s = st(), p = s.policy;
+    if (!p || p.is_shipped_policy) return Promise.resolve();
+    if (s.bank.tab === 'policy' && RC.gesture.find(tid('policy-restore'))) {
+      return press(tid('policy-restore')).then(function () { return pause(1100); });
+    }
+    return RC.bank.setPolicy(p.shipped_foir_cap || 0.5);
+  }
+
   // ------------------------------------------------------------- the engine
   var running = null;
 
@@ -256,11 +268,11 @@
       if (step.id !== 'close') x.ui.scoreboard = false;
     });
     var work;
+    var settle = function () { return step.id === 'drift' ? null : ensureShippedPolicy(); };
     if (safeDone(step, st())) {
-      RC.setFocus(step.focus);
-      work = RC.delay(200);
+      work = RC.idle().then(settle).then(function () { RC.setFocus(step.focus); return RC.delay(200); });
     } else {
-      work = RC.idle().then(function () { return step.run(); });
+      work = RC.idle().then(settle).then(function () { return step.run(); });
     }
     running = work.then(function () { return RC.idle(); }).then(function () {
       running = null; story.busy = false;

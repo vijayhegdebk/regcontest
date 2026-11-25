@@ -534,7 +534,10 @@ def build(previous: Optional[Dict[str, Any]], args: argparse.Namespace) -> Dict[
     snapshot = {
         "schema": 1,
         "generated_at": _dt.datetime.now(_dt.timezone.utc).replace(microsecond=0).isoformat(),
-        "commit": git("rev-parse", "--short", "HEAD") or "unknown",
+        # the last commit that changed any SOURCE file: that is the commit a reader can check the
+        # figures against (HEAD may be a later commit that only touched this review folder)
+        "commit": (git("log", "-1", "--format=%h", "--", *used_files)
+                   or git("rev-parse", "--short", "HEAD") or "unknown"),
         "generator": "RegContest-Final-Review/deck/snapshot_numbers.py",
         "evidence_bases": {
             VS: "regcontest-vertical-slice/ and data/ -- M.Tech reference implementation; synthetic "

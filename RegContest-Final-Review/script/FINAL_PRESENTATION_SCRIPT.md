@@ -28,16 +28,16 @@ How to read a slide block: the quoted text is what you say; the **bold sentence*
 | 21:00 | Close | Slide 22 | 0:30 |
 | 30:00 | Questions | Slide 23 and the appendix on request | 9:00 |
 
-Slides 1–21 take 12:30 in this script. The deck's own per-slide targets (`slide_index.json`, field `seconds`) add up to
-15:30 for slides 1–22, which does not fit the slot, so this script is shorter than the presenter notes inside the deck on
-most slides. The facts are the same; only words were cut. If you speak from the deck notes instead, you will overrun by
-about three minutes. Three checkpoints to watch on the clock: **start the demo by 9:00, be back on Slide 16 by 17:00, say
+Slides 1–21 take 12:30 in this script and Slide 22 another 0:30. The deck is built from this file: the presenter notes
+of every main slide are the quoted text below, and the per-slide targets in `deck/slide_index.json` (field `seconds`) are
+the times in the headings. If you change a line here, rebuild the deck (`node deck/build_final_review_deck.js`) so the
+notes follow. Three checkpoints to watch on the clock: **start the demo by 9:00, be back on Slide 16 by 17:00, say
 "thank you" by 21:00.**
 
-Order note: the code walkthrough comes straight after the demonstration, while the panel still has the running system in
-mind. The presenter notes inside the deck (slides 1, 2 and 22) and the small caption on Slide 2 place it after the
-conclusion. Follow this script. If you prefer the deck's order, move the "Code walkthrough" block to after Slide 22
-unchanged and end Slide 22 with "I will now show the code, and then I welcome your questions."
+Order: the code walkthrough comes straight after the demonstration, while the panel still has the running system in
+mind; the agenda on Slide 2 shows the same order. If the panel asks to see the slides through first, move the "Code
+walkthrough" block to after Slide 22 unchanged and end Slide 22 with "I will now show the code, and then I welcome your
+questions."
 
 ## The three sentences that must land
 
@@ -59,7 +59,9 @@ If the panel remembers only these three, the review has worked.
 > Dr. Pulkit Dwivedi. It covers both phases.
 > **Every automated credit decision leaves a signed record the customer can contest, without re-running the model.**
 
-## Slide 2 — What you will see in 20 minutes (0:15)
+Say "Good afternoon" if your slot is after noon.
+
+## Slide 2 — What you will see in 21 minutes (0:15)
 
 > Slides first, then a live demonstration with a short code walkthrough, then the evidence, the limits and your
 > questions. **Every figure is a measurement from a committed, seeded run; none is a production claim.**
@@ -171,8 +173,8 @@ If asked here: the full statements are on Slide 31 — Theorems in full.
 
 ## Slide 14 — Technologies used (0:15)
 
-> Everything on the left runs today, with 75 passing tests. **The right-hand column is a production design target:
-> OPA and Rego, DiCE, an MLflow registry. The slice does not use them.**
+> Everything on the left runs today; the reference implementation has 75 passing tests. **The right-hand column is a
+> production design target: OPA and Rego, DiCE, an MLflow registry. The slice does not use them.**
 
 ## Slide 15 — Demonstration: twelve steps, three acts (0:25)
 
@@ -242,7 +244,8 @@ Add: "The model scores the new figures 0.895; contest still shows zero."
 
 > Promises age. If the bank tightens the FOIR cap from 0.50 to 0.40, every artifact issued under the old cap is stale. The contest that was approved a minute ago is now refused and sent to a human.
 
-Add: "The refusal names its reason, policy drift, and the cap is then restored."
+Add: "The refusal names its reason: policy drift." The amber chip and the 0.40 cap stay on screen while you talk; the
+cap goes back to 0.50 by itself when you press Right-arrow for step 10.
 
 ### Step 10 — audit: The auditor verifies, without the model (0:25)
 

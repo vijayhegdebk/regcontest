@@ -97,7 +97,42 @@ function T(s, text, o, counted) {
 const body = (s, text, o) => T(s, text, o, true);   // counts towards the slide's word budget
 const lab = (s, text, o) => T(s, text, o, false);   // diagram label, tag, heading: not counted
 
+/* The speaker script is the single source for what is said and for how long: when
+ * script/FINAL_PRESENTATION_SCRIPT.md has a block "## Slide N -- Title (m:ss)", its spoken text
+ * becomes the presenter notes of slide N and its time becomes the slide's target. The notes
+ * written in this file are the fallback for slides the script does not cover (the appendix). */
+function loadScript() {
+  const file = path.join(HERE, "..", "script", "FINAL_PRESENTATION_SCRIPT.md");
+  const out = {};
+  try {
+    const src = fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n");
+    const re = /^## Slide (\d+) \u2014 .*\((\d+):(\d\d)\)[ \t]*$/gm;
+    const heads = [];
+    let m;
+    while ((m = re.exec(src))) heads.push({ n: Number(m[1]), seconds: Number(m[2]) * 60 + Number(m[3]), end: re.lastIndex });
+    heads.forEach((h) => {
+      let rest = src.slice(h.end);
+      const stop = rest.search(/^(## |### |---[ \t]*$)/m);
+      if (stop >= 0) rest = rest.slice(0, stop);
+      const quote = rest.split("\n").filter((l) => /^>/.test(l)).map((l) => l.replace(/^>\s?/, "")).join(" ").replace(/\s+/g, " ").trim();
+      const asked = (/^If asked here:\s*(.+)$/m.exec(rest) || [])[1];
+      let notes = quote ? quote.replace(/\s*\*\*([^*]+)\*\*\s*/g, "\n>> $1\n").trim() : rest.replace(/\s+/g, " ").trim();
+      notes = notes.replace(/\n{2,}/g, "\n").replace(/`/g, "");
+      if (asked) notes += "\n[If asked here: " + asked.replace(/`/g, "").trim() + "]";
+      if (notes) out[h.n] = { seconds: h.seconds, notes };
+    });
+  } catch (e) {
+    console.warn("WARNING: speaker script not readable (" + e.message + "); using the notes built into this file.");
+  }
+  return out;
+}
+const SCRIPT = loadScript();
+const DEMO_HANDOVER = "\n[Now switch to the browser. One Right-arrow per step; each cue line is shown in the story rail and listed in demo/DEMO_PLAN.md. " +
+  "After step 12: the 90-second code walkthrough (redecision.py, then assembler.py), then back to the slides for the evidence.]";
+
 function reg(meta, s) {
+  const sc = SCRIPT[DECK.length + 1];
+  if (sc) meta = Object.assign({}, meta, { notes: sc.notes + (meta.id === "demo" ? DEMO_HANDOVER : ""), seconds: sc.seconds, from_script: true });
   cur = Object.assign({ words: 0, slide: s, light: false }, meta);
   DECK.push(cur);
   if (!meta.notes) throw new Error("no notes for " + meta.id);
@@ -124,7 +159,9 @@ function dark(meta, kicker) {
   s.background = { color: P.NAVY_DEEP };
   reg(meta, s);
   s.addShape(SH.RECTANGLE, { x: 0.7, y: 0.7, w: 0.25, h: 0.25, fill: { color: P.AMBER } });
-  lab(s, kicker, { x: 1.1, y: 0.62, w: 11.5, h: 0.4, fontSize: 14, bold: true, color: P.AMBER, charSpacing: 5, valign: "middle" });
+  lab(s, kicker, { x: 1.1, y: 0.62, w: 9.9, h: 0.4, fontSize: 14, bold: true, color: P.AMBER, charSpacing: 5, valign: "middle" });
+  s.addShape(SH.ROUNDED_RECTANGLE, { x: 11.2, y: 0.5, w: 1.43, h: 0.64, fill: { color: P.WHITE }, line: { color: P.WHITE, width: 0.5 }, rectRadius: 0.06 });
+  s.addImage({ path: path.join(HERE, "assets", "pes_logo_wordmark.png"), x: 11.34, y: 0.648, w: 1.15, h: 0.359 });
   return s;
 }
 
@@ -261,25 +298,30 @@ const ACTOR = {
   const s = dark({ id: "title", title: TITLE_LINE_1 + " " + TITLE_LINE_2, section: "Opening", pes: "Title", seconds: 20,
     notes: "Good morning. I am " + STUDENT + ", and this is the final review of my M.Tech project, RegContest, guided by " + GUIDE +
       ". It covers both phases of the project.\n>> In one sentence: every automated credit decision leaves behind a signed record that lets the customer contest it, and lets the bank re-decide that contest correctly without running the model again.\n" +
-      "I will speak for about twelve minutes on slides, give a live demonstration of about six and a half minutes on the reference implementation, and then show the two pieces of code that matter most." },
+      "I will speak for about thirteen minutes on slides, with a live demonstration of about six and a half minutes on the reference implementation and a short code walkthrough in the middle." },
     "M.TECH PROJECT · FINAL REVIEW · PHASE 1 + PHASE 2");
-  lab(s, TITLE_LINE_1 + "\n" + TITLE_LINE_2, { x: 0.7, y: 1.9, w: 12, h: 2.3, fontFace: F.H, fontSize: 38, bold: true, color: P.WHITE, lineSpacingMultiple: 1.05, valign: "middle" });
+  lab(s, TITLE_LINE_1 + "\n" + TITLE_LINE_2, { x: 0.7, y: 1.55, w: 12, h: 2.2, fontFace: F.H, fontSize: 38, bold: true, color: P.WHITE, lineSpacingMultiple: 1.05, valign: "middle" });
   lab(s, "A signed decision-time artifact lets a contested credit decision be re-decided soundly without the model; measured on a vertical slice and four credit datasets.",
-    { x: 0.7, y: 4.45, w: 11.8, h: 0.95, fontSize: 18, italic: true, color: P.ICE });
-  s.addShape(SH.LINE, { x: 0.7, y: 6.3, w: 1.2, h: 0, line: { color: P.AMBER, width: 2 } });
-  lab(s, STUDENT + " · SRN " + SRN + " · Guide: " + GUIDE + " · " + PROGRAMME + " · " + UNIVERSITY + " · " + REVIEW_DATE,
-    { x: 0.7, y: 6.45, w: 12, h: 0.55, fontSize: 13, color: P.ICE });
+    { x: 0.7, y: 3.95, w: 11.8, h: 0.95, fontSize: 18, italic: true, color: P.ICE });
+  s.addShape(SH.LINE, { x: 0.7, y: 5.5, w: 1.2, h: 0, line: { color: P.AMBER, width: 2 } });
+  [["PRESENTED BY", STUDENT, "SRN " + SRN, 0.7, 4.6], ["GUIDE", GUIDE, "", 5.6, 4.6]].forEach((c) => {
+    lab(s, c[0], { x: c[3], y: 5.66, w: c[4], h: 0.26, fontSize: 12, bold: true, color: P.AMBER, charSpacing: 2 });
+    lab(s, c[1], { x: c[3], y: 5.93, w: c[4], h: 0.44, fontFace: F.H, fontSize: 21, bold: true, color: P.WHITE, valign: "middle" });
+    if (c[2]) lab(s, c[2], { x: c[3], y: 6.38, w: c[4], h: 0.3, fontSize: 15, color: P.ICE, valign: "middle" });
+  });
+  lab(s, PROGRAMME + " · " + UNIVERSITY + " · Final review, " + REVIEW_DATE, { x: 0.7, y: 6.82, w: 11.9, h: 0.32, fontSize: 14, color: P.ICE, valign: "middle" });
 }
 
 /* ================================================================================================
  * 2. AGENDA
  * ============================================================================================== */
 {
-  const s = light({ id: "agenda", title: "What you will see in 20 minutes", sub: "Six blocks; the longest is the live demonstration on the reference implementation.",
+  const s = light({ id: "agenda", title: "What you will see in 21 minutes", sub: "Six blocks; the longest is the live demonstration on the reference implementation, with a short code walkthrough.",
     section: "Opening", pes: "Agenda", seconds: 25,
-    notes: "Here is the plan for the next twenty minutes. Two minutes on the problem and the gap in the literature. Five on the idea and the design. Two and a half on why the mechanism is sound. Then six and a half minutes of live demonstration, three minutes of measured evidence, and one minute on limits and the close. After that I will walk through two short pieces of code and take questions.\n" +
+    notes: "Here is the plan for the next twenty-one minutes: the problem and the gap, the idea and the design, why the mechanism is sound, then a live demonstration with a short code walkthrough, the measured evidence, and the limits. After that I will take questions.\n" +
       ">> Every figure you will see is a measurement from a committed, seeded run. None of them is a production-performance claim, and I will say which evidence base each one comes from." });
-  const blocks = [["Problem and gap", 2], ["The idea and the design", 5], ["How it is proved", 2.5], ["Live demonstration", 6.5], ["Evidence", 3], ["Limits and close", 1]];
+  // minutes per block, as budgeted in script/FINAL_PRESENTATION_SCRIPT.md (slides 1-5, 6-9, 10-14, 15 + demo + code, 16-18, 19-22)
+  const blocks = [["Problem and gap", 2.5], ["The idea and the design", 3], ["Proof, data and tools", 3], ["Live demonstration and code", 8.5], ["Evidence", 2], ["Limits and close", 2]];
   const total = blocks.reduce((a, b) => a + b[1], 0);
   const w = (CW - 5 * 0.15) / 6;
   let sx = X0;
@@ -295,7 +337,7 @@ const ACTOR = {
     lab(s, String(b[1]), { x: sx, y: 4.55, w: sw, h: 0.42, fontSize: 12, bold: true, color: demo ? P.WHITE : P.NAVY, align: "center", valign: "middle" });
     sx += sw;
   });
-  lab(s, "Time in proportion (minutes). Code walkthrough and questions follow.", { x: X0, y: 5.02, w: CW, h: 0.28, fontSize: 12, italic: true, color: P.MUTED });
+  lab(s, "Time in proportion (minutes). Questions follow: about nine minutes.", { x: X0, y: 5.02, w: CW, h: 0.28, fontSize: 12, italic: true, color: P.MUTED });
   card(s, X0, 5.6, CW, 0.95, {});
   body(s, "Every figure is a measurement from a committed, seeded run — never a production-performance claim.",
     { x: X0 + 0.3, y: 5.6, w: CW - 0.5, h: 0.95, fontFace: F.H, fontSize: 18, italic: true, color: P.NAVY, valign: "middle" });
@@ -675,14 +717,14 @@ const ACTOR = {
  * 14. TECHNOLOGIES USED
  * ============================================================================================== */
 {
-  const s = light({ id: "technologies", title: "Technologies used", sub: "What runs in the reference implementation today, and what is a production design target only.",
+  const s = light({ id: "technologies", title: "Technologies used", sub: "What this project runs today, and what is only a production design target.",
     section: "The idea and the design", pes: "Technologies used", seconds: 25,
     notes: "The technology, briefly. Everything on the left runs today: Python with pydantic for the typed artifact, FastAPI for the service, XGBoost with monotone constraints, Ed25519 signatures, a SHA-256 Merkle tree, Pedersen commitments with sigma-protocol range proofs written in pure Python, pytest with " + N("repo.tests_passed") + " passing tests, and Lean 4 for the box-soundness proof.\n" +
       ">> The right-hand column is a production design target and is not in the slice: OPA and Rego, DiCE, an MLflow registry and a write-once artifact store. The slice uses its own counterfactual search, a declarative policy bundle and a pinned model file." });
   label(s, X0, 1.58, 6, "RUNS TODAY", P.GREEN_D);
   const run = [["Python 3.10", "one readable codebase"], ["pydantic", "typed artifact schema"], ["FastAPI / uvicorn", "small HTTP service"], ["XGBoost, monotone constraints", "provable score ordering"],
     ["Ed25519 (cryptography)", "fast signed envelope"], ["SHA-256 Merkle tree", "disclose one field"], ["Pedersen commitments, sigma-protocol range proofs", "hide contested values"],
-    ["pytest", N("repo.tests_passed") + " tests pass"], ["Lean 4", "machine-checked box soundness"], ["React / Vite portal", "three-role web portal"], ["Plain-JS story demo", "today's live demonstration"]];
+    ["pytest", N("repo.tests_passed") + " tests pass"], ["Lean 4", "box-soundness proof, four-dataset track"], ["React / Vite portal", "three-role web portal"], ["Plain-JS story demo", "today's live demonstration"]];
   const w = 1.9, g = 0.12, h = 1.42;
   run.forEach((t, i) => {
     const x = X0 + (i % 4) * (w + g), y = 1.92 + Math.floor(i / 4) * (h + g);
@@ -934,9 +976,9 @@ const ACTOR = {
  * ============================================================================================== */
 {
   const bib = N("repo.bibliography_entries");
-  const s = light({ id: "references", title: "References", sub: "IEEE style · full bibliography (" + bib + " entries) in the Phase-2 report",
+  const s = light({ id: "references", title: "References", sub: "IEEE style · the journal manuscript carries the full bibliography (" + bib + " entries)",
     section: "Limits and close", pes: "References", seconds: 0,
-    notes: "These are the ten references the slides rely on, in IEEE style. The full bibliography, with " + bib + " entries, is in the Phase-2 report. References one to three are the bank-side governance frameworks, four and five the contestability requirements, six and seven recourse and counterfactual explanations, eight the model, and nine and ten the regulation. >> I do not present this slide; it is here for the record and for questions." });
+    notes: "These are the ten references the slides rely on, in IEEE style. The full bibliography, with " + bib + " entries, is in the journal manuscript; the Phase-2 report has its own reference list. References one to three are the bank-side governance frameworks, four and five the contestability requirements, six and seven recourse and counterfactual explanations, eight the model, and nine and ten the regulation. >> I do not present this slide; it is here for the record and for questions." });
   const refs = [
     "[1] L. Szpruch, A. Sudjianto, T. Bhatti, G. Ang, “Scalable runtime governance for agentic AI in financial services,” SSRN 6567199, 2026.",
     "[2] C. L. Wang, T. Singhal, A. Kelkar, J. Tuo, “MI9: An integrated runtime governance framework for agentic AI,” arXiv:2508.03858, 2025.",
@@ -1097,7 +1139,7 @@ DECK.forEach((d, i) => {
   if (d.light) d.slide.addText(d.n + " / " + TOTAL, { x: 11.13, y: 7.08, w: 1.5, h: 0.26, fontFace: F.B, fontSize: 12, color: P.MUTED, align: "right", margin: 0, valign: "top" });
 });
 const index = DECK.map((d) => ({ n: d.n, id: d.id, title: d.title, section: d.section, pes_heading: d.pes, seconds: d.seconds, notes: d.notes,
-  body_words: d.words, notes_words: wc(d.notes), appendix: d.section === "Appendix" }));
+  body_words: d.words, notes_words: wc(d.notes), notes_from_script: !!d.from_script, appendix: d.section === "Appendix" }));
 fs.writeFileSync(path.join(HERE, "slide_index.json"), JSON.stringify(index, null, 2) + "\n");
 
 const out = path.join(HERE, OUT_NAME);
@@ -1105,9 +1147,10 @@ pres.writeFile({ fileName: out }).then(() => {
   const main = index.filter((d) => !d.appendix);
   console.log("n   id                      sec  body  notes");
   index.forEach((d) => console.log(String(d.n).padEnd(3), d.id.padEnd(24), String(d.seconds).padStart(3), String(d.body_words).padStart(5), String(d.notes_words).padStart(6),
-    (!d.appendix && d.body_words > 70 ? "  <-- over 70 body words" : "") + (!d.appendix && (d.notes_words < 60 || d.notes_words > 110) ? "  <-- notes outside 60-110 words" : "")));
+    (!d.appendix && d.body_words > 70 ? "  <-- over 70 body words" : "") + (!d.appendix && !d.notes_from_script ? "  <-- notes NOT taken from the speaker script" : "")));
   const secs = main.reduce((a, d) => a + d.seconds, 0);
   console.log("\n" + index.length + " slides (" + main.length + " main, " + (index.length - main.length) + " appendix); speaking time on slides " + secs + " s = " + (secs / 60).toFixed(1) + " min");
+  console.log("presenter notes and timings taken from script/FINAL_PRESENTATION_SCRIPT.md for " + index.filter((d) => d.notes_from_script).length + " slides");
   console.log("story steps from: " + STORY.source + "; demo screenshots found: " + N_SHOTS + " of 12");
   console.log(USED.size + " of " + Object.keys(SNAP.entries).length + " snapshot figures used");
   console.log("wrote " + path.relative(process.cwd(), out));

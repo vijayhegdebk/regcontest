@@ -192,8 +192,9 @@ Point to: Slide 14.
 
 **22. What does RBI section 6 require, and how is it "enforced in code"?**
 I map section 6 of the Digital Lending Guidelines to five obligations that an artifact must cover, and the assembler
-refuses to emit an artifact whose mapping is incomplete: the decision is downgraded to manual review instead. In the
-committed evaluation, 361 of 361 artifacts were fully covered. The auditor's check in the demo recomputes this from the
+refuses to emit an artifact whose mapping is incomplete: it raises, and no partial artifact is released. By design such a
+case goes to manual review; in the reference implementation the service answers "artifact refused". In the committed
+evaluation, 361 of 361 artifacts were fully covered. The auditor's check in the demo recomputes this from the
 artifact alone.
 Point to: Slide 32 — RBI Digital Lending section 6 mapping; demo step 10 (5 of 5);
 `regcontest/assembler.py` `generate_artifact()` line 48; `regcontest/regulation.py` `assert_coverage()`.
@@ -249,7 +250,8 @@ Point to: demo step 5; Slide 20.
 **30. What exactly did the officer's re-assessment do?**
 It ran the full pipeline on the contested values, and that path does call the model: the score was 0.895, above the
 approval cutoff of 0.50, so the decision was approved. A new signed artifact was issued that supersedes the old one, and
-the officer recorded the decision. That model call is counted under officer re-assessment; the contest counter stays at 0.
+the officer recorded the decision. That model call is counted separately, under "at officer review" in the top bar; the
+contest counter stays at 0.
 Point to: demo step 8; `POST /demo/api/reassess` in `demo/server/demo_server.py`.
 
 **31. What if the server dies now?**
@@ -314,8 +316,8 @@ sides, on every page including the title page. The LaTeX and Word versions of th
 Point to: the Phase-2 final report, any page.
 
 **39. Is the table of contents hyperlinked, and how does a reader get from a citation to the reference?**
-Yes. Every entry in the table of contents, the list of figures and the list of tables links to its section, and the PDF
-has bookmarks. Every in-text citation number links to its entry in the bibliography, so a reader can go from a claim to
+Yes. The entries in the table of contents, the list of figures and the list of tables link to their sections, and the
+PDF has bookmarks. In-text citation numbers link to their entries in the bibliography, so a reader can go from a claim to
 its source in one click.
 Point to: the Phase-2 final report PDF, contents page; Slide 23 — References.
 

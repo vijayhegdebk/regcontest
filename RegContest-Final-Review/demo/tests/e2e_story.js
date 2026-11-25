@@ -161,13 +161,15 @@ async function newPage(browser, problems) {
       const kinds = c && c.res.drift ? c.res.drift.findings.map((f) => f.kind).sort().join(',') : '';
       const chip = await text('policy-chip');
       const ok = !!c && c.res.result === 'escalated' && c.res.model_calls === 0 && kinds === 'clause_threshold_drift,policy_bundle_drift' &&
-        s.policy.is_shipped_policy === true && /0\.50/.test(chip) && !/changed/.test(chip) && (await text('count-contest')) === '0';
+        s.policy.is_shipped_policy === false && /0\.40/.test(chip) && /changed/.test(chip) && (await text('count-contest')) === '0';
       return [ok, `replay ${c ? c.res.result : 'missing'} [${kinds}], policy chip "${chip}"`];
     },
     audit: async () => {
       const valid = await attr('audit-result', 'data-valid');
       const rows = await page.$$eval('.rbi tbody tr td.is-ok', (els) => els.length);
-      return [valid === 'true' && rows === 5, `artifact valid ${valid}, RBI section 6 rows satisfied ${rows}/5`];
+      const s = await state(), chip = await text('policy-chip');
+      const restored = s.policy.is_shipped_policy === true && /0\.50/.test(chip) && !/changed/.test(chip);
+      return [valid === 'true' && rows === 5 && restored, `artifact valid ${valid}, RBI section 6 rows satisfied ${rows}/5, policy chip back to "${chip}"`];
     },
     tamper: async () => {
       const s = await state(), t = s.audit.tamperRes && s.audit.tamperRes.res;

@@ -64,6 +64,8 @@ The script's time budget: slides 12:30, demo 6:30, code 1:30, close 0:30, questi
   source file and the JSON path. The builder stops if a figure id is missing. The script and the Q&A quote the same
   figures with the same rounding as the slides. To change a number, regenerate the snapshot
   (`deck/snapshot_numbers.py`), rebuild the deck, then search the two documents in `script/` for the old value.
+- **Words and timings.** The presenter notes of the 23 main slides and their target times are taken by the deck builder
+  from `script/FINAL_PRESENTATION_SCRIPT.md`. Change a sentence there, rebuild the deck, and the notes follow.
 - **Story steps.** The twelve steps (id, title, cue line, target seconds) are defined once, in
   `demo/ui/js/rc.story.js`. The deck's backup slides parse them from that file; the script and the demo plan quote the
   cue lines exactly. If a cue line changes, update `script/FINAL_PRESENTATION_SCRIPT.md` ("Live demonstration") and the

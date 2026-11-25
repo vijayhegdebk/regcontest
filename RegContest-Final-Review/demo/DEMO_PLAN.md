@@ -88,7 +88,7 @@ controls. Do not click inside the panes while a step is playing; wait for the Ne
 | Step 6 — redecide | 3:15 | RegContest runtime | Right-arrow | Approved, in about a millisecond, and the model was not called. Her new position is at least as good as a point the model already scored 0.525 at decision time. Because the model is monotone, that is a proof, not a prediction. | Five checks pass; the number line with the bound at 0.525 right of the 0.50 cutoff; APPROVED; "0 at contest" | Sound model-free re-decision (Theorem 1) | Slide 10 |
 | Step 7 — escalate | 3:50 | Customer, runtime, then the bank | Right-arrow | Now a different claim: her credit score has improved to 760. No certificate lies along that axis, so nothing can be proven. The runtime does not guess. It hands the case to a human, with the reason attached. | The proven range starts at 0.142 with no upper bound and crosses both cutoffs; ESCALATED; the case appears in the work queue | Correctly or not at all (Theorem 2) | Slide 10, Slide 20 |
 | Step 8 — officer | 4:30 | Bank officer | Right-arrow | The loan officer runs the full pipeline on the new figures. This path does call the model; it approves, and a fresh signed artifact replaces the old one. A human decides exactly where the mathematics stops. | The officer's case file; the model scores 0.895; APPROVED; the decision is recorded; the phone shows the result | Escalation goes to the full pipeline and a human; the model call is counted separately | Slide 9 |
-| Step 9 — drift | 5:10 | Policy desk, then the runtime | Right-arrow | Promises age. If the bank tightens the FOIR cap from 0.50 to 0.40, every artifact issued under the old cap is stale. The contest that was approved a minute ago is now refused and sent to a human. | The policy desk; the chip in the top bar turns amber for a few seconds; the drift check stops the replay; the cap is restored to 0.50 | Stale artifacts are never replayed | Slide 12 |
+| Step 9 — drift | 5:10 | Policy desk, then the runtime | Right-arrow | Promises age. If the bank tightens the FOIR cap from 0.50 to 0.40, every artifact issued under the old cap is stale. The contest that was approved a minute ago is now refused and sent to a human. | The policy desk with the cap at 0.40; the chip in the top bar turns amber and stays amber; the drift check stops the replay and names the two drift findings | Stale artifacts are never replayed | Slide 12 |
 | Step 10 — audit | 5:35 | Auditor | Right-arrow | An auditor needs neither the model nor the bank's word. Signature, derivation completeness, RBI section 6 coverage and the Merkle root all verify from the artifact alone. | Four checks pass; the RBI section 6 table shows 5 of 5 | Third-party verification without the model; regulation bound in code | Slide 9, Slide 32 |
 | Step 11 — tamper | 6:10 | Auditor | Right-arrow | Change one field and verification fails. And the bank can disclose a single field, only the decision, with a proof, revealing nothing else. | "rejected" changed to "approved": signature and Merkle root fail; the disclosed field verifies; the forged value fails | Tamper evidence and selective disclosure | Slide 12 |
 | Step 12 — close | 6:30 | Everyone | Right-arrow | Everything on the left came from the system running in front of you. The middle column is the committed evaluation run. The right column is what this project has not done. | The scoreboard: "Live, this session"; "Measured in the committed evaluation run"; "Not done, and not claimed" | Live values, committed values and gaps are kept apart | Slide 16, Slide 20 |
@@ -106,14 +106,19 @@ measured time. This is the centre of the whole review; pause for two seconds bef
 that crosses both cutoffs, then at the new item in the work queue. In step 8 point at the score the officer obtained and at
 the counter in the top bar: the contest figure is still 0.
 
-**Act 3, trust (steps 9–12).** In step 9 the amber chip is short-lived (the story restores the cap about four seconds after
-the replay), so say "the chip has turned amber" as it happens, then point at the refusal in the middle pane, which stays.
-In step 10 point at the four ticks, then the 5 of 5. In step 11 point at the two failed checks, then at the disclosed
+**Act 3, trust (steps 9–12).** In step 9 point at three things, which all stay on screen for as long as you talk: the
+amber chip in the top bar ("FOIR cap 0.40 - changed for this demo"), the stale artifacts listed on the policy desk, and
+the refusal in the middle pane. The cap goes back to 0.50 by itself: the first thing step 10 does is press "Restore 0.50"
+for you, and the chip turns back. In step 10 point at the four ticks, then the 5 of 5. In step 11 point at the two failed checks, then at the disclosed
 field. In step 12 run the mouse down the left column, then stop on the right column and say nothing for a moment.
 
 Known behaviour to be ready for:
-- The counter beside "officer re-assessment" counts model calls, not re-assessments. In step 8 it shows 1. After a
-  re-assessment that ends in a rejection it is larger, because the pipeline then also builds counterfactuals and certificates.
+- The third counter in the top bar, "at officer review", counts the model calls made by the officer's full
+  re-assessment. In step 8 it shows 1. After a re-assessment that ends in a rejection it is larger, because the pipeline
+  then also builds counterfactuals and certificates.
+- If you stop on step 9 and take a question, the bank stays on the tightened 0.40 cap. Any step you run next restores
+  0.50 first, so the rest of the story is not affected; applications you submit by hand while the chip is amber are
+  decided under the 0.40 cap.
 - Timings are measured live and differ slightly on every run. Say "about a millisecond", never a fixed figure.
 - Decision ids are random on every run.
 - Reloading the page (F5) keeps the story where it was. If the console window was closed and the server restarted, the

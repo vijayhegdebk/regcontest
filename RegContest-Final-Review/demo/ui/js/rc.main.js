@@ -54,7 +54,7 @@
       '<div class="ctr"><b data-testid="count-decision">' + c.decision + '</b><span>at decision</span></div>' +
       '<div class="' + RC.cls('ctr ctr-star', pulse && 'is-pulse') + '"><b data-testid="count-contest">' + c.contest + '</b><span>at contest' +
       (c.contests ? ' (' + RC.plural(c.contests, 'contest') + ')' : '') + '</span></div>' +
-      (c.reassessments ? '<div class="ctr ctr-officer"><b data-testid="count-officer">' + c.officer + '</b><span>officer re-assessment</span></div>' : '') + '</div>' +
+      (c.reassessments ? '<div class="ctr ctr-officer"><b data-testid="count-officer">' + c.officer + '</b><span>at officer review</span></div>' : '') + '</div>' +
       '<button class="tb-menu" data-act="menu-toggle" title="Menu">' + RC.icon('menu') + '</button>';
     if (ui.menu) {
       html += '<div class="menu">' +

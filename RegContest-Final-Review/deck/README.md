@@ -6,8 +6,8 @@
 | `build_final_review_deck.js` | The builder (pptxgenjs 3.12, `LAYOUT_WIDE`); self-contained |
 | `numbers.json` | Every measured figure the deck shows, with its source file and key |
 | `snapshot_numbers.py` | Reads the committed result files and writes `numbers.json` |
-| `slide_index.json` | Written by the builder: `n, id, title, section, pes_heading, seconds, notes, body_words, notes_words, appendix` per slide |
-| `assets/` | PES logo (word mark used top-right on light slides) |
+| `slide_index.json` | Written by the builder: `n, id, title, section, pes_heading, seconds, notes, body_words, notes_words, notes_from_script, appendix` per slide |
+| `assets/` | PES logo (word mark, top-right on every slide; on a white plate on the three dark slides) |
 
 ## Rebuild
 
@@ -19,8 +19,16 @@ node   RegContest-Final-Review/deck/build_final_review_deck.js
 ```
 
 The builder prints one line per slide (seconds, body words, notes words) and flags a main slide with more
-than 70 body words or with notes outside 60-110 words. It stops with an error if a figure id is missing
-from `numbers.json` or if any text is set under 12 pt.
+than 70 body words or whose notes were not taken from the speaker script. It stops with an error if a
+figure id is missing from `numbers.json` or if any text is set under 12 pt.
+
+## Presenter notes and timings come from the speaker script
+
+`../script/FINAL_PRESENTATION_SCRIPT.md` is the single source for what is said. For every block
+`## Slide N — Title (m:ss)` in it, the builder uses the quoted text as the presenter notes of slide N
+(the bold sentence is marked `>>`) and the time in the heading as the slide's target in
+`slide_index.json`. So: change the words in the script, then rebuild the deck. The notes written inside
+the builder are only the fallback for slides the script does not cover (the appendix).
 
 ## Where the numbers come from
 
@@ -52,8 +60,9 @@ The constants at the top of `build_final_review_deck.js`:
   claimed). Change it only when the facts change.
 - `DEMO_URL`
 
-Slide text and speaker notes live in the numbered blocks below the constants, one block per slide.
-Edit, then rebuild; do not edit the `.pptx` by hand, because the next rebuild overwrites it.
+Slide text lives in the numbered blocks below the constants, one block per slide; what is said on a main
+slide lives in the speaker script (see above). Edit, then rebuild; do not edit the `.pptx` by hand,
+because the next rebuild overwrites it.
 
 ## Demo screenshots (backup slides)
 

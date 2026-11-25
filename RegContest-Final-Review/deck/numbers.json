@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "generated_at": "2026-11-24T20:07:14+00:00",
-  "commit": "70fce56",
+  "generated_at": "2026-11-25T04:10:48+00:00",
+  "commit": "0407173",
   "generator": "RegContest-Final-Review/deck/snapshot_numbers.py",
   "evidence_bases": {
     "vertical_slice": "regcontest-vertical-slice/ and data/ -- M.Tech reference implementation; synthetic applicants; single process. This is what the live demo runs.",
@@ -1379,6 +1379,14 @@
       "json_path": "file exists",
       "note": "Lean 4 development of the idealised integer box-soundness theorem (does not verify the Python implementation)"
     },
+    "repo.tests_collected": {
+      "value": 75,
+      "unit": "tests",
+      "evidence_base": "repo_fact",
+      "source_file": "regcontest-vertical-slice/tests",
+      "json_path": "pytest --collect-only -q  ('N tests collected')",
+      "note": "tests collected in the reference implementation on 2026-11-24"
+    },
     "repo.tests_passed": {
       "unit": "tests",
       "evidence_base": "repo_fact",
@@ -1394,14 +1402,6 @@
       "value": 0,
       "json_path": "pytest -q  ('N failed' + 'N errors')",
       "note": "full suite run on 2026-11-24"
-    },
-    "repo.tests_collected": {
-      "value": 75,
-      "unit": "tests",
-      "evidence_base": "repo_fact",
-      "source_file": "regcontest-vertical-slice/tests",
-      "json_path": "pytest --collect-only -q  ('N tests collected')",
-      "note": "tests collected in the reference implementation on 2026-11-24"
     }
   }
 }

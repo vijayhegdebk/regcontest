@@ -269,6 +269,7 @@
       RC.state.update(function (x) { x.policy = res; });
     });
   }
+  bank.setPolicy = setPolicy;
   RC.on('policy-tighten', function () { return setPolicy(0.4); });
   RC.on('policy-restore', function () {
     var p = st().policy || {};
