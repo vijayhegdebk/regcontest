@@ -38,6 +38,7 @@ Re-decisioning, when the customer submits evidence, is processed deterministical
 ├── regcontest-vertical-slice/         # THE reference implementation (Phase-1 + Phase-2, runnable)
 ├── RegContest-Phase1/                 # Phase-1 deliverables: report, journal draft, review packages, ESA prep
 ├── RegContest-Phase2/                 # Phase-2 docs: PHASE2.md traceability (ESA item → code → evidence), E7 protocol
+├── RegContest-Final-Review/           # Final review (Nov 2026): whole-project deck, speaker script + Q&A, story demo
 ├── data/                              # Dataset work: synthetic generator, Kaggle backbone, fidelity validation
 ├── docs/                              # Long-form documentation rendered in the UI
 ├── design/
@@ -71,6 +72,7 @@ Each top-level directory has its own README explaining what lives there and how 
 - **Reference implementation (runnable)**: [`regcontest-vertical-slice/`](regcontest-vertical-slice/) — `make demo` / `make eval` / `make test`
 - **Phase-2 traceability**: [`RegContest-Phase2/PHASE2.md`](RegContest-Phase2/PHASE2.md)
 - **Phase-1 deliverables index**: [`RegContest-Phase1/FINAL_DELIVERABLES.md`](RegContest-Phase1/FINAL_DELIVERABLES.md)
+- **Final review package (deck, script, Q&A, live story demo)**: [`RegContest-Final-Review/`](RegContest-Final-Review/README.md) — start the demo with `RegContest-Final-Review/demo/start_demo.bat`
 - **Zeroth review deck**: [`presentations/zeroth_review/RegContest_Zeroth_Review.pptx`](presentations/zeroth_review/RegContest_Zeroth_Review.pptx)
 - **End-to-end user journey (demo UI)**: [`webapp/`](webapp/) — see [Demo section](webapp/README.md#demo-section-needs-the-backend-running). Needs two terminals: `make serve` in `regcontest-vertical-slice/`, then `npm run dev` in `webapp/`; open <http://localhost:5180/#/demo/journey>
 - **Superseded UI**: [`legacy/ui/`](legacy/ui/) — the original workspace UI, replaced by `webapp/`

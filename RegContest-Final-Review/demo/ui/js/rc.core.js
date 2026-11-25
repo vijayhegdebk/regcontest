@@ -18,6 +18,25 @@
     replay: qs.get('replay') === '1' || typeof window.RC_REPLAY !== 'undefined',
     notes: qs.get('notes') !== '0'                // presenter cue visible at start
   };
+  RC.params = RC.opts;                            // the name rc.api.js and rc.state.js use
+
+  /** Icons and logos are built as trusted HTML strings (see rc.icons.js). */
+  RC.raw = function (html) { return String(html); };
+
+  RC.json = {
+    clone: function (v) { return v === undefined ? undefined : JSON.parse(JSON.stringify(v)); },
+    /** Canonical JSON: object keys sorted, so equal request bodies compare equal. */
+    canon: function canon(v) {
+      if (v === null || v === undefined || typeof v !== 'object') return JSON.stringify(v === undefined ? null : v);
+      if (Array.isArray(v)) return '[' + v.map(canon).join(',') + ']';
+      var keys = Object.keys(v).sort(), out = [];
+      for (var i = 0; i < keys.length; i++) {
+        if (v[keys[i]] === undefined) continue;
+        out.push(JSON.stringify(keys[i]) + ':' + canon(v[keys[i]]));
+      }
+      return '{' + out.join(',') + '}';
+    }
+  };
 
   // ------------------------------------------------------------------ strings
   var ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -173,6 +192,35 @@
     employment_tenure_months: 'Length of employment'
   };
 
+  // The paths a contest can take, in the words each audience reads.
+  var KIND = {
+    approved: { tone: 'ok', verdict: 'APPROVED', sub: 'guaranteed by the signed certificates',
+      queue: 'approved from the artifact', customer: '' },
+    rejected_bound: { tone: 'bad', verdict: 'REJECTED', sub: 'guaranteed: this change is provably not enough',
+      queue: 'rejected from the artifact',
+      customer: 'Your signed decision record proves that the score stays below the bank\'s cutoff even with this change.' },
+    rejected_policy: { tone: 'bad', verdict: 'REJECTED', sub: 'certain: the hard policy clause is still violated',
+      queue: 'rejected by the hard policy clause',
+      customer: 'With this change your obligations would still be above the bank\'s limit, which declines the application on its own.' },
+    review_band: { tone: 'warn', verdict: 'MANUAL REVIEW', sub: 'the proven score range lies between the two cutoffs',
+      queue: 'the proven score range lies between the cutoffs',
+      customer: 'The proven score lies in the band where a loan officer decides.' },
+    esc_bounds: { tone: 'warn', verdict: 'ESCALATED', sub: 'to a loan officer: the signed bounds do not pin a decision band',
+      queue: 'the signed score bounds do not pin a decision band',
+      customer: 'Your signed decision record cannot prove the outcome of this change either way, so a loan officer has to run the full assessment.' },
+    esc_stale: { tone: 'warn', verdict: 'ESCALATED', sub: 'to a loan officer: the artifact is stale and is not replayed',
+      queue: 'the artifact is stale after a policy change',
+      customer: 'The bank\'s policy has changed since your decision record was issued, so it is not used to re-decide automatically.' },
+    esc_region: { tone: 'warn', verdict: 'ESCALATED', sub: 'to a loan officer: the change is outside the re-decidable region',
+      queue: 'the change is outside the re-decidable region',
+      customer: 'This kind of change is not covered by your signed decision record.' },
+    esc_signature: { tone: 'warn', verdict: 'ESCALATED', sub: 'to a loan officer: the artifact signature did not verify',
+      queue: 'the artifact signature did not verify',
+      customer: 'The decision record could not be verified.' },
+    esc_other: { tone: 'warn', verdict: 'ESCALATED', sub: 'to a loan officer',
+      queue: 'the runtime could not decide', customer: 'This could not be decided automatically.' }
+  };
+
   RC.words = {
     short: function (feature) { return SHORT_LABEL[feature] || String(feature); },
     noun: function (feature) { return NOUN[feature] || String(feature); },
@@ -197,13 +245,42 @@
       if (feature === 'foir') return Number(v).toFixed(3);
       return String(v);
     },
+    /** Customer wording, upper-case verdict and tone of a decision or contest result. */
     decision: function (d) {
-      if (d === 'approved') return 'Approved';
-      if (d === 'rejected') return 'Not approved';
-      if (d === 'manual_review') return 'Under review by a loan officer';
-      if (d === 'escalated') return 'With a loan officer';
-      return String(d || '');
+      if (d === 'approved') return { label: 'Approved', upper: 'APPROVED', tone: 'ok' };
+      if (d === 'rejected') return { label: 'Not approved', upper: 'REJECTED', tone: 'bad' };
+      if (d === 'manual_review') return { label: 'Under review by a loan officer', upper: 'MANUAL REVIEW', tone: 'warn' };
+      if (d === 'escalated') return { label: 'With a loan officer', upper: 'ESCALATED', tone: 'warn' };
+      return { label: String(d || ''), upper: String(d || '').toUpperCase(), tone: 'warn' };
     },
+    pretty: function (feature) {
+      var s = String(feature || '').replace(/_/g, ' ');
+      return s.charAt(0).toUpperCase() + s.slice(1);
+    },
+    /** One proposed change, compactly: "Existing EMIs Rs. 14,000 to Rs. 9,800". */
+    changeShort: function (ch) {
+      var known = !!SHORT_LABEL[ch.feature];
+      var name = known ? SHORT_LABEL[ch.feature] : RC.words.pretty(ch.feature);
+      if (!known) return name + ' (not an input of this product)';
+      var from = (ch.from === null || ch.from === undefined) ? '' : RC.words.value(ch.feature, ch.from) + ' to ';
+      return name + ' ' + from + RC.words.value(ch.feature, ch.to);
+    },
+    /** Which path a contest took through the runtime, from the server's checks. */
+    contestKind: function (res) {
+      if (!res) return 'esc_other';
+      var checks = res.checks || [], failed = null, i;
+      for (i = 0; i < checks.length; i++) if (checks[i].status === 'fail') { failed = checks[i]; break; }
+      if (res.result === 'approved') return 'approved';
+      if (res.result === 'rejected') return (failed && failed.id === 'policy') ? 'rejected_policy' : 'rejected_bound';
+      if (res.result === 'manual_review') return 'review_band';
+      if (failed && failed.id === 'drift') return 'esc_stale';
+      if (failed && failed.id === 'region') return 'esc_region';
+      if (failed && failed.id === 'bounds') return 'esc_bounds';
+      if (failed && failed.id === 'signature') return 'esc_signature';
+      return 'esc_other';
+    },
+    kindOf: function (kind) { return KIND[kind] || KIND.esc_other; },
+    kind: function (res) { return RC.words.kindOf(RC.words.contestKind(res)); },
     decisionUpper: function (d) {
       if (d === 'approved') return 'APPROVED';
       if (d === 'rejected') return 'REJECTED';

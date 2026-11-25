@@ -1,1 +1,73 @@
-<!doctype html><title>placeholder</title>
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RegContest story demo - Meridian Retail Bank (fictional)</title>
+<link rel="stylesheet" href="ui/app.css">
+<style>
+  /* Shown only when the page cannot start (no server, no recording). Inline on
+     purpose: it must work even when app.css and the scripts cannot be loaded. */
+  #fatal { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center;
+    background: #081834; color: #fff; font: 16px/1.5 'Segoe UI', Calibri, system-ui, Arial, sans-serif;
+    opacity: 0; pointer-events: none; animation: fatal-in 0.3s linear 2.5s forwards; }
+  #fatal.is-now { animation: none; opacity: 1; pointer-events: auto; }
+  #fatal[hidden] { display: none; }
+  #fatal .fatal-box { max-width: 640px; padding: 32px 36px; background: #0F2447; border: 1px solid #2B4170; border-radius: 14px; }
+  #fatal h1 { font: 26px Georgia, 'Times New Roman', serif; margin: 0 0 12px; color: #F2A341; }
+  #fatal code { font: 14px Consolas, 'Courier New', monospace; background: #081834; padding: 2px 6px; border-radius: 4px; color: #CADCFC; }
+  #fatal p { margin: 0 0 12px; }
+  #fatal .fatal-detail { color: #CADCFC; font-size: 14px; margin: 0; }
+  @keyframes fatal-in { to { opacity: 1; pointer-events: auto; } }
+</style>
+</head>
+<body>
+<div id="app" class="app is-loading">
+  <header id="topbar" class="topbar"></header>
+  <aside id="rail" class="rail"></aside>
+  <main id="stage" class="stage">
+    <section class="pane pane-customer" data-pane="customer" data-testid="pane-customer">
+      <div id="head-customer"></div>
+      <div class="pane-body pane-body-phone">
+        <div class="phone">
+          <div class="phone-ear"></div>
+          <div id="phone-screen" class="phone-screen scroller"></div>
+        </div>
+      </div>
+    </section>
+    <section class="pane pane-engine" data-pane="engine" data-testid="pane-engine">
+      <div id="head-engine"></div>
+      <div id="engine-body" class="pane-body scroller"></div>
+    </section>
+    <section class="pane pane-bank" data-pane="bank" data-testid="pane-bank">
+      <div id="bank-head"></div>
+      <div id="bank-body" class="pane-body scroller"></div>
+    </section>
+    <div id="overlay"></div>
+  </main>
+  <footer class="footer">Demonstration only. Meridian Retail Bank is fictional; applicants are synthetic. Timings are measured live on this machine.</footer>
+</div>
+<div id="modal-root"></div>
+<div id="toast-root" class="toast-root"></div>
+<div id="fatal">
+  <div class="fatal-box">
+    <h1>The demo is not running yet</h1>
+    <p>This page needs the demo server. Start it with <code>start_demo.bat</code> (Windows) or <code>start_demo.sh</code>
+      in the <code>demo</code> folder; the browser then opens the story at <code>http://127.0.0.1:8000/</code>.</p>
+    <p>No server available? Open <code>offline/RegContest_Final_Demo_Offline.html</code> instead: it replays a recorded
+      run and needs nothing else.</p>
+    <p class="fatal-detail" id="fatal-detail"></p>
+  </div>
+</div>
+<script src="ui/js/rc.core.js"></script>
+<script src="ui/js/rc.icons.js"></script>
+<script src="ui/js/rc.api.js"></script>
+<script src="ui/js/rc.state.js"></script>
+<script src="ui/js/rc.story.js"></script>
+<script src="ui/js/rc.customer.js"></script>
+<script src="ui/js/rc.engine.js"></script>
+<script src="ui/js/rc.bank.js"></script>
+<script src="ui/js/rc.audit.js"></script>
+<script src="ui/js/rc.main.js"></script>
+</body>
+</html>

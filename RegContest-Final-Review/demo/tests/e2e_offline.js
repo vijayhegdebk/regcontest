@@ -1,0 +1,95 @@
+#!/usr/bin/env node
+/* End-to-end check of the OFFLINE replay file (no server, network off).
+ *
+ *   node tests/e2e_offline.js [offlineFile]
+ *        default ../offline/RegContest_Final_Demo_Offline.html
+ *
+ * Part A  runs tests/e2e_story.js against the file: the same twelve story assertions as
+ *         the live test, the REPLAY badge, the recorded explorations, and the calm toast
+ *         for an action that is not in the recording.
+ * Part B  uses the file the way a presenter would: the Right-arrow key (not RC.story.next()),
+ *         at the normal animation speed for the first steps, a reload in the middle, the
+ *         rest of the story, then Restart and the story again. Nothing may crash and the
+ *         file may not make a single request.
+ *
+ * Exit code 1 on failure. Needs Node and Playwright; the offline file itself needs nothing.
+ */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const { spawnSync } = require('child_process');
+const { pathToFileURL } = require('url');
+const { chromium } = require('playwright');
+const drive = require('../tools/story_driver.js');
+
+const file = path.resolve(process.argv[2] || path.join(__dirname, '..', 'offline', 'RegContest_Final_Demo_Offline.html'));
+if (!fs.existsSync(file)) {
+  console.error('FAIL  the offline file does not exist: ' + file + '  (build it with: python tools/build_offline.py)');
+  process.exit(1);
+}
+const fileUrl = pathToFileURL(file).href;
+let failures = 0;
+const report = (ok, label, detail) => { if (!ok) failures += 1; console.log(`${ok ? 'PASS' : 'FAIL'}  ${label}${detail ? '  -- ' + detail : ''}`); };
+
+console.log('--- Part A: story assertions against the offline file ---');
+const a = spawnSync(process.execPath, [path.join(__dirname, 'e2e_story.js'), file], { stdio: 'inherit' });
+report(a.status === 0, 'Part A (tests/e2e_story.js against the offline file)');
+
+(async () => {
+  console.log('\n--- Part B: keyboard walk, reload in the middle, restart ---');
+  const browser = await chromium.launch();
+  const context = await browser.newContext({ viewport: { width: 1366, height: 768 } });
+  await context.setOffline(true);
+  await context.route(/^https?:/i, (route) => route.abort());
+  const page = await context.newPage();
+  const problems = [];
+  page.on('console', (m) => { if (m.type() === 'error') problems.push('console error: ' + m.text()); });
+  page.on('pageerror', (e) => problems.push('page error: ' + e.message));
+  page.on('request', (r) => { const u = r.url(); if (u.split('?')[0] !== fileUrl && !/^(data|about|blob):/.test(u)) problems.push('request: ' + u); });
+
+  const ids = ['meet', 'apply', 'notice', 'bankview', 'contest', 'redecide', 'escalate', 'officer', 'drift', 'audit', 'tamper', 'close'];
+  const key = async (id) => { await page.keyboard.press('ArrowRight'); await drive.waitStep(page, id, 60000); };
+  const text = async (name) => { const el = await page.$(drive.tid(name)); return el ? (await el.textContent()).trim() : null; };
+
+  // Normal animation speed for the first six steps: this is what the presenter will see.
+  report(await drive.open(page, fileUrl), 'offline file opens at normal speed (no ?fast=1)');
+  for (const id of ids.slice(0, 6)) await key(id);
+  let s = await drive.state(page);
+  report((await text('engine-verdict')) === 'APPROVED' && (await text('engine-model-calls')) === '0' && s.contests.length === 1,
+    'Right arrow six times: rejected, contested, APPROVED with model calls 0', `verdict ${await text('engine-verdict')}`);
+
+  await page.reload();
+  const again = await page.evaluate(() => (window.RC && window.RC.ready) || false);
+  s = await drive.state(page);
+  report(again === true && s.contests.length === 1 && s.story.ran.redecide === true && /^REPLAY/.test((await text('mode-badge')) || ''),
+    'reload in the middle: the story is restored where it was', `step index ${s.story.index}, ${s.contests.length} contest`);
+
+  await page.goto(fileUrl + '?fast=1');                       // same tab, same session; the remaining steps without waiting
+  await page.evaluate(() => window.RC.ready);
+  for (const id of ids.slice(6)) await key(id);
+  s = await drive.state(page);
+  report(!!(await page.$(drive.tid('scoreboard'))) && s.contests.length === 3 && (await text('count-contest')) === '0',
+    'Right arrow to the end after the reload: scoreboard, three contests, contest counter 0');
+
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('r');
+  await page.click(drive.tid('restart-confirm'));
+  await drive.idle(page);
+  s = await drive.state(page);
+  report(s.order.length === 0 && s.story.index === 0 && s.contests.length === 0, 'Restart story clears the state');
+  for (const id of ids) await key(id);
+  s = await drive.state(page);
+  report(!!(await page.$(drive.tid('scoreboard'))) && s.contests.length === 3 && Object.keys(s.story.ran).length === 12,
+    'after Restart the whole recorded story plays again (twelve steps, by keyboard)');
+
+  const toasts = await page.$$eval('.toast-warn', (els) => els.map((e) => e.textContent.trim()));
+  report(toasts.length === 0, 'no warning toast in the keyboard walk', toasts.join(' | '));
+  report(problems.length === 0, 'no console error and no request of any kind', problems.slice(0, 5).join(' | '));
+
+  await browser.close();
+  console.log(failures === 0 ? '\nRESULT: PASS' : `\nRESULT: FAIL (${failures} failing check${failures === 1 ? '' : 's'})`);
+  process.exit(failures === 0 ? 0 : 1);
+})().catch((err) => {
+  console.error('FAIL  the test could not run: ' + (err && err.message ? err.message : err));
+  process.exit(1);
+});
