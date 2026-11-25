@@ -1,0 +1,1407 @@
+{
+  "schema": 1,
+  "generated_at": "2026-11-24T20:07:14+00:00",
+  "commit": "70fce56",
+  "generator": "RegContest-Final-Review/deck/snapshot_numbers.py",
+  "evidence_bases": {
+    "vertical_slice": "regcontest-vertical-slice/ and data/ -- M.Tech reference implementation; synthetic applicants; single process. This is what the live demo runs.",
+    "four_dataset_battery": "ieee/experiments/*.json -- UCI German Credit, FICO HELOC, UCI Taiwan Default and a synthetic condition; monotone-constrained XGBoost; 10 seeds. Values COPIED, source recorded.",
+    "repo_fact": "facts about the repository itself (tests, files, bibliography)."
+  },
+  "four_dataset_entries": "read from ieee/ in this run",
+  "uncommitted_source_files": [],
+  "source_files": {
+    "regcontest-vertical-slice/eval_results.json": {
+      "sha256": "956176a32caf3894943699081a4c623e098ea912779e5c6ee6df41111f40ea36",
+      "bytes": 2339
+    },
+    "regcontest-vertical-slice/eval_recourse_results.json": {
+      "sha256": "bfee98d64b0307bf8b319ba45b1d8daa7338a24c4cd37c674cdbc191c75ef39b",
+      "bytes": 608
+    },
+    "data/model_comparison_real.json": {
+      "sha256": "0e51b14cc6d0612b9954a903893957549582acaedffa69cdf24b655531b86e10",
+      "bytes": 729
+    },
+    "data/model_comparison_synth.json": {
+      "sha256": "130f32be69d3c4ae9d4d41a71cd88e4f9a991088c991bcd27af6c0b26789decd",
+      "bytes": 720
+    },
+    "data/fidelity_results.json": {
+      "sha256": "51cef5c9b2682c77b686a718d8d9b410cfd19e8c7ae118eb783f8bd5c9c6622d",
+      "bytes": 3314
+    },
+    "RegContest-Phase2/PHASE2_V2.md": {
+      "sha256": "0e157b3c88519f59dbfbabf033a03a26d93003b9833daeca69f676a53ec81970",
+      "bytes": 14093
+    },
+    "ieee/experiments/results.json": {
+      "sha256": "1ab3102c06ba56fabd5bbb7b8a5a8bceff80053f33c21aa90202fd29e411f29e",
+      "bytes": 247541
+    },
+    "ieee/experiments/timing.json": {
+      "sha256": "7dd31e7a21c5176504e18bc6d5a205dba87272331b92b74a577ef4d6467eb340",
+      "bytes": 328
+    },
+    "ieee/experiments/load_test.json": {
+      "sha256": "f0fe0a540cfa76a91339f13f0c27e67c5c880dd9b39648ca3929100425be1ad9",
+      "bytes": 684
+    },
+    "ieee/experiments/multiproduct.json": {
+      "sha256": "db7dda433eaac27fce137de6255779b194b862b917aab569d0fb2a5489079129",
+      "bytes": 1463
+    },
+    "ieee/experiments/heloc_drops.json": {
+      "sha256": "c52472ddcd8cf74692faa1adc8dccaa3acca3d32ecd64f4ccc670920c00d68bc",
+      "bytes": 701
+    },
+    "ieee/data/DATA_CARD.md": {
+      "sha256": "2d9199a56ce57eaac4795e9194d118478e01d3f30cf68f26f4c8cf4464775395",
+      "bytes": 2318
+    },
+    "RegContest-Phase2-ESA-Submission/overleaf-journal-paper-v2/main.tex": {
+      "sha256": "f050770426fe32b44a9b013e0aaff5f70e84d5f7ce36b00ec260e0c41bc21149",
+      "bytes": 35110
+    },
+    "ieee/theory/BoxSoundness.lean": {
+      "sha256": "aa541c0c430944250c6e703c0fff3b1bc7209d04bb164e3807eb1aa244133b9f",
+      "bytes": 6656
+    }
+  },
+  "entries": {
+    "slice.model": {
+      "value": "xgboost-monotone",
+      "unit": "",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/eval_results.json",
+      "json_path": "model",
+      "note": "scorer used by the committed evaluation run"
+    },
+    "slice.decisions.approved": {
+      "value": 132,
+      "unit": "applications",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/eval_results.json",
+      "json_path": "decision_distribution.approved",
+      "note": "synthetic applicants, single process, committed run of scripts/eval.py"
+    },
+    "slice.decisions.rejected": {
+      "value": 218,
+      "unit": "applications",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/eval_results.json",
+      "json_path": "decision_distribution.rejected",
+      "note": "synthetic applicants, single process, committed run of scripts/eval.py"
+    },
+    "slice.decisions.manual_review": {
+      "value": 11,
+      "unit": "applications",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/eval_results.json",
+      "json_path": "decision_distribution.manual_review",
+      "note": "synthetic applicants, single process, committed run of scripts/eval.py"
+    },
+    "slice.decisions.refused": {
+      "value": 39,
+      "unit": "applications",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/eval_results.json",
+      "json_path": "decision_distribution.refused",
+      "note": "synthetic applicants, single process, committed run of scripts/eval.py; refused = input rejected before a decision"
+    },
+    "slice.e1.n": {
+      "value": 361,
+      "unit": "decisions",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/eval_results.json",
+      "json_path": "E1_overhead.n",
+      "note": "synthetic applicants, single process, committed run of scripts/eval.py"
+    },
+    "slice.e1.overhead_p95_ms": {
+      "value": 87.43,
+      "unit": "ms",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/eval_results.json",
+      "json_path": "E1_overhead.overhead_p95_ms",
+      "note": "decision-time artifact overhead over model inference, p95; synthetic applicants, single process, committed run of scripts/eval.py"
+    },
+    "slice.e1.overhead_p50_ms": {
+      "value": 28.551,
+      "unit": "ms",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/eval_results.json",
+      "json_path": "E1_overhead.overhead_p50_ms",
+      "note": "decision-time artifact overhead, median; synthetic applicants, single process, committed run of scripts/eval.py"
+    },
+    "slice.e1.full_p95_ms": {
+      "value": 88.732,
+      "unit": "ms",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/eval_results.json",
+      "json_path": "E1_overhead.full_p95_ms",
+      "note": "decision + artifact, p95; synthetic applicants, single process, committed run of scripts/eval.py"
+    },
+    "slice.e1.model_only_p95_ms": {
+      "value": 1.302,
+      "unit": "ms",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/eval_results.json",
+      "json_path": "E1_overhead.model_only_p95_ms",
+      "note": "model inference alone, p95; synthetic applicants, single process, committed run of scripts/eval.py"
+    },
+    "slice.e1.target_p95_ms": {
+      "value": 100,
+      "unit": "ms",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/eval_results.json",
+      "json_path": "E1_overhead.target_overhead_p95_ms",
+      "note": "the pre-declared TARGET, not a measurement"
+    },
+    "slice.e1b.counterfactuals_p50_ms": {
+      "value": 53.98,
+      "unit": "ms",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/eval_results.json",
+      "json_path": "E1b_per_stage_ms.counterfactuals.p50",
+      "note": "per-stage median; synthetic applicants, single process, committed run of scripts/eval.py"
+    },
+    "slice.e1b.certificates_p50_ms": {
+      "value": 7.901,
+      "unit": "ms",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/eval_results.json",
+      "json_path": "E1b_per_stage_ms.certificates.p50",
+      "note": "per-stage median; synthetic applicants, single process, committed run of scripts/eval.py"
+    },
+    "slice.e1b.model_score_p50_ms": {
+      "value": 0.917,
+      "unit": "ms",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/eval_results.json",
+      "json_path": "E1b_per_stage_ms.model_score.p50",
+      "note": "per-stage median; synthetic applicants, single process, committed run of scripts/eval.py"
+    },
+    "slice.e1b.sign_p50_ms": {
+      "value": 0.17,
+      "unit": "ms",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/eval_results.json",
+      "json_path": "E1b_per_stage_ms.sign.p50",
+      "note": "per-stage median; synthetic applicants, single process, committed run of scripts/eval.py"
+    },
+    "slice.e1b.derivation_tree_p50_ms": {
+      "value": 0.021,
+      "unit": "ms",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/eval_results.json",
+      "json_path": "E1b_per_stage_ms.derivation_tree.p50",
+      "note": "per-stage median; synthetic applicants, single process, committed run of scripts/eval.py"
+    },
+    "slice.e1b.policy_p50_ms": {
+      "value": 0.015,
+      "unit": "ms",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/eval_results.json",
+      "json_path": "E1b_per_stage_ms.policy.p50",
+      "note": "per-stage median; synthetic applicants, single process, committed run of scripts/eval.py"
+    },
+    "slice.e1b.derive_features_p50_ms": {
+      "value": 0.009,
+      "unit": "ms",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/eval_results.json",
+      "json_path": "E1b_per_stage_ms.derive_features.p50",
+      "note": "per-stage median; synthetic applicants, single process, committed run of scripts/eval.py"
+    },
+    "slice.e1b.evidence_regulation_p50_ms": {
+      "value": 0.027,
+      "unit": "ms",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/eval_results.json",
+      "json_path": "E1b_per_stage_ms.evidence+regulation.p50",
+      "note": "per-stage median; synthetic applicants, single process, committed run of scripts/eval.py"
+    },
+    "slice.e2.n": {
+      "value": 453,
+      "unit": "contestations",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/eval_results.json",
+      "json_path": "E2_redecision_vs_rerun.n",
+      "note": "synthetic applicants, single process, committed run of scripts/eval.py"
+    },
+    "slice.e2.redecision_p50_ms": {
+      "value": 0.8284,
+      "unit": "ms",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/eval_results.json",
+      "json_path": "E2_redecision_vs_rerun.redecision_p50_ms",
+      "note": "re-decision from the artifact alone, median; synthetic applicants, single process, committed run of scripts/eval.py"
+    },
+    "slice.e2.redecision_p95_ms": {
+      "value": 0.9931,
+      "unit": "ms",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/eval_results.json",
+      "json_path": "E2_redecision_vs_rerun.redecision_p95_ms",
+      "note": "re-decision from the artifact alone, p95; synthetic applicants, single process, committed run of scripts/eval.py"
+    },
+    "slice.e2.full_rerun_p50_ms": {
+      "value": 1.0131,
+      "unit": "ms",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/eval_results.json",
+      "json_path": "E2_redecision_vs_rerun.full_rerun_p50_ms",
+      "note": "full pipeline re-run, median (this slice's model is fast); synthetic applicants, single process, committed run of scripts/eval.py"
+    },
+    "slice.e2.model_invoked": {
+      "value": false,
+      "unit": "",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/eval_results.json",
+      "json_path": "E2_redecision_vs_rerun.model_invoked",
+      "note": "whether the re-decision runtime called the model"
+    },
+    "slice.e3.contestations": {
+      "value": 453,
+      "unit": "contestations",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/eval_results.json",
+      "json_path": "E3_inside_region_soundness.contestations",
+      "note": "contestations inside the re-decidable region; synthetic applicants, single process, committed run of scripts/eval.py"
+    },
+    "slice.e3.agree": {
+      "value": 453,
+      "unit": "contestations",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/eval_results.json",
+      "json_path": "E3_inside_region_soundness.agree_with_oracle",
+      "note": "runtime answer equals the full pipeline; synthetic applicants, single process, committed run of scripts/eval.py"
+    },
+    "slice.e4.n": {
+      "value": 654,
+      "unit": "contestations",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/eval_results.json",
+      "json_path": "E4_escalation_completeness.certificates.random_contestations",
+      "note": "random contestation battery replayed through both runtimes; synthetic applicants, single process, committed run of scripts/eval.py"
+    },
+    "slice.e4.witness.n": {
+      "value": 654,
+      "unit": "contestations",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/eval_results.json",
+      "json_path": "E4_escalation_completeness.witness.random_contestations",
+      "note": "Phase-1 witness mode, same battery; synthetic applicants, single process, committed run of scripts/eval.py"
+    },
+    "slice.e4.witness.auto": {
+      "value": 177,
+      "unit": "contestations",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/eval_results.json",
+      "json_path": "E4_escalation_completeness.witness.auto_decided",
+      "note": "Phase-1 witness mode; synthetic applicants, single process, committed run of scripts/eval.py"
+    },
+    "slice.e4.witness.escalated": {
+      "value": 477,
+      "unit": "contestations",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/eval_results.json",
+      "json_path": "E4_escalation_completeness.witness.escalated",
+      "note": "Phase-1 witness mode; synthetic applicants, single process, committed run of scripts/eval.py"
+    },
+    "slice.e4.witness.escalation_pct": {
+      "value": 72.94,
+      "unit": "%",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/eval_results.json",
+      "json_path": "E4_escalation_completeness.witness.escalation_rate_pct",
+      "note": "Phase-1 witness mode; synthetic applicants, single process, committed run of scripts/eval.py"
+    },
+    "slice.e4.witness.unsound": {
+      "value": 0,
+      "unit": "decisions",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/eval_results.json",
+      "json_path": "E4_escalation_completeness.witness.unsound_auto_decisions",
+      "note": "observed in the tested battery; synthetic applicants, single process, committed run of scripts/eval.py"
+    },
+    "slice.e4.cert.auto": {
+      "value": 537,
+      "unit": "contestations",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/eval_results.json",
+      "json_path": "E4_escalation_completeness.certificates.auto_decided",
+      "note": "Phase-2 score certificates; synthetic applicants, single process, committed run of scripts/eval.py"
+    },
+    "slice.e4.cert.escalated": {
+      "value": 117,
+      "unit": "contestations",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/eval_results.json",
+      "json_path": "E4_escalation_completeness.certificates.escalated",
+      "note": "Phase-2 score certificates; synthetic applicants, single process, committed run of scripts/eval.py"
+    },
+    "slice.e4.cert.escalation_pct": {
+      "value": 17.89,
+      "unit": "%",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/eval_results.json",
+      "json_path": "E4_escalation_completeness.certificates.escalation_rate_pct",
+      "note": "Phase-2 score certificates; synthetic applicants, single process, committed run of scripts/eval.py"
+    },
+    "slice.e4.cert.unsound": {
+      "value": 0,
+      "unit": "decisions",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/eval_results.json",
+      "json_path": "E4_escalation_completeness.certificates.unsound_auto_decisions",
+      "note": "observed in the tested battery; synthetic applicants, single process, committed run of scripts/eval.py"
+    },
+    "slice.e4.reduction_pts": {
+      "value": 55.05,
+      "unit": "percentage points",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/eval_results.json",
+      "json_path": "E4_region_enlargement.escalation_reduction_pts",
+      "note": "witness mode minus certificates; synthetic applicants, single process, committed run of scripts/eval.py"
+    },
+    "slice.e5.artifacts": {
+      "value": 361,
+      "unit": "artifacts",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/eval_results.json",
+      "json_path": "E5_rbi6_coverage.artifacts",
+      "note": "synthetic applicants, single process, committed run of scripts/eval.py"
+    },
+    "slice.e5.fully_covered": {
+      "value": 361,
+      "unit": "artifacts",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/eval_results.json",
+      "json_path": "E5_rbi6_coverage.fully_covered",
+      "note": "artifacts whose RBI section-6 mapping is complete; synthetic applicants, single process, committed run of scripts/eval.py"
+    },
+    "slice.e6.rejected_artifacts": {
+      "value": 216,
+      "unit": "artifacts",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/eval_recourse_results.json",
+      "json_path": "rejected_artifacts",
+      "note": "E6 mechanical rubric; baseline = top-contribution adverse-action reason codes"
+    },
+    "slice.e6.artifact.items": {
+      "value": 431,
+      "unit": "recourse items",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/eval_recourse_results.json",
+      "json_path": "regcontest.recourse_items",
+      "note": "E6 mechanical rubric; baseline = top-contribution adverse-action reason codes"
+    },
+    "slice.e6.baseline.items": {
+      "value": 432,
+      "unit": "reason-code items",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/eval_recourse_results.json",
+      "json_path": "posthoc_baseline.recourse_items",
+      "note": "E6 mechanical rubric; baseline = top-contribution adverse-action reason codes"
+    },
+    "slice.e6.artifact.quantified_pct": {
+      "value": 100.0,
+      "unit": "%",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/eval_recourse_results.json",
+      "json_path": "regcontest.quantified_pct",
+      "note": "E6 mechanical rubric; baseline = top-contribution adverse-action reason codes"
+    },
+    "slice.e6.baseline.quantified_pct": {
+      "value": 0.0,
+      "unit": "%",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/eval_recourse_results.json",
+      "json_path": "posthoc_baseline.quantified_pct",
+      "note": "E6 mechanical rubric; baseline = top-contribution adverse-action reason codes"
+    },
+    "slice.e6.artifact.verified_flip_pct": {
+      "value": 100.0,
+      "unit": "%",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/eval_recourse_results.json",
+      "json_path": "regcontest.verified_flip_pct",
+      "note": "E6 mechanical rubric; baseline = top-contribution adverse-action reason codes"
+    },
+    "slice.e6.baseline.verified_flip_pct": {
+      "value": 0.0,
+      "unit": "%",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/eval_recourse_results.json",
+      "json_path": "posthoc_baseline.verified_flip_pct",
+      "note": "E6 mechanical rubric; baseline = top-contribution adverse-action reason codes"
+    },
+    "slice.e6.artifact.actionable_pct": {
+      "value": 100.0,
+      "unit": "%",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/eval_recourse_results.json",
+      "json_path": "regcontest.actionable_pct",
+      "note": "E6 mechanical rubric; baseline = top-contribution adverse-action reason codes"
+    },
+    "slice.e6.baseline.actionable_pct": {
+      "value": 71.5,
+      "unit": "%",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/eval_recourse_results.json",
+      "json_path": "posthoc_baseline.actionable_pct",
+      "note": "E6 mechanical rubric; baseline = top-contribution adverse-action reason codes"
+    },
+    "slice.e6.artifact.evidence_mapped_pct": {
+      "value": 100.0,
+      "unit": "%",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/eval_recourse_results.json",
+      "json_path": "regcontest.evidence_mapped_pct",
+      "note": "E6 mechanical rubric; baseline = top-contribution adverse-action reason codes"
+    },
+    "slice.e6.baseline.evidence_mapped_pct": {
+      "value": 0.0,
+      "unit": "%",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/eval_recourse_results.json",
+      "json_path": "posthoc_baseline.evidence_mapped_pct",
+      "note": "E6 mechanical rubric; baseline = top-contribution adverse-action reason codes"
+    },
+    "data.real.n": {
+      "value": 4269,
+      "unit": "rows",
+      "evidence_base": "vertical_slice",
+      "source_file": "data/model_comparison_real.json",
+      "json_path": "n",
+      "note": "real Kaggle loan-approval data used for fidelity and model comparison"
+    },
+    "data.real.n_test": {
+      "value": 1068,
+      "unit": "rows",
+      "evidence_base": "vertical_slice",
+      "source_file": "data/model_comparison_real.json",
+      "json_path": "n_test",
+      "note": "held-out test rows; real Kaggle loan-approval data, same five features, 75/25 split"
+    },
+    "model.real.lr.name": {
+      "value": "Logistic Regression",
+      "unit": "",
+      "evidence_base": "vertical_slice",
+      "source_file": "data/model_comparison_real.json",
+      "json_path": "models[0].model",
+      "note": "real Kaggle loan-approval data, same five features, 75/25 split"
+    },
+    "model.real.lr.auc": {
+      "value": 0.9732494333770726,
+      "unit": "AUC",
+      "evidence_base": "vertical_slice",
+      "source_file": "data/model_comparison_real.json",
+      "json_path": "models[0].auc",
+      "note": "real Kaggle loan-approval data, same five features, 75/25 split"
+    },
+    "model.real.xgb_free.name": {
+      "value": "XGBoost (unconstrained)",
+      "unit": "",
+      "evidence_base": "vertical_slice",
+      "source_file": "data/model_comparison_real.json",
+      "json_path": "models[1].model",
+      "note": "real Kaggle loan-approval data, same five features, 75/25 split"
+    },
+    "model.real.xgb_free.auc": {
+      "value": 0.9931669748300131,
+      "unit": "AUC",
+      "evidence_base": "vertical_slice",
+      "source_file": "data/model_comparison_real.json",
+      "json_path": "models[1].auc",
+      "note": "real Kaggle loan-approval data, same five features, 75/25 split"
+    },
+    "model.real.xgb_mono.name": {
+      "value": "XGBoost (monotone) <- chosen",
+      "unit": "",
+      "evidence_base": "vertical_slice",
+      "source_file": "data/model_comparison_real.json",
+      "json_path": "models[2].model",
+      "note": "real Kaggle loan-approval data, same five features, 75/25 split"
+    },
+    "model.real.xgb_mono.auc": {
+      "value": 0.9573877191936061,
+      "unit": "AUC",
+      "evidence_base": "vertical_slice",
+      "source_file": "data/model_comparison_real.json",
+      "json_path": "models[2].auc",
+      "note": "real Kaggle loan-approval data, same five features, 75/25 split"
+    },
+    "model.real.xgb_mono.ks": {
+      "value": 0.9197483001312179,
+      "unit": "KS",
+      "evidence_base": "vertical_slice",
+      "source_file": "data/model_comparison_real.json",
+      "json_path": "models[2].ks",
+      "note": "real Kaggle loan-approval data, same five features, 75/25 split"
+    },
+    "model.real.auc_cost_points": {
+      "value": 3.6,
+      "unit": "AUC points",
+      "evidence_base": "vertical_slice",
+      "source_file": "data/model_comparison_real.json",
+      "json_path": "derived: (models[1].auc - models[2].auc) x 100, rounded to 1 decimal",
+      "note": "cost of the monotone constraint on real data; real Kaggle loan-approval data, same five features, 75/25 split"
+    },
+    "data.synth.n": {
+      "value": 8000,
+      "unit": "rows",
+      "evidence_base": "vertical_slice",
+      "source_file": "data/model_comparison_synth.json",
+      "json_path": "n",
+      "note": "disclosed synthetic applications the slice is trained and evaluated on"
+    },
+    "model.synth.lr.auc": {
+      "value": 0.9419968137769937,
+      "unit": "AUC",
+      "evidence_base": "vertical_slice",
+      "source_file": "data/model_comparison_synth.json",
+      "json_path": "models[0].auc",
+      "note": "disclosed synthetic generator, same five features, 75/25 split"
+    },
+    "model.synth.xgb_free.auc": {
+      "value": 0.9477217528136012,
+      "unit": "AUC",
+      "evidence_base": "vertical_slice",
+      "source_file": "data/model_comparison_synth.json",
+      "json_path": "models[1].auc",
+      "note": "disclosed synthetic generator, same five features, 75/25 split"
+    },
+    "model.synth.xgb_mono.auc": {
+      "value": 0.9504754900283925,
+      "unit": "AUC",
+      "evidence_base": "vertical_slice",
+      "source_file": "data/model_comparison_synth.json",
+      "json_path": "models[2].auc",
+      "note": "disclosed synthetic generator, same five features, 75/25 split"
+    },
+    "data.fidelity.real_n": {
+      "value": 4269,
+      "unit": "rows",
+      "evidence_base": "vertical_slice",
+      "source_file": "data/fidelity_results.json",
+      "json_path": "real_n",
+      "note": "real reference rows used by the fidelity battery"
+    },
+    "slice.zk.prove_s": {
+      "value": [
+        0.5,
+        0.9
+      ],
+      "unit": "s (low, high)",
+      "evidence_base": "vertical_slice",
+      "source_file": "RegContest-Phase2/PHASE2_V2.md",
+      "json_path": "table 'Measured cost -- reported, not hidden', row 'Prove'",
+      "note": "measured on the slice and recorded in the Phase-2 v2 record; varies by machine"
+    },
+    "slice.zk.verify_s": {
+      "value": [
+        0.7,
+        1.3
+      ],
+      "unit": "s (low, high)",
+      "evidence_base": "vertical_slice",
+      "source_file": "RegContest-Phase2/PHASE2_V2.md",
+      "json_path": "table 'Measured cost -- reported, not hidden', row 'Verify'",
+      "note": "measured on the slice and recorded in the Phase-2 v2 record; varies by machine"
+    },
+    "slice.zk.proof_kib": {
+      "value": 135,
+      "unit": "KiB",
+      "evidence_base": "vertical_slice",
+      "source_file": "RegContest-Phase2/PHASE2_V2.md",
+      "json_path": "table 'Measured cost -- reported, not hidden', row 'Proof size'",
+      "note": "measured on the slice and recorded in the Phase-2 v2 record; varies by machine"
+    },
+    "slice.zk.range_bits": {
+      "value": 63,
+      "unit": "bits",
+      "evidence_base": "vertical_slice",
+      "source_file": "RegContest-Phase2/PHASE2_V2.md",
+      "json_path": "table 'Measured cost -- reported, not hidden', row 'Range bits'",
+      "note": "personal-loan manifest, five features"
+    },
+    "battery.seeds": {
+      "value": 10,
+      "unit": "seeds",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "seeds",
+      "note": "seeds per dataset"
+    },
+    "battery.evaluations": {
+      "value": 309600,
+      "unit": "evaluations",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "grand_totals.evaluations",
+      "note": "tested evaluations across datasets, batteries, runtimes and placements; ablation cells excluded"
+    },
+    "battery.unsound": {
+      "value": 0,
+      "unit": "decisions",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "grand_totals.unsound",
+      "note": "OBSERVED in the tested evaluations; untested inputs rest on the theorem under its assumptions"
+    },
+    "battery.german.auc": {
+      "value": 0.736,
+      "unit": "AUC",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.german.aggregate.auc.mean",
+      "note": "test AUC, mean over 10 seeds; monotone-constrained XGBoost; simulated contestations"
+    },
+    "battery.german.mixed.dominance_pct": {
+      "value": 69.167,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.german.aggregate.E4_mixed.escalation_pct.mean",
+      "note": "escalation with dominance certificates only; mean over 10 seeds; monotone-constrained XGBoost; simulated contestations; MIXED-feature battery (not the random battery)"
+    },
+    "battery.german.mixed.bandbox_pct": {
+      "value": 28.333,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.german.aggregate.E4_band_artifact.mixed.escalation_pct.mean",
+      "note": "escalation with the band + box artifact; mean over 10 seeds; monotone-constrained XGBoost; simulated contestations; MIXED-feature battery (not the random battery)"
+    },
+    "battery.german.mixed.n_total": {
+      "value": 1200,
+      "unit": "contestations",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.german.aggregate.E4_band_artifact.mixed.n_total",
+      "note": "mixed-feature contestations over all seeds"
+    },
+    "battery.german.mixed.dominance_unsound": {
+      "value": 0,
+      "unit": "decisions",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.german.aggregate.E4_mixed.unsound_total",
+      "note": "observed; mean over 10 seeds; monotone-constrained XGBoost; simulated contestations; MIXED-feature battery (not the random battery)"
+    },
+    "battery.german.mixed.bandbox_unsound": {
+      "value": 0,
+      "unit": "decisions",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.german.aggregate.E4_band_artifact.mixed.unsound_total",
+      "note": "observed; mean over 10 seeds; monotone-constrained XGBoost; simulated contestations; MIXED-feature battery (not the random battery)"
+    },
+    "battery.german.non_mu_share_pct": {
+      "value": 49.583,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.german.aggregate.E4_mixed.non_mu_share_pct.mean",
+      "note": "share of mixed contestations touching a non-monotone feature (NOT an escalation rate)"
+    },
+    "battery.german.drift.guard_escalation_pct": {
+      "value": 100.0,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.german.aggregate.ablation_drift.guard_escalation_pct.mean",
+      "note": "stale artifacts escalated with the drift guard on; ablation cell, mean over 10 seeds; monotone-constrained XGBoost; simulated contestations"
+    },
+    "battery.german.drift.noguard_unsound": {
+      "value": 22,
+      "unit": "replays",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.german.aggregate.ablation_drift.noguard_unsound_replays_total",
+      "note": "unsound replays with the guard DISABLED on purpose (ablation; not part of the soundness total)"
+    },
+    "battery.german.drift.noguard_auto": {
+      "value": 732,
+      "unit": "replays",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.german.aggregate.ablation_drift.noguard_auto_total",
+      "note": "automatic answers with the guard disabled (ablation)"
+    },
+    "battery.german.xgb_monotone_proven": {
+      "value": true,
+      "unit": "",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.german.aggregate.monotone_proven_all_seeds",
+      "note": "static monotonicity proof passed for every seed's XGBoost model"
+    },
+    "battery.german.lgbm_monotone_proven": {
+      "value": true,
+      "unit": "",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.german.aggregate.lightgbm.monotone_proven_all_seeds",
+      "note": "static monotonicity proof passed for every seed's LightGBM model"
+    },
+    "battery.heloc.auc": {
+      "value": 0.797,
+      "unit": "AUC",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.heloc.aggregate.auc.mean",
+      "note": "test AUC, mean over 10 seeds; monotone-constrained XGBoost; simulated contestations"
+    },
+    "battery.heloc.mixed.dominance_pct": {
+      "value": 75.333,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.heloc.aggregate.E4_mixed.escalation_pct.mean",
+      "note": "escalation with dominance certificates only; mean over 10 seeds; monotone-constrained XGBoost; simulated contestations; MIXED-feature battery (not the random battery)"
+    },
+    "battery.heloc.mixed.bandbox_pct": {
+      "value": 12.667,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.heloc.aggregate.E4_band_artifact.mixed.escalation_pct.mean",
+      "note": "escalation with the band + box artifact; mean over 10 seeds; monotone-constrained XGBoost; simulated contestations; MIXED-feature battery (not the random battery)"
+    },
+    "battery.heloc.mixed.n_total": {
+      "value": 1200,
+      "unit": "contestations",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.heloc.aggregate.E4_band_artifact.mixed.n_total",
+      "note": "mixed-feature contestations over all seeds"
+    },
+    "battery.heloc.mixed.dominance_unsound": {
+      "value": 0,
+      "unit": "decisions",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.heloc.aggregate.E4_mixed.unsound_total",
+      "note": "observed; mean over 10 seeds; monotone-constrained XGBoost; simulated contestations; MIXED-feature battery (not the random battery)"
+    },
+    "battery.heloc.mixed.bandbox_unsound": {
+      "value": 0,
+      "unit": "decisions",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.heloc.aggregate.E4_band_artifact.mixed.unsound_total",
+      "note": "observed; mean over 10 seeds; monotone-constrained XGBoost; simulated contestations; MIXED-feature battery (not the random battery)"
+    },
+    "battery.heloc.non_mu_share_pct": {
+      "value": 56.25,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.heloc.aggregate.E4_mixed.non_mu_share_pct.mean",
+      "note": "share of mixed contestations touching a non-monotone feature (NOT an escalation rate)"
+    },
+    "battery.heloc.drift.guard_escalation_pct": {
+      "value": 100.0,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.heloc.aggregate.ablation_drift.guard_escalation_pct.mean",
+      "note": "stale artifacts escalated with the drift guard on; ablation cell, mean over 10 seeds; monotone-constrained XGBoost; simulated contestations"
+    },
+    "battery.heloc.drift.noguard_unsound": {
+      "value": 0,
+      "unit": "replays",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.heloc.aggregate.ablation_drift.noguard_unsound_replays_total",
+      "note": "unsound replays with the guard DISABLED on purpose (ablation; not part of the soundness total)"
+    },
+    "battery.heloc.drift.noguard_auto": {
+      "value": 665,
+      "unit": "replays",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.heloc.aggregate.ablation_drift.noguard_auto_total",
+      "note": "automatic answers with the guard disabled (ablation)"
+    },
+    "battery.heloc.xgb_monotone_proven": {
+      "value": true,
+      "unit": "",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.heloc.aggregate.monotone_proven_all_seeds",
+      "note": "static monotonicity proof passed for every seed's XGBoost model"
+    },
+    "battery.heloc.lgbm_monotone_proven": {
+      "value": true,
+      "unit": "",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.heloc.aggregate.lightgbm.monotone_proven_all_seeds",
+      "note": "static monotonicity proof passed for every seed's LightGBM model"
+    },
+    "battery.taiwan.auc": {
+      "value": 0.781,
+      "unit": "AUC",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.taiwan.aggregate.auc.mean",
+      "note": "test AUC, mean over 10 seeds; monotone-constrained XGBoost; simulated contestations"
+    },
+    "battery.taiwan.mixed.dominance_pct": {
+      "value": 82.333,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.taiwan.aggregate.E4_mixed.escalation_pct.mean",
+      "note": "escalation with dominance certificates only; mean over 10 seeds; monotone-constrained XGBoost; simulated contestations; MIXED-feature battery (not the random battery)"
+    },
+    "battery.taiwan.mixed.bandbox_pct": {
+      "value": 15.083,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.taiwan.aggregate.E4_band_artifact.mixed.escalation_pct.mean",
+      "note": "escalation with the band + box artifact; mean over 10 seeds; monotone-constrained XGBoost; simulated contestations; MIXED-feature battery (not the random battery)"
+    },
+    "battery.taiwan.mixed.n_total": {
+      "value": 1200,
+      "unit": "contestations",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.taiwan.aggregate.E4_band_artifact.mixed.n_total",
+      "note": "mixed-feature contestations over all seeds"
+    },
+    "battery.taiwan.mixed.dominance_unsound": {
+      "value": 0,
+      "unit": "decisions",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.taiwan.aggregate.E4_mixed.unsound_total",
+      "note": "observed; mean over 10 seeds; monotone-constrained XGBoost; simulated contestations; MIXED-feature battery (not the random battery)"
+    },
+    "battery.taiwan.mixed.bandbox_unsound": {
+      "value": 0,
+      "unit": "decisions",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.taiwan.aggregate.E4_band_artifact.mixed.unsound_total",
+      "note": "observed; mean over 10 seeds; monotone-constrained XGBoost; simulated contestations; MIXED-feature battery (not the random battery)"
+    },
+    "battery.taiwan.non_mu_share_pct": {
+      "value": 69.833,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.taiwan.aggregate.E4_mixed.non_mu_share_pct.mean",
+      "note": "share of mixed contestations touching a non-monotone feature (NOT an escalation rate)"
+    },
+    "battery.taiwan.drift.guard_escalation_pct": {
+      "value": 100.0,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.taiwan.aggregate.ablation_drift.guard_escalation_pct.mean",
+      "note": "stale artifacts escalated with the drift guard on; ablation cell, mean over 10 seeds; monotone-constrained XGBoost; simulated contestations"
+    },
+    "battery.taiwan.drift.noguard_unsound": {
+      "value": 20,
+      "unit": "replays",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.taiwan.aggregate.ablation_drift.noguard_unsound_replays_total",
+      "note": "unsound replays with the guard DISABLED on purpose (ablation; not part of the soundness total)"
+    },
+    "battery.taiwan.drift.noguard_auto": {
+      "value": 710,
+      "unit": "replays",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.taiwan.aggregate.ablation_drift.noguard_auto_total",
+      "note": "automatic answers with the guard disabled (ablation)"
+    },
+    "battery.taiwan.xgb_monotone_proven": {
+      "value": true,
+      "unit": "",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.taiwan.aggregate.monotone_proven_all_seeds",
+      "note": "static monotonicity proof passed for every seed's XGBoost model"
+    },
+    "battery.taiwan.lgbm_monotone_proven": {
+      "value": true,
+      "unit": "",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.taiwan.aggregate.lightgbm.monotone_proven_all_seeds",
+      "note": "static monotonicity proof passed for every seed's LightGBM model"
+    },
+    "battery.synthetic.auc": {
+      "value": 0.988,
+      "unit": "AUC",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.synthetic.aggregate.auc.mean",
+      "note": "test AUC, mean over 10 seeds; monotone-constrained XGBoost; simulated contestations"
+    },
+    "battery.synthetic.mixed.dominance_pct": {
+      "value": 36.167,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.synthetic.aggregate.E4_mixed.escalation_pct.mean",
+      "note": "escalation with dominance certificates only; mean over 10 seeds; monotone-constrained XGBoost; simulated contestations; MIXED-feature battery (not the random battery)"
+    },
+    "battery.synthetic.mixed.bandbox_pct": {
+      "value": 17.667,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.synthetic.aggregate.E4_band_artifact.mixed.escalation_pct.mean",
+      "note": "escalation with the band + box artifact; mean over 10 seeds; monotone-constrained XGBoost; simulated contestations; MIXED-feature battery (not the random battery)"
+    },
+    "battery.synthetic.mixed.n_total": {
+      "value": 1200,
+      "unit": "contestations",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.synthetic.aggregate.E4_band_artifact.mixed.n_total",
+      "note": "mixed-feature contestations over all seeds"
+    },
+    "battery.synthetic.mixed.dominance_unsound": {
+      "value": 0,
+      "unit": "decisions",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.synthetic.aggregate.E4_mixed.unsound_total",
+      "note": "observed; mean over 10 seeds; monotone-constrained XGBoost; simulated contestations; MIXED-feature battery (not the random battery)"
+    },
+    "battery.synthetic.mixed.bandbox_unsound": {
+      "value": 0,
+      "unit": "decisions",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.synthetic.aggregate.E4_band_artifact.mixed.unsound_total",
+      "note": "observed; mean over 10 seeds; monotone-constrained XGBoost; simulated contestations; MIXED-feature battery (not the random battery)"
+    },
+    "battery.synthetic.non_mu_share_pct": {
+      "value": 0.0,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.synthetic.aggregate.E4_mixed.non_mu_share_pct.mean",
+      "note": "share of mixed contestations touching a non-monotone feature (NOT an escalation rate)"
+    },
+    "battery.synthetic.drift.guard_escalation_pct": {
+      "value": 100.0,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.synthetic.aggregate.ablation_drift.guard_escalation_pct.mean",
+      "note": "stale artifacts escalated with the drift guard on; ablation cell, mean over 10 seeds; monotone-constrained XGBoost; simulated contestations"
+    },
+    "battery.synthetic.drift.noguard_unsound": {
+      "value": 13,
+      "unit": "replays",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.synthetic.aggregate.ablation_drift.noguard_unsound_replays_total",
+      "note": "unsound replays with the guard DISABLED on purpose (ablation; not part of the soundness total)"
+    },
+    "battery.synthetic.drift.noguard_auto": {
+      "value": 784,
+      "unit": "replays",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.synthetic.aggregate.ablation_drift.noguard_auto_total",
+      "note": "automatic answers with the guard disabled (ablation)"
+    },
+    "battery.synthetic.xgb_monotone_proven": {
+      "value": true,
+      "unit": "",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.synthetic.aggregate.monotone_proven_all_seeds",
+      "note": "static monotonicity proof passed for every seed's XGBoost model"
+    },
+    "battery.synthetic.lgbm_monotone_proven": {
+      "value": true,
+      "unit": "",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.synthetic.aggregate.lightgbm.monotone_proven_all_seeds",
+      "note": "static monotonicity proof passed for every seed's LightGBM model"
+    },
+    "battery.unsound_wilson95_upper_pct": {
+      "value": 0.213,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.german.aggregate.E4_random.certificates.unsound_wilson95_upper_pct",
+      "note": "Wilson 95% upper bound on the unsound rate per battery of 1,800 (zero observed)"
+    },
+    "battery.real.mixed.dominance_min_pct": {
+      "value": 69.167,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "derived: min over german/heloc/taiwan of E4_mixed.escalation_pct.mean",
+      "note": "mean over 10 seeds; monotone-constrained XGBoost; simulated contestations; MIXED-feature battery (not the random battery)"
+    },
+    "battery.real.mixed.dominance_max_pct": {
+      "value": 82.333,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "derived: max over german/heloc/taiwan of E4_mixed.escalation_pct.mean",
+      "note": "mean over 10 seeds; monotone-constrained XGBoost; simulated contestations; MIXED-feature battery (not the random battery)"
+    },
+    "battery.real.mixed.bandbox_min_pct": {
+      "value": 12.667,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "derived: min over german/heloc/taiwan of E4_band_artifact.mixed.escalation_pct.mean",
+      "note": "mean over 10 seeds; monotone-constrained XGBoost; simulated contestations; MIXED-feature battery (not the random battery)"
+    },
+    "battery.real.mixed.bandbox_max_pct": {
+      "value": 28.333,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "derived: max over german/heloc/taiwan of E4_band_artifact.mixed.escalation_pct.mean",
+      "note": "mean over 10 seeds; monotone-constrained XGBoost; simulated contestations; MIXED-feature battery (not the random battery)"
+    },
+    "battery.real.auc_min": {
+      "value": 0.736,
+      "unit": "AUC",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "derived: min over german/heloc/taiwan of auc.mean",
+      "note": "test AUC range on the three public datasets; mean over 10 seeds; monotone-constrained XGBoost; simulated contestations"
+    },
+    "battery.real.auc_max": {
+      "value": 0.797,
+      "unit": "AUC",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "derived: max over german/heloc/taiwan of auc.mean",
+      "note": "test AUC range on the three public datasets; mean over 10 seeds; monotone-constrained XGBoost; simulated contestations"
+    },
+    "battery.drift.noguard_unsound_total": {
+      "value": 55,
+      "unit": "replays",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "derived: sum over the four datasets of ablation_drift.noguard_unsound_replays_total",
+      "note": "unsound replays with the drift guard DISABLED on purpose (ablation)"
+    },
+    "battery.drift.noguard_auto_total": {
+      "value": 2891,
+      "unit": "replays",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "derived: sum over the four datasets of ablation_drift.noguard_auto_total",
+      "note": "automatic answers with the drift guard disabled (ablation)"
+    },
+    "battery.drift.guard_escalation_min_pct": {
+      "value": 100.0,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "derived: min over the four datasets of ablation_drift.guard_escalation_pct.mean",
+      "note": "stale artifacts escalated with the guard on (worst dataset)"
+    },
+    "battery.timing.runs": {
+      "value": 5,
+      "unit": "runs",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/timing.json",
+      "json_path": "runs",
+      "note": "timing runs of the four-dataset harness"
+    },
+    "battery.timing.overhead_p95_ms": {
+      "value": 22.0,
+      "unit": "ms",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/timing.json",
+      "json_path": "overhead_p95_ms.median",
+      "note": "artifact-generation overhead p95, MEDIAN over the timing runs; four-dataset harness (witness search moved off the decision path) -- a different code base from the slice"
+    },
+    "load.setup": {
+      "value": "uvicorn single host; thread-pool clients; 70/30 decide/contest mix",
+      "unit": "",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/load_test.json",
+      "json_path": "setup",
+      "note": "how the load test was run"
+    },
+    "load.c25.concurrency": {
+      "value": 25,
+      "unit": "clients",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/load_test.json",
+      "json_path": "levels[0].concurrency",
+      "note": "single host, uvicorn, thread-pool clients, 70/30 decide/contest mix; not a sustained run"
+    },
+    "load.c25.duration_s": {
+      "value": 40.1,
+      "unit": "s",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/load_test.json",
+      "json_path": "levels[0].duration_s",
+      "note": "single host, uvicorn, thread-pool clients, 70/30 decide/contest mix; not a sustained run"
+    },
+    "load.c25.requests": {
+      "value": 7060,
+      "unit": "requests",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/load_test.json",
+      "json_path": "levels[0].requests",
+      "note": "single host, uvicorn, thread-pool clients, 70/30 decide/contest mix; not a sustained run"
+    },
+    "load.c25.errors": {
+      "value": 0,
+      "unit": "requests",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/load_test.json",
+      "json_path": "levels[0].errors",
+      "note": "single host, uvicorn, thread-pool clients, 70/30 decide/contest mix; not a sustained run"
+    },
+    "load.c25.throughput_rps": {
+      "value": 175.9,
+      "unit": "requests/s",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/load_test.json",
+      "json_path": "levels[0].throughput_rps",
+      "note": "single host, uvicorn, thread-pool clients, 70/30 decide/contest mix; not a sustained run"
+    },
+    "load.c25.decide_p95_ms": {
+      "value": 400.6,
+      "unit": "ms",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/load_test.json",
+      "json_path": "levels[0].decide_p95_ms",
+      "note": "single host, uvicorn, thread-pool clients, 70/30 decide/contest mix; not a sustained run"
+    },
+    "load.c25.contest_p50_ms": {
+      "value": 9.3,
+      "unit": "ms",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/load_test.json",
+      "json_path": "levels[0].contest_p50_ms",
+      "note": "single host, uvicorn, thread-pool clients, 70/30 decide/contest mix; not a sustained run"
+    },
+    "load.c25.contest_p95_ms": {
+      "value": 18.7,
+      "unit": "ms",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/load_test.json",
+      "json_path": "levels[0].contest_p95_ms",
+      "note": "single host, uvicorn, thread-pool clients, 70/30 decide/contest mix; not a sustained run"
+    },
+    "load.c500.concurrency": {
+      "value": 500,
+      "unit": "clients",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/load_test.json",
+      "json_path": "levels[1].concurrency",
+      "note": "single host, uvicorn, thread-pool clients, 70/30 decide/contest mix; not a sustained run"
+    },
+    "load.c500.duration_s": {
+      "value": 59.8,
+      "unit": "s",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/load_test.json",
+      "json_path": "levels[1].duration_s",
+      "note": "single host, uvicorn, thread-pool clients, 70/30 decide/contest mix; not a sustained run"
+    },
+    "load.c500.requests": {
+      "value": 7321,
+      "unit": "requests",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/load_test.json",
+      "json_path": "levels[1].requests",
+      "note": "single host, uvicorn, thread-pool clients, 70/30 decide/contest mix; not a sustained run"
+    },
+    "load.c500.errors": {
+      "value": 120,
+      "unit": "requests",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/load_test.json",
+      "json_path": "levels[1].errors",
+      "note": "single host, uvicorn, thread-pool clients, 70/30 decide/contest mix; not a sustained run"
+    },
+    "load.c500.throughput_rps": {
+      "value": 122.5,
+      "unit": "requests/s",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/load_test.json",
+      "json_path": "levels[1].throughput_rps",
+      "note": "single host, uvicorn, thread-pool clients, 70/30 decide/contest mix; not a sustained run"
+    },
+    "load.c500.decide_p95_ms": {
+      "value": 3786.8,
+      "unit": "ms",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/load_test.json",
+      "json_path": "levels[1].decide_p95_ms",
+      "note": "single host, uvicorn, thread-pool clients, 70/30 decide/contest mix; not a sustained run"
+    },
+    "load.c500.contest_p50_ms": {
+      "value": 1079.2,
+      "unit": "ms",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/load_test.json",
+      "json_path": "levels[1].contest_p50_ms",
+      "note": "single host, uvicorn, thread-pool clients, 70/30 decide/contest mix; not a sustained run"
+    },
+    "load.c500.contest_p95_ms": {
+      "value": 1889.4,
+      "unit": "ms",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/load_test.json",
+      "json_path": "levels[1].contest_p95_ms",
+      "note": "single host, uvicorn, thread-pool clients, 70/30 decide/contest mix; not a sustained run"
+    },
+    "card.applications": {
+      "value": 2000,
+      "unit": "applications",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/multiproduct.json",
+      "json_path": "card_limit.n_applications",
+      "note": "portfolio-scale SIMULATION of a second product, not a deployment"
+    },
+    "card.artifacts": {
+      "value": 1918,
+      "unit": "artifacts",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/multiproduct.json",
+      "json_path": "card_limit.artifacts_emitted",
+      "note": "portfolio-scale SIMULATION of a second product, not a deployment"
+    },
+    "card.fully_covered": {
+      "value": 1918,
+      "unit": "artifacts",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/multiproduct.json",
+      "json_path": "card_limit.regulation_mapping_fully_covered",
+      "note": "artifacts whose regulation mapping is complete; portfolio-scale SIMULATION of a second product, not a deployment"
+    },
+    "card.random_contests": {
+      "value": 450,
+      "unit": "contestations",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/multiproduct.json",
+      "json_path": "card_limit.random_contests",
+      "note": "portfolio-scale SIMULATION of a second product, not a deployment"
+    },
+    "card.random_auto": {
+      "value": 343,
+      "unit": "contestations",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/multiproduct.json",
+      "json_path": "card_limit.random_auto",
+      "note": "portfolio-scale SIMULATION of a second product, not a deployment"
+    },
+    "card.random_unsound": {
+      "value": 0,
+      "unit": "decisions",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/multiproduct.json",
+      "json_path": "card_limit.random_unsound",
+      "note": "observed; portfolio-scale SIMULATION of a second product, not a deployment"
+    },
+    "heloc.total_rows": {
+      "value": 10459,
+      "unit": "rows",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/heloc_drops.json",
+      "json_path": "total_rows",
+      "note": "FICO HELOC rows before exclusion"
+    },
+    "heloc.kept": {
+      "value": 7087,
+      "unit": "rows",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/heloc_drops.json",
+      "json_path": "kept",
+      "note": "HELOC rows retained; every HELOC figure describes these only"
+    },
+    "heloc.dropped": {
+      "value": 3372,
+      "unit": "rows",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/heloc_drops.json",
+      "json_path": "dropped",
+      "note": "HELOC rows excluded for special codes in the monotone features"
+    },
+    "heloc.dropped_pct": {
+      "value": 32.24,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/heloc_drops.json",
+      "json_path": "dropped_pct",
+      "note": "share of HELOC rows excluded"
+    },
+    "german.rows": {
+      "value": 1000,
+      "unit": "rows",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/data/DATA_CARD.md",
+      "json_path": "table row 'german.data', column 'Rows'",
+      "note": "UCI Statlog German Credit"
+    },
+    "taiwan.rows": {
+      "value": 30000,
+      "unit": "rows",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/data/DATA_CARD.md",
+      "json_path": "table row 'taiwan.csv', column 'Rows'",
+      "note": "UCI default of credit card clients (Taiwan)"
+    },
+    "repo.bibliography_entries": {
+      "value": 26,
+      "unit": "entries",
+      "evidence_base": "repo_fact",
+      "source_file": "RegContest-Phase2-ESA-Submission/overleaf-journal-paper-v2/main.tex",
+      "json_path": "count of '\\bibitem{' in the journal manuscript source",
+      "note": "bibliography of the journal manuscript (Springer format)"
+    },
+    "repo.lean_box_soundness_file": {
+      "value": true,
+      "unit": "",
+      "evidence_base": "repo_fact",
+      "source_file": "ieee/theory/BoxSoundness.lean",
+      "json_path": "file exists",
+      "note": "Lean 4 development of the idealised integer box-soundness theorem (does not verify the Python implementation)"
+    },
+    "repo.tests_passed": {
+      "unit": "tests",
+      "evidence_base": "repo_fact",
+      "source_file": "regcontest-vertical-slice/tests",
+      "value": 75,
+      "json_path": "pytest -q  ('N passed')",
+      "note": "full suite run on 2026-11-24: 75 passed in 39.85s"
+    },
+    "repo.tests_failed": {
+      "unit": "tests",
+      "evidence_base": "repo_fact",
+      "source_file": "regcontest-vertical-slice/tests",
+      "value": 0,
+      "json_path": "pytest -q  ('N failed' + 'N errors')",
+      "note": "full suite run on 2026-11-24"
+    },
+    "repo.tests_collected": {
+      "value": 75,
+      "unit": "tests",
+      "evidence_base": "repo_fact",
+      "source_file": "regcontest-vertical-slice/tests",
+      "json_path": "pytest --collect-only -q  ('N tests collected')",
+      "note": "tests collected in the reference implementation on 2026-11-24"
+    }
+  }
+}
