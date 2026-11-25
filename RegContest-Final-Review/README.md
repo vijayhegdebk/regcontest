@@ -13,7 +13,7 @@ walkthrough, and questions.
 |---|---|---|
 | The deck | [`deck/PES2PGE24DS217_Final_Review_PPT_PES.pptx`](deck/) | 40 slides: 23 main slides, then an appendix (demo backup pictures, theorems in full, RBI section 6 mapping, reproduce and run, provenance of every number) |
 | The words to say | [`script/FINAL_PRESENTATION_SCRIPT.md`](script/FINAL_PRESENTATION_SCRIPT.md) | Slide by slide, timed; the demo cues; shorter versions; what not to say |
-| The questions | [`script/FINAL_QA_PREP.md`](script/FINAL_QA_PREP.md) | 45 questions with answers and where to point; the code walkthrough route |
+| The questions | [`script/FINAL_QA_PREP.md`](script/FINAL_QA_PREP.md) | 46 questions with answers and where to point; the code walkthrough route |
 | The live demo | [`demo/start_demo.bat`](demo/) (Windows), `demo/start_demo.sh`, `demo/run_demo.py` | One story in twelve steps on the unmodified reference implementation |
 | The run of show for the demo | [`demo/DEMO_PLAN.md`](demo/DEMO_PLAN.md) | Pre-flight checklists, the twelve steps, examiner what-ifs, the fallback ladder, the code walkthrough |
 | If the live demo fails | `demo/offline/RegContest_Final_Demo_Offline.html`, `demo/backup/RegContest_Final_Demo_Screencast.mp4`, `demo/backup/screenshots/`, deck Slides 25–30 | Replay of a recorded run, a screencast, one picture per step |

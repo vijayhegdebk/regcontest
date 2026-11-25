@@ -23,6 +23,7 @@ UCI German Credit, FICO HELOC, UCI Taiwan Default and a disclosed synthetic cond
 - G. Limitations and honesty (32–35)
 - H. Publication, process and report format (36–39)
 - I. "Why not X?" (40–45)
+- J. Provenance (46)
 - Code walkthrough route (five files, two minutes)
 - Numbers to have in your head
 
@@ -358,6 +359,21 @@ sigma-protocol range proofs need no trusted setup and the code is short enough t
 The price is size and time: about 135 KiB and 0.5 to 0.9 s to prove. A SNARK would give smaller proofs at the cost of a
 circuit toolchain; I did not build that.
 Point to: Slide 12; `regcontest/zkp.py` `prove_dominance()` and `verify_dominance()`.
+
+## J. Provenance
+
+**46. Your Phase-2 bundle carries PROVENANCE.md and hashes.json. Do they still match the result files?**
+Not for one file, and I prefer to say so myself. The bundle's hash record was written on 25 August 2026, from a working
+tree that PROVENANCE.md itself marks as not clean. `experiments/results.json`, the file behind the four-dataset figures,
+was changed after that record was written, so its size and digest differ from the record. The figures did not move: what
+I present is read from the committed file and is what the Phase-2 report prints, 309,600 tested evaluations with no
+unsound automatic decision, and mixed-feature escalation of 69.2 / 75.3 / 82.3% falling to 28.3 / 12.7 / 15.1%. The deck's
+`numbers.json` records the SHA-256 of every file it read, so today's figures are pinned to today's files. The submitted
+bundle is unchanged.
+Point to: Slides 34–40 (where every number comes from); `RegContest-Final-Review/deck/numbers.json`, field
+`source_files`; `RegContest-Phase2-ESA-Submission/PROVENANCE.md`.
+Before the review: look up in your own git history when `ieee/experiments/results.json` was last regenerated, so that
+you can give the date if asked.
 
 ---
 

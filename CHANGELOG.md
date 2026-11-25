@@ -18,7 +18,7 @@ All notable changes to RegContest will be recorded here. The format loosely foll
 - `demo/DEMO_PLAN.md`: run of show (pre-flight checklists, the twelve steps, examiner what-ifs with known outcomes,
   the fallback ladder, a 90-second code walkthrough with line numbers, a three-minute express path).
 - `script/FINAL_PRESENTATION_SCRIPT.md` (timed speaker script for the 30-minute slot, 12-minute and 5-minute versions,
-  wording to avoid) and `script/FINAL_QA_PREP.md` (45 whole-project viva questions with answers and where to point).
+  wording to avoid) and `script/FINAL_QA_PREP.md` (46 whole-project viva questions with answers and where to point).
 - Stated in the package, not claimed: the E7 user study (pre-registered, not run), any bank deployment, the sustained
   30-minute load run; the paper manuscript is complete and not submitted.
 
