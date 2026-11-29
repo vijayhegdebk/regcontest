@@ -42,8 +42,10 @@ Later, to get an updated version: `git pull`.
   the launcher stops with "Cannot find the reference implementation".
 - If an unpacked copy of `RegContest-Final-Review` is already inside the clone, move it out of the repository first,
   so that git can write the real folder.
-- The first command to run is `demo\start_demo.bat --check`, from the folder `RegContest-Final-Review`. It prints which
-  copy of the reference implementation it uses and must end with `ALL CHECKS PASSED - the demo is ready.`
+- The first command to run is `.\demo\start_demo.bat --check`, in a command window opened in the folder
+  `RegContest-Final-Review` (open the folder in File Explorer, type `cmd` in the address bar, press Enter; the form with
+  `.\` works in cmd and in PowerShell). It prints which copy of the reference implementation it uses and must end with
+  `ALL CHECKS PASSED - the demo is ready.`
 
 ## Folder map
 
@@ -74,9 +76,9 @@ RegContest-Final-Review/
 
 ## The order of use on the day
 
-1. **The day before.** `demo\start_demo.bat --check` must end with `ALL CHECKS PASSED - the demo is ready.` Rehearse once
+1. **The day before.** `.\demo\start_demo.bat --check` must end with `ALL CHECKS PASSED - the demo is ready.` Rehearse once
    with a timer: slides, demo, code, slides. Follow the "day before" checklist in `demo/DEMO_PLAN.md`.
-2. **30 minutes before.** Close everything else. Start `demo\start_demo.bat` and use the browser tab it opens, full
+2. **30 minutes before.** Close everything else. Double-click `demo\start_demo.bat` and use the browser tab it opens, full
    screen (F11); run the story once, restart it (R, then Enter). Open the offline replay in a second window. Open the two
    code files, the report PDF, the manuscript PDF and the Phase-2 notebook, as listed in `demo/DEMO_PLAN.md`.
 3. **Slides 1–15** from `script/FINAL_PRESENTATION_SCRIPT.md` (about 9 minutes).

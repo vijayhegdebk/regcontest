@@ -48,7 +48,14 @@ ALL CHECKS PASSED - the demo is ready.
 ```
 
 The first two checks are about the Python environment. If one of them fails, the launcher
-prints the exact `pip install` command to run, and ends with
+prints, after the check lines,
+
+```
+To fix the environment, run exactly this, then run the check again:
+  "<path of the Python in use>" -m pip install xgboost
+```
+
+(or `... -m pip install cryptography`, or both lines), and ends with
 `N CHECK(S) FAILED - fix the lines marked FAIL; if you cannot, present from the offline replay file.`
 
 ### Where the demo must be, and which Python it uses
@@ -97,17 +104,21 @@ resets the server and so restarts the story for every tab.
    (`recordings/session.json`) and shows an amber REPLAY badge with the date and commit of
    the recording. The twelve story steps, the three other applicants, one applicant for
    whom no artifact can be issued, the zero-knowledge proof and the credit-card-limit use
-   case are in the recording. Each recorded action can be played once per run; drive the
-   story with the Right-arrow only. Any other action answers "That action is not part of
-   the recorded run. To carry on, press R, then Enter, and run the story again with the
+   case are in the recording. The refused applicant replays only as "Someone else" with the
+   name left empty and exactly the figures 40,000 / 5,000 / 5,000 / CIBIL 560 / 10 months.
+   Each recorded action can be played once per run; drive the story with the Right-arrow
+   only. (A later step picked in the rail before the steps it needs have run uses up
+   nothing: the page moves the highlight back and says "That step needs the earlier steps
+   first".) An action that is not in the recording answers "That action is not part of the
+   recorded run. To carry on, press R, then Enter, and run the story again with the
    Right-arrow only." and changes nothing. Nothing is computed in replay: every value
    shown is what the server returned during the recorded run. The page says so in replay:
    the scoreboard's left column is titled "Recorded run", timings are marked "as recorded",
    and the cue of step 12 reads "Everything on the left came from the recorded run of the
    real system."
-3. **Screencast**: `backup/RegContest_Final_Demo_Screencast.mp4` (1600x900, no sound,
-   captured from the live server). After each step the picture holds long enough to say
-   that step's cue line, so the video can be narrated without pausing.
+3. **Screencast**: `backup/RegContest_Final_Demo_Screencast.mp4` (about three minutes,
+   1600x900, no sound, captured from the live server). After each step the picture holds
+   long enough to say that step's cue line, so the video can be narrated without pausing.
 4. **Screenshots**: `backup/screenshots/step-01-meet.png` ... `step-12-close.png`, one per
    story step, taken after the step's animation has finished. The deck's backup Slides
    25–36 show the same pictures, one step per slide.
@@ -154,8 +165,11 @@ demo layer returns a refusal record: `refused: true`, a `refusal_id`, the `gate`
 (`coverage` or `completeness`), the obligation labels left unmapped (`missing`), one plain
 sentence (`reason`), the model's own outcome and score (`model_decision`, `score`), and
 the stages that ran with their measured timings and model-call counts. Nothing is stored.
-On the page the phone shows "No automatic decision", the middle pane shows "No artifact
-issued", and the application appears in the bank's Work queue under "Needs a human".
+On the page the phone shows "No automatic decision" (and lists the application with the chip
+"With an officer"), the middle pane shows the gate marked REFUSED and "No artifact issued",
+and the application appears in the bank's Work queue under "Needs a human". The figures of
+the demo plan's weak applicant cost 88 model calls (1 score, 80 counterfactual checks,
+7 certificate points); they count under "at decision".
 In the slice's committed evaluation this happened for 39 of 400 applications.
 The slice's own raw endpoint `/v1/decide` answers the same input with a server error
 (HTTP 500): a known defect of the submitted slice, which is not edited here.
@@ -197,12 +211,20 @@ These are live, single-process figures from the presenter's machine and vary fro
 run. The figures in the middle column of the closing scoreboard are different: they are
 read from the committed evaluation result file and are labelled as such.
 
-What the page words differently from the slice, without changing the artifact: the FOIR
-clause is shown as "Bank credit policy · clause internal.credit.4.2.1" (the slice's label
-names an RBI direction; the cap is the fictional bank's own policy); the factor list on
-the phone is headed "Indicative factors" (it comes from the slice's analytic scorer, not
-from an attribution of the tree ensemble); the auditor's table is headed "Label",
-"Obligation", "Mapped to", with a note that the labels 6.1 to 6.5 are the project's own.
+What the page words differently from the slice, without changing the artifact:
+
+- Every policy clause, in the personal loan and in the credit-card-limit dialogue, is shown
+  as "Bank credit policy · clause <id>"; for the FOIR cap "Bank credit policy · clause
+  internal.credit.4.2.1". The slice's labels name RBI directions; the cap is the fictional
+  bank's own policy.
+- The middle pane's stage is labelled "Obligation mapping", and the certificates stage reads
+  "11 points: the application's own score plus 10 scored now (10 model calls)".
+- The factor list on the phone is headed "Indicative factors": it comes from the slice's
+  analytic scorer, not from an attribution of the tree ensemble.
+- The auditor's table has the caption "Obligations: 5 of 5 mapped to an artifact field" and
+  the columns "Label", "Obligation", "Mapped to". It shows four ticks and the word
+  "declared" for label 6.4 (retention, which the slice declares; this demo keeps artifacts in
+  memory), and a note says that the labels 6.1 to 6.5 are the project's own.
 
 ## Regenerating the recording, the offline file, the screencast and the screenshots
 
@@ -274,17 +296,17 @@ is the check to use.
 | `'python' is not recognized` | Python is not on PATH and there is no `regcontest-vertical-slice\.venv`. Install Python 3.10+ or create the virtual environment. |
 | `start_demo.bat` "is not recognized" in PowerShell | PowerShell does not run a file from the current folder by its bare name. Type `.\start_demo.bat`. |
 | Blank page or "The demo is not running yet" | The page was opened as a file (`ui/index.html`) or the server was not running when the page was opened. Start `start_demo.bat`, or open the offline replay file instead. |
-| Toast "This step did not complete. Press Next to try it again, or do it by hand." | One call of the step failed. Press Right-arrow again. If the toast "The demo server is not answering" comes with it twice, go to the offline replay. |
-| Top bar shows SERVER NOT ANSWERING (red) instead of LIVE, or the toast "The demo server is not answering. Check that start_demo.bat is still running, then try again." | The server process has stopped or its console window was closed. Do not press F5 (the page cannot load without the server). During the presentation switch to the offline replay. Otherwise start `start_demo.bat` again and use the tab it opens; the badge returns to LIVE on the next call that succeeds. |
+| Toast "This step did not complete. Press Next to try it again, or do it by hand." | Live demo only: one call of the step failed and trying again can work. Press Right-arrow again. If the toast "The demo server is not answering" comes with it twice, go to the offline replay. The toast is not shown in the replay, nor when the server has lost the story (rows below). |
+| Top bar shows SERVER NOT ANSWERING (red) instead of LIVE, or the toast "The demo server is not answering. Check that start_demo.bat is still running, then try again." | The server process has stopped or its console window was closed. Do not press F5 (the page cannot load without the server). During the presentation switch to the offline replay. Otherwise start `start_demo.bat` again and use the tab it opens. The page asks the server every four seconds and the badge goes back to LIVE by itself once it answers. R, then Enter, while the server is down clears nothing and shows the same toast. |
 | Toast "The demo server no longer has this story: it was restarted, or the address was opened in a second tab. Press R, then Enter, to start again from step 1." | The live address was opened in a second tab or another browser (every newly opened tab resets the server), or the server was restarted. Close the other tab, then press R and Enter in the tab you present from. |
 | Toast "The demo server was restarted, so the story starts again from step 1." | Shown after a reload (F5) when the server has lost its issued artifacts. Expected; carry on from step 1. |
 | Toast "That step needs the earlier steps first. The highlight is back on step N: press Next." | A later step was clicked in the rail before the steps it needs had run. Press Right-arrow. |
 | Windows Firewall prompt | The server listens on 127.0.0.1 only, so either answer works; "Cancel" is fine. |
-| Layout cramped, panes scroll, cue clipped | Use full screen (F11) and 100% zoom (Ctrl+0). If the last line of the cue at step 2 is still cut, press Ctrl+minus once. The layout targets 1366x768 and larger. |
+| Layout cramped, panes scroll, cue clipped | Use full screen (F11) and 100% zoom (Ctrl+0). The layout was checked in full screen at 1280x720 (a full-HD laptop at 150% scaling), 1366x768, 1536x864 and 1920x1080; in a smaller window (not full screen) the cue scrolls. If the last line of the cue at step 2 is still cut, press Ctrl+minus once. |
 | A key does nothing | The cursor is in a field or a list. Click an empty part of the story rail and press the key again. |
 | Step 9 leaves the amber policy chip on | The story restores the cap itself when the next step runs; if it was changed by hand, press "Restore 0.50" on the Policy desk or use Restart story (R). |
 | Numbers differ slightly from the screenshots | Timings are measured live; decision ids are random per run. Decisions, scores and model-call counts do not change. |
-| Offline file: "That action is not part of the recorded run." | Replay can only answer what was recorded, and each recorded action once per run. Press R, then Enter, and run the story again with the Right-arrow only. Use the live demo to explore freely. |
+| Offline file: "That action is not part of the recorded run. To carry on, press R, then Enter, and run the story again with the Right-arrow only." | Replay can only answer what was recorded, and each recorded action once per run. Do what it says. A hand-typed what-if needs the live system; in the replay answer it from the what-if table of `DEMO_PLAN.md`. |
 
 ## Not shown, because it does not exist
 

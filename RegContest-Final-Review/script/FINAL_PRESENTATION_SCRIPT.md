@@ -255,7 +255,7 @@ Add: "The model scores the new figures 0.895; contest still shows zero."
 
 > Promises age. If the bank tightens the FOIR cap from 0.50 to 0.40, every artifact issued under the old cap is stale. The contest that was approved a minute ago is now refused and sent to a human.
 
-Add: "The refusal names its reason: policy drift." The amber chip and the 0.40 cap stay on screen while you talk; the
+Add: "The refusal names its reason: the artifact is stale, because the policy changed." The amber chip and the 0.40 cap stay on screen while you talk; the
 cap goes back to 0.50 by itself when you press Right-arrow for step 10.
 
 Add, once, here or at step 3: "The 0.50 cap is the fictional bank's own credit policy, not an RBI limit."
@@ -264,7 +264,9 @@ Add, once, here or at step 3: "The 0.50 cap is the fictional bank's own credit p
 
 > An auditor needs neither the model nor the bank's word. Signature, derivation completeness, obligation coverage and the Merkle root all verify from the artifact alone.
 
-Say "mapped", not "discharged" or "compliant". If asked about the labels 6.1 to 6.5: Q&A 54.
+Say "mapped", not "discharged" or "compliant". If asked about the labels 6.1 to 6.5: Q&A 54. If asked why label 6.4
+shows "declared" instead of a tick: "Retention is declared by the slice; this demo keeps artifacts in memory, so no field
+can show it."
 
 ### Step 11 — tamper: Tamper, and disclose just one field (0:35)
 
@@ -388,7 +390,7 @@ Keep the story, drop the survey and the engineering detail.
 | Part | Keep | Time |
 |---|---|---|
 | Slides | 1, 3, 7, 9, 10, 11, 15 as written | 4:35 |
-| Demo | Steps 1, 2, 3, 6, 10, 12 (see "Three-minute express path" in DEMO_PLAN.md; step 6 performs step 5 itself) | 3:30 |
+| Demo | Steps 1, 2, 3, 6, 10, 12 (see "Three-minute express path" in DEMO_PLAN.md; step 6 performs step 5 itself): 3:15 of cue lines and 0:15 for the three clicks in the rail | 3:30 |
 | Code | `redecision.py` only: the imports and the last return | 0:40 |
 | Slides | 16, 20, 22 as written | 1:55 |
 | Slack | for window switches | 1:20 |

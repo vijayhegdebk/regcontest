@@ -939,7 +939,7 @@ const ACTOR = {
   rbox(s, tx(5), 5.52, tx(11) - tx(5), 0.34, "Phase 2 · May – October 2026", { fill: P.GREEN_D, line: P.GREEN_D, color: P.WHITE, bold: true });
   rbox(s, tx(11) - 0.9, 5.1, tx(12) - tx(11) + 0.9, 0.34, "Final review", { fill: P.AMBER, line: P.AMBER, color: P.NAVY_DEEP, bold: true });
   arrow(s, 1.0, 5.98, 12.3, 5.98, { color: P.MUTED, width: 1 });
-  body(s, "No panel remarks were recorded from the earlier reviews; this slide tracks our own commitments.", { x: X0, y: 6.3, w: CW, h: 0.4, fontSize: 15, italic: true, color: P.TEXT, valign: "middle" });
+  body(s, "No panel remarks were recorded from the earlier reviews; this slide tracks my own commitments.", { x: X0, y: 6.3, w: CW, h: 0.4, fontSize: 15, italic: true, color: P.TEXT, valign: "middle" });
 }
 
 /* ================================================================================================
@@ -1001,7 +1001,7 @@ const ACTOR = {
       "No unsound automatic decision was observed in " + int(N("battery.evaluations")) + " tested evaluations. The user study, bank deployment and sustained load run remain open. Thank you. I will now show the code, and then I welcome your questions." },
     "CONCLUSION");
   lab(s, "Credit decisions are automated.\nContesting them is not.", { x: 0.7, y: 1.55, w: 11.9, h: 1.7, fontFace: F.H, fontSize: 36, bold: true, color: P.WHITE, valign: "middle" });
-  lab(s, "RegContest emits a signed artifact with every credit decision, re-decides a contest from it without the model wherever the answer is provable, and hands everything else to a human. " +
+  lab(s, "RegContest emits a signed artifact with every automated credit decision it releases, re-decides a contest from it without the model wherever the answer is provable, and hands everything else to a human. " +
     "No unsound automatic decision was observed in " + int(N("battery.evaluations")) + " tested evaluations.",
     { x: 0.7, y: 3.5, w: 11.9, h: 1.5, fontSize: 18, italic: true, color: P.ICE });
   ["Sound and model-free where it decides", "Escalates where it cannot", "Obligations mapped in code, verifiable by a third party"].forEach((t, i) => {

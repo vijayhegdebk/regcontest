@@ -51,16 +51,20 @@ All commands are for the Windows laptop. To get a command window in a folder: op
       PowerShell). Expect ten `[PASS]` lines and, at the end, `ALL CHECKS PASSED - the demo is ready.`
       The line that begins `Reference implementation:` shows which copy of `regcontest-vertical-slice` is used.
       The line that begins `Model:` must read exactly `Model: xgboost-monotone   Signatures: ed25519`. If it shows
-      another model name or `hmac`, or one of the first two checks says `[FAIL]`, run the `pip install` command the
-      launcher prints, then run the check again. If it stops with `Cannot find the reference implementation`, the
-      folder is in the wrong place: see `README.md` in this folder, "Troubleshooting".
+      another model name or `hmac`, or one of the first two checks says `[FAIL]`, the launcher prints
+      `To fix the environment, run exactly this, then run the check again:` and under it one line ending in
+      `-m pip install xgboost` or `-m pip install cryptography`. Run that line as printed, then run the check again.
+      A failed check ends with `N CHECK(S) FAILED - fix the lines marked FAIL; if you cannot, present from the offline
+      replay file.` If it stops with `Cannot find the reference implementation`, the folder is in the wrong place: see
+      `README.md` in this folder, "Troubleshooting".
 - [ ] Note which Python the check used: it is the path in brackets on the last line that begins `Python`. If that path
       ends in `regcontest-vertical-slice\.venv\Scripts\python.exe`, use the next commands as written. If it is any other
       Python, there is no `.venv`: type `python` in place of `.venv\Scripts\python.exe`.
 - [ ] Install the test client and run the full test suite of the reference implementation once, and time it. In
       `regcontest-vertical-slice`:
-      `.venv\Scripts\python.exe -m pip install httpx` and then `.venv\Scripts\python.exe -m pytest -q`.
-      The last line must begin `75 passed`. Without httpx the run stops with `ERROR collecting tests/test_v2.py` and
+      `.venv\Scripts\python.exe -m pip install httpx` and then `.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider`.
+      The last line must begin `75 passed`. (The option `-p no:cacheprovider` keeps pytest from writing a cache folder
+      into the reference implementation.) Without httpx the run stops with `ERROR collecting tests/test_v2.py` and
       runs nothing. Write down how long the run took on this laptop.
 - [ ] In the same folder try the fast command of the code route:
       `.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider tests\test_assembler.py tests\test_soundness.py -k "not random"`.
@@ -109,8 +113,8 @@ All commands are for the Windows laptop. To get a command window in a folder: op
 - [ ] Phase-2 notebook open in VS Code or Jupyter at section "1.3 Phase-2: box certificates and placement"
       (the `boxbounds.py` cell): `RegContest-Phase2-ESA-Submission\PES2PGE24DS217_RegContest_Phase2_Implementation_PES.ipynb`.
 - [ ] A command window in `regcontest-vertical-slice` showing the end of the full test run (`75 passed`). Run
-      `.venv\Scripts\python.exe -m pytest -q` there now (with `python` instead if there is no `.venv`, as found the
-      day before) and leave the window open.
+      `.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider` there now (with `python` instead if there is no
+      `.venv`, as found the day before) and leave the window open on `75 passed`.
 
 ### 2 minutes before
 
@@ -144,9 +148,10 @@ controls. Do not click inside the panes while a step is playing; wait for the Ne
 **Act 1, the decision (steps 1–4).** In step 1 circle the FOIR meter on the phone with the mouse. In step 2 keep the mouse
 still until the stages finish, then point at two things only: the boundary between the navy and the green stages, and the
 "30 at decision" counter in the top bar. Do not read the stage names aloud. The clause and the factors are on the phone
-at the end of step 2: point at them there, before pressing. In step 3 move the mouse down the three changes one by one,
-then click the Compare bar at the bottom of the phone, and click it again to close. In step 4 point at the tab
-"Work queue 0", then at the bound clause and the derivation tree in the case file; scroll the right pane only if asked
+at the end of step 2: point at them there, before pressing. In step 3 move the mouse down the three changes one by one
+(each card shows "valid 60 days" beside its "Contest with this" button), then click the Compare bar at the bottom of the
+phone, and click it again to close. In step 4 point at the tab "Work queue 0" while it shows (about two seconds, then the
+case file opens), then at the bound clause and the derivation tree in the case file; scroll the right pane only if asked
 for the artifact.
 
 **Act 2, the contest (steps 5–8).** In step 5 point at the single changed number and at the attached letter. In step 6 wait
@@ -159,9 +164,11 @@ the counter in the top bar: the contest figure is still 0.
 amber chip in the top bar ("FOIR cap 0.40 - changed for this demo"), the stale artifacts listed on the policy desk, and
 the refusal in the middle pane. Say once, here or at step 3: "The 0.50 cap is the fictional bank's own credit policy, not
 an RBI limit." The cap goes back to 0.50 by itself: the first thing step 10 does is press "Restore 0.50"
-for you, and the chip turns back. In step 10 point at the four ticks, then the 5 of 5; say "mapped", not "discharged" or
-"compliant". In step 11 say "watch the right pane" before pressing: the red rows "Signature fails" and "Merkle root
-fails" stay for about four seconds. When the step has finished point at the chip "altered copy rejected", then at the
+for you, and the chip turns back. In step 10 point at the four ticks of the checks, then at the line under them,
+"Model invoked: no (0 model calls counted)", then at the caption above the table, "Obligations: 5 of 5 mapped to an
+artifact field". The table shows four ticks and the word "declared" for label 6.4 (retention): the slice declares it,
+and this demo keeps artifacts in memory. Say "mapped", not "discharged" or "compliant". In step 11 say "watch the right
+pane" before pressing: the red rows "Signature fails" and "Merkle root fails" stay for about four seconds. When the step has finished point at the chip "altered copy rejected", then at the
 disclosed field and its two result rows. If asked, click the "Tamper lab" header to bring the failed checks back.
 In step 12 run the mouse down the left column, then stop on the right column and say nothing for a moment.
 
@@ -175,19 +182,29 @@ Known behaviour to be ready for:
 - Timings are measured live and differ slightly on every run. Say "about a millisecond", never a fixed figure.
 - Decision ids are random on every run.
 - Reloading the page (F5) keeps the story where it was. If the console window was closed and the server restarted,
-  press F5: the page says so and starts again from step 1.
+  press F5: the page says so and starts again from step 1. Without F5, the next step answers "The demo server no
+  longer has this story: it was restarted, or the address was opened in a second tab. Press R, then Enter, to start
+  again from step 1." Do that.
+- While the server does not answer, the top bar shows SERVER NOT ANSWERING in red instead of LIVE. The page asks the
+  server every four seconds and the badge goes back to LIVE by itself once it answers. R, then Enter, while it is down
+  clears nothing and says "The demo server is not answering. Check that start_demo.bat is still running, then try
+  again."
 - The closing scoreboard covers the three panes. Press Esc (or its "Close" button) to work in the panes again; the
   menu at the top right opens it again ("Closing scoreboard").
 - Numbers the panel can read off the screen:
-  - "11 score certificates" beside "10 model calls": the application's own point, already scored, plus 10 new points.
+  - "11 score certificates" on the artifact, and the certificates stage in the middle pane reads "11 points: the
+    application's own score plus 10 scored now (10 model calls)".
   - Vikram Rao, rejected by the hard FOIR clause, shows 48 model calls (1 + 38 + 9): counterfactuals and certificates
     are built for every rejection, policy rejections included.
   - Arjun Mehta's score shows as 1.000: the model's output to three decimals.
   - The "at decision" counter adds up every application of the session: 30 after Priya; 31, 32 and 80 after Arjun,
-    Farah and Vikram. A refused application counts there too.
+    Farah and Vikram. A refused application counts there too: the weak applicant of the what-if table costs 88 model
+    calls (1 score, 80 counterfactual checks, 7 certificate points), so the counter reads 88 on a fresh story and 168
+    after the story plus Arjun, Farah and Vikram.
 - The 0.50 cap is the fictional bank's own credit policy. No RBI direction sets it.
-- The officer's re-assessment in step 8 issues a new signed artifact. The earlier one is not revoked in this demo: it
-  still verifies and would still answer a contest. Say "a new signed artifact is issued", never "replaces" or "supersedes".
+- The officer's re-assessment in step 8 issues a new signed artifact. The case file says "New artifact <id> issued for
+  the contested figures. The earlier record <old id> is not revoked in this demo." The earlier one still verifies and
+  would still answer a contest. Say "a new signed artifact is issued", never "replaces" or "supersedes".
 
 ## Code walkthrough (90 seconds)
 
@@ -246,8 +263,8 @@ a contest result click "Back to the decision" first.
 | "Show another applicant." | On the phone's home screen choose Arjun Mehta, then "Submit application" | APPROVED at decision time, 1 model call | An approval needs no counterfactuals or certificates |
 | "Show one that needs a human at decision time." | Farah Qureshi | MANUAL REVIEW, score 0.480, lands in the work queue | The score is between the two cutoffs |
 | "Show one rejected by policy." | Vikram Rao | REJECTED by the hard FOIR clause | FOIR 0.611, above the 0.50 cap |
-| "Show a weak applicant." | On the phone's home screen choose "Someone else"; type income 40,000, EMIs 5,000, requested EMI 5,000, CIBIL 560, 10 months (the name can stay empty); "Submit application". Or choose Priya and change her CIBIL score to 600 | NO AUTOMATIC DECISION: the phone says "No automatic decision", the middle pane shows "No artifact issued", and the case is in the Work queue under "Needs a human" | No verified way back exists for this applicant, so the second gate (`assembler.py` line 48) refuses to issue an automatic rejection and a human decides. In the slice's evaluation this happened for 39 of 400 applications |
-| "Is the zero-knowledge proof real?" | Needs an approved contest on Priya's artifact: do it straight after step 12 without restarting (press Esc to close the scoreboard), or after a restart click step 6 in the rail and press Right-arrow first. Then: right pane, Auditor tab, click the header "Zero-knowledge proof (optional)", click "Build and verify the zero-knowledge proof" | Built and verified on the server in one to two seconds; the screen shows the times and about 138 KiB | Proves dominance without revealing the contested values |
+| "Show a weak applicant." | On the phone's home screen choose "Someone else"; type income 40,000, EMIs 5,000, requested EMI 5,000, CIBIL 560, 10 months (the name can stay empty); "Submit application". Or choose Priya and change her CIBIL score to 600 | NO AUTOMATIC DECISION: the phone says "No automatic decision" and lists it with the chip "With an officer"; the middle pane shows the gate marked REFUSED and "No artifact issued"; the case is in the Work queue under "Needs a human"; 88 model calls at decision (1 score, 80 counterfactual checks, 7 certificate points) | No verified way back exists for this applicant, so the second gate (`assembler.py` line 48) refuses to issue an automatic rejection and a human decides. In the slice's evaluation this happened for 39 of 400 applications |
+| "Is the zero-knowledge proof real?" | Needs an approved contest on Priya's artifact: do it straight after step 12 without restarting (press Esc to close the scoreboard), or after a restart press Right-arrow twice (steps 1 and 2), then click step 6 in the rail and press Right-arrow. Then: right pane, Auditor tab, click the header "Zero-knowledge proof (optional)", click "Build and verify the zero-knowledge proof" | Built and verified on the server in one to two seconds; the screen shows the times and about 138 KiB | Proves dominance without revealing the contested values |
 | "Does it work for another product?" | Menu (top right), "Another product: credit-card limit" | A card-limit decision through the same pipeline | A second manifest, same code |
 
 For the two escalated what-ifs, open the case in the Work queue and run the officer's full re-assessment in the case
@@ -272,17 +289,18 @@ back up during the review.
 | 1a. Retry | Press Right-arrow again, or do the step by hand | A toast says "This step did not complete" or "could not be run automatically". If the toast says the earlier steps are needed, the highlight has moved back: press Right-arrow. | "I will repeat that step." |
 | 1b. Restart | Press R and confirm with Enter, then Right-arrow from step 1 | The story is in a state you do not recognise, or a toast says "The demo server no longer has this story" | "I am restarting the story from the first step; it takes a few seconds." |
 | 2. Offline replay | `offline\RegContest_Final_Demo_Offline.html` (the minimised second window) | The toast "The demo server is not answering" appears and a second Right-arrow gives it again, or the top bar shows SERVER NOT ANSWERING, or the console window shows an error. Do not press F5 (it loses the page). | "The live server has stopped, so I am switching to a recording of the same run. Every value you will see is what the server returned when it was recorded; nothing is computed now, and the badge says REPLAY." |
-| 3. Screencast | `backup\RegContest_Final_Demo_Screencast.mp4` (no sound) | The browser itself fails or screen sharing shows a blank browser | "I will play a recording of the live demo and narrate it." Then say the twelve cue lines over it; pause the video (Space) whenever you need to; the recording holds each step long enough to say its cue line. |
+| 3. Screencast | `backup\RegContest_Final_Demo_Screencast.mp4` (about three minutes, no sound) | The browser itself fails or screen sharing shows a blank browser | "I will play a recording of the live demo and narrate it." Then say the twelve cue lines over it; pause the video (Space) whenever you need to; the recording holds each step long enough to say its cue line. |
 | 4. Backup slides | Deck Slides 25–36, one step per slide (Slide 24+n shows step n); the same pictures are in `backup\screenshots\` | No video playback, or less than three minutes left | "I will show the same twelve steps as pictures taken from the running system." |
 
 Catching up in the replay: press Right-arrow once per step, without narrating, until you reach the step that failed
-(about five seconds a step, about a minute for all twelve). Never click ahead in the rail or on any control in the
-replay: each recorded action can be played once per run. If a step answers "That action is not part of the recorded
-run", press R, then Enter, and run the story again from step 1.
+(about five seconds a step, about a minute for all twelve). Use the Right-arrow only, and do not click any control
+in the replay: each recorded action can be played once per run. If a step answers "That action is not part of the
+recorded run", press R, then Enter, and run the story again from step 1.
 
-Rules for the offline replay: it contains the twelve steps, the three other applicants, one refused applicant (the
-"Someone else" figures of the what-if table), the zero-knowledge proof and the card-limit use case, as recorded. Until
-step 12 has run, use the Right-arrow only. After step 12 each of those recorded extras can be shown once. Anything else
+Rules for the offline replay: it contains the twelve steps, the three other applicants, one refused applicant, the
+zero-knowledge proof and the card-limit use case, as recorded. The refused applicant replays only as "Someone else" with
+the name left empty and exactly the five figures of the what-if table (40,000, 5,000, 5,000, 560, 10 months); Priya with
+CIBIL 600 is not in the recording. Until step 12 has run, use the Right-arrow only. After step 12 each of those recorded extras can be shown once. Anything else
 answers "That action is not part of the recorded run." Do not take hand-typed what-ifs in replay; say "that needs the
 live system" and answer from the table above. In replay the page says so: the badge reads REPLAY, the scoreboard's left
 column is titled "Recorded run", timings are marked "as recorded", and the cue of step 12 reads "Everything on the left
@@ -308,7 +326,8 @@ of 8000), use the browser tab it opens, close the old tab and press F11; the sto
   ensemble, and nothing in the re-decision uses it. The three changes are what was verified against the model.
 - **The 0.50 FOIR cap is the fictional bank's policy.** The demo does not claim that RBI sets it.
 - **"5 of 5 mapped" is not regulatory approval.** The five obligations are this project's reading of RBI's
-  grievance-redressal rules, and the labels 6.1 to 6.5 are the project's own (Q&A 54).
+  grievance-redressal rules, and the labels 6.1 to 6.5 are the project's own (Q&A 54). One of the five, 6.4
+  (retention), is declared by the slice rather than shown by a field, and the table marks it "declared".
 - **The scoreboard's middle column is the committed evaluation of the synthetic vertical slice**, not of this session
   and not of the public datasets.
 - **No deployment, no bank integration, no user study.** The scoreboard's right column says so on screen.
