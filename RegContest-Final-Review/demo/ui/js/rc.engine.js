@@ -197,7 +197,7 @@
     if (boundsShown) html += engine.numberLine(bounds.lower, bounds.upper, bounds.cutoffs || res.cutoffs, bounds.decides);
     if (step > checks.length) {
       html += '<div class="verdict tone-' + k.tone + '"><div class="v-main"><div class="v-word" data-testid="engine-verdict" data-result="' + esc(res.result) + '">' + k.verdict + '</div>' +
-        '<div class="v-sub">' + esc(k.sub) + '</div><div class="v-reason">' + esc(res.reason || '') + '</div></div>' +
+        '<div class="v-sub">' + esc(k.sub) + '</div><div class="v-reason">' + esc(W.reason(res.reason)) + '</div></div>' +
         '<div class="v-nums"><div class="v-num v-num-mc"><b data-testid="engine-model-calls">' + (res.model_calls || 0) + '</b><span>model calls</span></div>' +
         '<div class="v-num"><b>' + fmt.msFine(res.latency_ms) + '</b><span>' + RC.modeText('measured live', 'as recorded') + '</span></div></div></div>';
     } else {

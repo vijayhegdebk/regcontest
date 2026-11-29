@@ -62,6 +62,13 @@ def _missing(names):
 
 def _port_is_free(host: str, port: int) -> bool:
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        # The server (uvicorn) binds with SO_REUSEADDR on Linux and macOS, so a port
+        # whose only users are connections closing down (TIME_WAIT, right after the
+        # demo was stopped) is free for it; probe the same way, so that a restarted
+        # demo comes back on the SAME address and an open page finds it again.
+        # Not on Windows, where SO_REUSEADDR would let a port in active use look free.
+        if os.name != "nt":
+            s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         try:
             s.bind((host, port))
             return True

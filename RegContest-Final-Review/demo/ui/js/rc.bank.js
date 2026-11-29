@@ -178,7 +178,7 @@
       html += '<div class="sec sec-contest tone-' + k.tone + '"><div class="sec-h">' + RC.icon('swap') + '<span>' + (c.origin === 'replay' ? 'Replayed contest' : 'Contest') +
         ': ' + k.verdict.toLowerCase() + '</span></div><div class="ct-change">' + esc(c.changes.map(W.changeShort).join('; ')) + '</div>' +
         '<div class="ct-why">' + RC.icon(needsOfficer ? 'alert' : 'check') + '<span>' + (needsOfficer ? 'Why it is here: ' : 'Outcome: ') + esc(k.queue) + '. ' +
-        esc(c.res.reason || '') + '</span></div>';
+        esc(W.reason(c.res.reason)) + '</span></div>';
       if (bounds && bounds.status !== 'skipped') html += RC.engine.numberLine(bounds.lower, bounds.upper, bounds.cutoffs || c.res.cutoffs, bounds.decides);
       html += '<div class="ct-meta">' + (c.evidence ? '<span class="ev">' + RC.icon('clip') + esc(c.evidence.label) + ' (declared, not verified)</span>' : '<span class="ev">' +
         RC.icon('clip') + 'no evidence attached</span>') + '<span class="ev">' + RC.icon('cpu') + 'model calls ' + (c.res.model_calls || 0) + '</span><span class="ev">' +

@@ -122,7 +122,8 @@
         '<p class="modal-note">If a key does nothing, the cursor is in a field or a list: click an empty part of the story rail first.</p>'];
     }
     if (ui.modal === 'restart') {
-      return ['Restart the story?', '<p>This clears every artifact issued in this session on the demo server, restores the shipped policy and returns to step 1.</p>' +
+      return ['Restart the story?', '<p>' + RC.modeText('This clears every artifact issued in this session on the demo server, restores the shipped policy and returns to step 1.',
+        'This returns to step 1 and plays the recorded run again from its start.') + '</p>' +
         '<div class="modal-actions"><button class="btn btn-ghost" data-act="modal-close">Cancel</button><button class="btn btn-primary" data-act="restart-confirm" data-testid="restart-confirm">Restart story</button></div>'];
     }
     if (ui.modal === 'about') {
@@ -151,7 +152,7 @@
         '<div class="card-flow"><div class="cfw"><span class="chip chip-' + w.tone + '">' + w.upper + '</span><span>decision, score ' + fmt.score(c.score) + '</span></div>' +
         '<div class="cfw"><span class="chip chip-plain">' + (c.counterfactuals || []).length + ' counterfactuals</span><span>' + esc(((c.counterfactuals || [])[0] || {}).description || '') + '</span></div>' +
         '<div class="cfw"><span class="chip chip-' + W.decision(ct.result).tone + '">contest ' + esc(W.decision(ct.result).upper) + '</span><span>' + fmt.msFine(ct.latency_ms) + ', model invoked: ' + (ct.model_invoked ? 'yes' : 'no') + '</span></div>' +
-        '<div class="cfw"><span class="chip chip-' + (v.valid ? 'ok' : 'bad') + '">artifact ' + (v.valid ? 'valid' : 'not valid') + '</span><span>' + esc(ct.reason || '') + '</span></div></div>' +
+        '<div class="cfw"><span class="chip chip-' + (v.valid ? 'ok' : 'bad') + '">artifact ' + (v.valid ? 'valid' : 'not valid') + '</span><span>' + esc(W.reason(ct.reason)) + '</span></div></div>' +
         '<p class="modal-note">Different features, different monotone directions and a different hard clause: the same code path, selected by manifest. Nothing in the pipeline is specific to personal loans.</p>'];
     }
     return null;
@@ -163,9 +164,25 @@
       '</span><button class="icon-btn" data-act="modal-close" title="Close">' + RC.icon('x') + '</button></div><div class="modal-b">' + m[1] + '</div></div></div>';
   }
 
+  // Replacing a region's HTML can remove the field that has the keyboard focus; the
+  // browser then fires that field's "change" event in the middle of the write. A
+  // handler that re-rendered at that moment would replace the same region again and
+  // the first write would fail ("The node to be removed is no longer a child of this
+  // node"). So a render never runs inside another one: it is queued instead, and
+  // RC.isRendering() lets the field handlers ignore events that a render caused.
+  var rendering = false, renderAgain = false;
+  RC.isRendering = function () { return rendering; };
+
   function render() {
     var s = st();
     if (!s || !RC.boot) return;
+    if (rendering) { renderAgain = true; return; }
+    rendering = true;
+    try { renderNow(s); } finally { rendering = false; }
+    if (renderAgain) { renderAgain = false; render(); }
+  }
+
+  function renderNow(s) {
     try {
       var app = document.getElementById('app');
       app.className = RC.cls('app', s.ui.railCollapsed && 'rail-collapsed', 'focus-' + s.ui.focus, 'mode-' + RC.api.mode);

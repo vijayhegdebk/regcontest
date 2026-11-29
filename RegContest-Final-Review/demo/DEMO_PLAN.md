@@ -102,7 +102,7 @@ All commands are for the Windows laptop. To get a command window in a folder: op
       browser: each newly opened tab restarts the story for both. Full screen (F11), zoom as found the day before.
       The top bar must show the green LIVE chip and "FOIR cap 0.50".
 - [ ] Run the story once to warm up, then press R and confirm with Enter ("Restart story"). The rail must be back on
-      step 1 with "Model calls 0 at decision".
+      step 1 and the top bar must read "Model calls 0 at decision".
 - [ ] Have the offline file open in a second browser window, minimised, already showing step 1. (The offline file
       never talks to the server, so this second window is safe.)
 - [ ] Editor: `redecision.py` at line 26, `assembler.py` at line 33, in two tabs.
@@ -182,13 +182,14 @@ Known behaviour to be ready for:
 - Timings are measured live and differ slightly on every run. Say "about a millisecond", never a fixed figure.
 - Decision ids are random on every run.
 - Reloading the page (F5) keeps the story where it was. If the console window was closed and the server restarted,
-  press F5: the page says so and starts again from step 1. Without F5, the next step answers "The demo server no
-  longer has this story: it was restarted, or the address was opened in a second tab. Press R, then Enter, to start
-  again from step 1." Do that.
-- While the server does not answer, the top bar shows SERVER NOT ANSWERING in red instead of LIVE. The page asks the
-  server every four seconds and the badge goes back to LIVE by itself once it answers. R, then Enter, while it is down
-  clears nothing and says "The demo server is not answering. Check that start_demo.bat is still running, then try
-  again."
+  press F5: the page says so and starts again from step 1. Without F5, the next step that needs the server answers
+  "The demo server no longer has this story: it was restarted, or the address was opened in a second tab. Press R,
+  then Enter, to start again from step 1." Do that.
+- Once a step or a click has found the server not answering, the top bar shows SERVER NOT ANSWERING in red instead of
+  LIVE. Until then the badge still says LIVE: steps 4 and 5 need no answer from the server and still run, so a stopped
+  server first shows at the next step that does (step 6, for example). The page then asks the server every four
+  seconds and the badge goes back to LIVE by itself once it answers. R, then Enter, while it is down clears nothing
+  and says "The demo server is not answering. Check that start_demo.bat is still running, then try again."
 - The closing scoreboard covers the three panes. Press Esc (or its "Close" button) to work in the panes again; the
   menu at the top right opens it again ("Closing scoreboard").
 - Numbers the panel can read off the screen:
@@ -288,7 +289,7 @@ back up during the review.
 | 1. Live | `start_demo.bat`, the browser tab it opens (`http://127.0.0.1:8000/`) | The default | |
 | 1a. Retry | Press Right-arrow again, or do the step by hand | A toast says "This step did not complete" or "could not be run automatically". If the toast says the earlier steps are needed, the highlight has moved back: press Right-arrow. | "I will repeat that step." |
 | 1b. Restart | Press R and confirm with Enter, then Right-arrow from step 1 | The story is in a state you do not recognise, or a toast says "The demo server no longer has this story" | "I am restarting the story from the first step; it takes a few seconds." |
-| 2. Offline replay | `offline\RegContest_Final_Demo_Offline.html` (the minimised second window) | The toast "The demo server is not answering" appears and a second Right-arrow gives it again, or the top bar shows SERVER NOT ANSWERING, or the console window shows an error. Do not press F5 (it loses the page). | "The live server has stopped, so I am switching to a recording of the same run. Every value you will see is what the server returned when it was recorded; nothing is computed now, and the badge says REPLAY." |
+| 2. Offline replay | `offline\RegContest_Final_Demo_Offline.html` (the minimised second window) | The toast "The demo server is not answering" appears and a second Right-arrow does not move the story on (the toast stays on screen), or the top bar shows SERVER NOT ANSWERING, or the console window shows an error. Do not press F5 (it loses the page). | "The live server has stopped, so I am switching to a recording of the same run. Every value you will see is what the server returned when it was recorded; nothing is computed now, and the badge says REPLAY." |
 | 3. Screencast | `backup\RegContest_Final_Demo_Screencast.mp4` (about three minutes, no sound) | The browser itself fails or screen sharing shows a blank browser | "I will play a recording of the live demo and narrate it." Then say the twelve cue lines over it; pause the video (Space) whenever you need to; the recording holds each step long enough to say its cue line. |
 | 4. Backup slides | Deck Slides 25–36, one step per slide (Slide 24+n shows step n); the same pictures are in `backup\screenshots\` | No video playback, or less than three minutes left | "I will show the same twelve steps as pictures taken from the running system." |
 

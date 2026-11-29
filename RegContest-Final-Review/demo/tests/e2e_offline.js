@@ -45,7 +45,10 @@ report(a.status === 0, 'Part A (tests/e2e_story.js against the offline file)');
   await context.route(/^https?:/i, (route) => route.abort());
   const page = await context.newPage();
   const problems = [];
-  page.on('console', (m) => { if (m.type() === 'error') problems.push('console error: ' + m.text()); });
+  page.on('console', (m) => {
+    if (m.type() === 'error') problems.push('console error: ' + m.text());
+    else if (m.type() === 'warning' && /^\[RC\]/.test(m.text())) problems.push('page problem: ' + m.text().split('\n')[0]);   // "Unexpected problem in the page"
+  });
   page.on('pageerror', (e) => problems.push('page error: ' + e.message));
   page.on('request', (r) => { const u = r.url(); if (u.split('?')[0] !== fileUrl && !/^(data|about|blob):/.test(u)) problems.push('request: ' + u); });
 

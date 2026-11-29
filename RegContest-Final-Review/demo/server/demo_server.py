@@ -753,6 +753,25 @@ def health():
     return {"ok": True, "model_kind": MODEL_KIND, "issued_artifacts": len(STORE)}
 
 
+# The page shows each persona's one-line blurb from the slice's fixtures. One of them calls
+# the FOIR cap "regulatory"; in this demo the 0.50 cap is the fictional bank's own credit
+# policy (clause internal.credit.4.2.1), so the demo layer shows this wording instead. The
+# slice itself is not edited.
+_PERSONA_BLURB = {
+    "vikram": "Existing obligations already breach the bank's FOIR cap.",
+}
+
+
+def _personas() -> List[Dict]:
+    out = []
+    for persona in demo_mod.PERSONAS:
+        shown = dict(persona)
+        if shown.get("id") in _PERSONA_BLURB:
+            shown["blurb"] = _PERSONA_BLURB[shown["id"]]
+        out.append(shown)
+    return out
+
+
 @app.get("/demo/api/bootstrap")
 def bootstrap():
     m = PERSONAL_LOAN
@@ -765,7 +784,7 @@ def bootstrap():
     return {
         "mode": "live",
         "bank": demo_mod.DEMO_BANK,
-        "personas": [dict(p) for p in demo_mod.PERSONAS],
+        "personas": _personas(),
         "form_fields": _FORM_FIELDS,
         "monotone_directions": dict(m.monotone_directions),
         "actionable_features": list(m.actionable_features),

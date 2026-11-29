@@ -58,6 +58,8 @@ def test_bootstrap_describes_the_demo(client):
     assert [f["feature"] for f in b["form_fields"]] == list(PRIYA)
     assert b["policy"]["foir_cap"] == pytest.approx(0.50)
     assert b["policy"]["is_shipped_policy"] is True
+    # The FOIR cap is the bank's own policy in this demo, never called regulatory on screen.
+    assert not any("regulat" in p["blurb"].lower() for p in b["personas"])
 
 
 def test_apply_runs_the_real_pipeline_and_counts_model_calls(client):
@@ -428,3 +430,26 @@ def test_launcher_check_prints_the_exact_remedy(monkeypatch, capsys):
     assert run_demo.main() == 0
     out = capsys.readouterr().out
     assert out.splitlines()[-1] == "ALL CHECKS PASSED - the demo is ready." and "pip install" not in out
+
+
+def test_launcher_port_probe_sees_a_running_server_but_not_a_closed_one():
+    """The probe never reports a port with a live listener as free, and a port that was just
+    released (a demo stopped and started again) is free again, so the page finds the new server."""
+    import socket
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    import run_demo
+    listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)    # as uvicorn binds
+    listener.bind(("127.0.0.1", 0))
+    listener.listen(1)
+    port = listener.getsockname()[1]
+    try:
+        # one real connection, so that closing leaves the port in TIME_WAIT on this side
+        client = socket.create_connection(("127.0.0.1", port))
+        accepted, _ = listener.accept()
+        accepted.close()
+        client.close()
+        assert run_demo._port_is_free("127.0.0.1", port) is False
+    finally:
+        listener.close()
+    assert run_demo._port_is_free("127.0.0.1", port) is True

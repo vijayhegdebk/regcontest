@@ -80,7 +80,12 @@ async function newPage(browser, problems, viewport) {
     await context.route(/^https?:/i, (route) => route.abort());
   }
   const page = await context.newPage();
-  page.on('console', (m) => { if (m.type() === 'error') problems.push('console error: ' + m.text()); });
+  page.on('console', (m) => {
+    if (m.type() === 'error') problems.push('console error: ' + m.text());
+    // RC.fail() writes "[RC] ..." as a warning when the page itself went wrong (the
+    // presenter would see "Unexpected problem in the page"): that is a failure too.
+    else if (m.type() === 'warning' && /^\[RC\]/.test(m.text())) problems.push('page problem: ' + m.text().split('\n')[0]);
+  });
   page.on('pageerror', (e) => problems.push('page error: ' + e.message));
   page.on('requestfailed', (r) => problems.push('request failed: ' + r.method() + ' ' + r.url()));
   page.on('request', (r) => { if (!isOwn(r.url())) problems.push((offline ? 'request made by the offline file: ' : 'request to another origin: ') + r.url()); });
@@ -255,10 +260,17 @@ const rects = (page) => page.evaluate(() => {
       const c = s.contests.find((x) => x.origin === 'replay');
       const kinds = c && c.res.drift ? c.res.drift.findings.map((f) => f.kind).sort().join(',') : '';
       const chip = await text('policy-chip');
+      // D18: the slice's reason holds a Python list; the page writes it for people,
+      // and the finding codes stay visible as code chips on the policy desk.
+      const shown = ((await page.textContent('.v-reason')) || '').trim();
+      const codes = await page.$$eval('.pol-replay .pr-f code', (els) => els.map((e) => e.textContent.trim()).sort().join(','));
       const ok = !!c && c.res.result === 'escalated' && c.res.model_calls === 0 && kinds === 'clause_threshold_drift,policy_bundle_drift' &&
         c.cfId === 'cf_existing_emi_monthly' &&
+        shown === 'artifact is stale under current deployment: clause threshold drift; policy bundle drift' &&
+        /\['clause_threshold_drift', 'policy_bundle_drift'\]/.test(c.res.reason) && codes === 'clause_threshold_drift,policy_bundle_drift' &&
+        !/\['/.test((await page.textContent('#app')) || '') &&
         s.policy.is_shipped_policy === false && /0\.40/.test(chip) && /changed/.test(chip) && (await text('count-contest')) === '0';
-      return [ok, `replay ${c ? c.res.result : 'missing'} [${kinds}], policy chip "${chip}"`];
+      return [ok, `replay ${c ? c.res.result : 'missing'} [${kinds}], on screen "${shown}", policy chip "${chip}"`];
     },
     audit: async () => {
       const valid = await attr('audit-result', 'data-valid'), calls = await attr('audit-result', 'data-model-calls');
@@ -511,6 +523,36 @@ const rects = (page) => page.evaluate(() => {
         const warn = await p.$$eval('.toast-warn', (els) => els.map((e) => e.textContent.trim()));
         report(warn.length === 0 && probs.length === 0, `what-if "${sc.name}": no warning toast, no console error`, warn.concat(probs).slice(0, 3).join(' | '));
       } catch (err) { report(false, `what-if "${sc.name}"`, firstLine(err)); }
+      await p.context().close();
+    }
+
+    {
+      // The examiner asks "and if her CIBIL score improves?" before step 7, and the presenter
+      // types 760 by hand. Step 7's work is then already done: Next must not send it again,
+      // and it must put THAT contest on screen (not leave step 6's approval under a cue that
+      // talks about a range with no upper bound).
+      const probs = [], p = await newPage(browser, probs);
+      try {
+        await drive.open(p, url.toString());
+        for (const id of IDS.slice(0, 6)) await next(p, id);
+        await drive.contestByHand(p, { cibil_score: 760 });
+        const before = (await drive.state(p)).contests.length;
+        await p.keyboard.press('ArrowRight');
+        await drive.waitStep(p, 'escalate', 30000);
+        let s = await drive.state(p);
+        const cibil = s.contests.find((c) => c.origin === 'customer' && !c.cfId && c.changes.length === 1 && c.changes[0].feature === 'cibil_score' && Number(c.changes[0].to) === 760);
+        const verdict = await attrOf(p, 'engine-verdict', 'data-result');
+        const view = s.engine.view;
+        const shown = view === 'runtime' && !!cibil && s.engine.cid === cibil.cid && s.customer.cid === cibil.cid;
+        for (const id of IDS.slice(7)) { await p.keyboard.press('ArrowRight'); await drive.waitStep(p, id, 30000); }
+        s = await drive.state(p);
+        const off = cibil ? (s.officer['c:' + cibil.cid] || {}) : {};
+        const warn = await p.$$eval('.toast-warn', (els) => els.map((e) => e.textContent.trim()));
+        report(before === 2 && shown && verdict === 'escalated' && (await drive.phoneStatus(p)) !== null && s.contests.filter((c) => c.origin === 'customer').length === 2 &&
+          !!off.record && off.record.action === 'approve' && Object.keys(s.story.ran).length === 12 && warn.length === 0 && probs.length === 0,
+          'what-if "CIBIL score 760" typed by hand before step 7: step 7 shows that contest (escalated), sends nothing, and step 8 approves it',
+          `middle pane shows ${view} / verdict ${verdict}; customer contests ${s.contests.filter((c) => c.origin === 'customer').length}; ${warn.concat(probs).slice(0, 2).join(' | ')}`);
+      } catch (err) { report(false, 'what-if "CIBIL score 760" typed by hand before step 7', firstLine(err)); }
       await p.context().close();
     }
 

@@ -134,7 +134,7 @@
         '</b><span>' + esc(z.learned || '') + '</span></div></div>' +
         '<div class="zk-line">' + RC.icon('eye') + '<span>Stayed hidden: ' + esc((z.hidden_contested_values || []).map(W.short).join(', ')) + '</span></div>' +
         (z.forged_copy ? '<div class="dres-row ' + (z.forged_copy.verified ? 'is-ok' : 'is-bad') + '">' + RC.icon(z.forged_copy.verified ? 'check' : 'x') +
-          '<div><b>Forged copy ' + (z.forged_copy.verified ? 'verifies' : 'is rejected') + '</b><span>' + esc((z.forged_copy.reasons || []).join('; ')) + '</span></div></div>' : '') +
+          '<div><b>Forged copy ' + (z.forged_copy.verified ? 'verifies' : 'is rejected') + '</b><span>' + esc((z.forged_copy.reasons || []).map(W.reason).join('; ')) + '</span></div></div>' : '') +
         (ratio ? '<div class="zk-cost">' + RC.modeText('Cost, measured live:', 'Cost, as recorded:') + ' ' + fmt.inr(Math.round(total)) + ' ms against ' + fmt.msFine(plain) + ' for the plain re-decision, about ' +
           fmt.inr(ratio) + ' times as much. Reported, not hidden.</div>' : '') + '</div>';
     }
@@ -229,7 +229,8 @@
     var d = current(st()), c = d && sel.approvedContest(d.id);
     if (!c) return;
     var body = { decision_id: d.id, proposed_changes: c.changes.map(function (ch) { return { feature: ch.feature, to: ch.to }; }) };
-    RC.toast('Building and verifying the zero-knowledge proof on the server. This takes a second or two.', 'info', 2500);
+    RC.toast(RC.modeText('Building and verifying the zero-knowledge proof on the server. This takes a second or two.',
+      'Replaying the zero-knowledge proof that was built and verified on the server when this run was recorded.'), 'info', 2500);
     return RC.api.call('POST', '/demo/api/zk', body).then(function (res) {
       RC.state.update(function (x) { x.audit.zk = res; x.audit.zkError = null; });
       RC.gesture.reveal(RC.tid('audit-zk-result'));

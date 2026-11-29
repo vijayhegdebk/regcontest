@@ -4,6 +4,24 @@ All notable changes to RegContest will be recorded here. The format loosely foll
 
 ## [Unreleased]
 
+### Changed — 2026-11-29 · Final review package: audit fixes
+- An independent audit of `RegContest-Final-Review/` found one serious problem and a few dozen smaller ones; all
+  confirmed findings are fixed or answered. The serious one: the five obligations labelled 6.1–6.5 were presented as
+  RBI's Digital Lending "section 6" clauses. They are the project's own reading (para. 6 of the 2022 Guidelines has two
+  sub-paragraphs, and the Guidelines were replaced by the Digital Lending Directions, 2025). The deck, the demo and the
+  documents now say "five grievance-redressal obligations", "mapped", and "the project's own labels".
+- Demo: a weak applicant gets "No automatic decision" and goes to the officer queue (no raw error); story steps act only
+  on their own contests, so an examiner's what-if cannot derail the story; the offline replay no longer says "live";
+  the Compare notice is always visible; the FOIR cap is shown as the bank's own policy; model-call counts are measured
+  for every path; `--check` also checks the model and the signature scheme; clearer recovery messages; fits 1280x720.
+  The launcher finds `regcontest-vertical-slice` from a folder unpacked one level too deep.
+- Deck: corrected data, regulation and timing labels; self-interested escalation; 39 of 400 applications refused;
+  one backup slide per demo step. `numbers.json` has 210 entries.
+- Q&A: 61 questions (15 new: differences from the submitted Phase-2 report and deck, RBI, the base paper, refused
+  applicants, the factor list, the synthetic labels, logistic regression), six marked for the student to fill in.
+- Script and run-of-show reconciled with the demo; new pre-flight steps (httpx and the full test run, display check,
+  screen-share check); a narratable three-minute screencast.
+
 ### Added — 2026-11-25 · Final review package (whole-project deck, script, story demo)
 - New folder `RegContest-Final-Review/` (M.Tech thesis track) for the final review of Phase 1 + Phase 2; index in
   `RegContest-Final-Review/README.md`. Nothing in it imports from `ieee/`, and `regcontest-vertical-slice/` is unchanged.

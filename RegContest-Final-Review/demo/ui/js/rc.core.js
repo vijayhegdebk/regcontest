@@ -280,6 +280,17 @@
       return 'esc_other';
     },
     kindOf: function (kind) { return KIND[kind] || KIND.esc_other; },
+    /** A contest's `reason`, as returned by the slice, written for people: a
+     *  Python-style list such as ['clause_threshold_drift', 'policy_bundle_drift']
+     *  becomes "clause threshold drift; policy bundle drift". Display only: the
+     *  stored response is never changed. */
+    reason: function (text) {
+      if (text === null || text === undefined) return '';
+      return String(text).replace(/\[\s*((?:'[^'\[\]]*'|"[^"\[\]]*")(?:\s*,\s*(?:'[^'\[\]]*'|"[^"\[\]]*"))*)\s*\]/g, function (all, items) {
+        var list = items.match(/'[^']*'|"[^"]*"/g) || [];
+        return list.map(function (q) { return q.slice(1, -1).replace(/_/g, ' '); }).join('; ');
+      });
+    },
     /** Why an application with no artifact is in the officer's queue. */
     refusalWhy: function (res) {
       return (res && res.gate === 'completeness')
@@ -525,6 +536,9 @@
       if (!el || !el.getAttribute) return;
       var name = el.getAttribute('data-input');
       if (!name || !inputHandlers[name]) return;
+      // A field removed by a re-render fires "change" as it loses the focus: that is
+      // not something the user did (its value was already stored on "input").
+      if (RC.isRendering && RC.isRendering()) return;
       try { inputHandlers[name](el, ev); } catch (err) { RC.fail(err); }
     }
     document.addEventListener('input', onField);

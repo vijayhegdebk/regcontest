@@ -1,6 +1,8 @@
 /* RegContest final-review story demo -- the twelve story steps and the engine.
  *
- *   RC.story.steps      [{id, act, actor, title, short, say, watch, focus, target_seconds, needs, run, isDone}]
+ *   RC.story.steps      [{id, act, actor, title, short, say, watch, focus, target_seconds, needs, run, isDone, show}]
+ *                       (show, where present, puts the step's outcome back on screen when Next
+ *                       reaches a step whose work was already done, without sending anything)
  *                       (the last step also has sayReplay / watchReplay: the wording that is
  *                       true when the page replays a recorded run; see RC.story.cue)
  *   RC.story.index      index of the highlighted step
@@ -37,6 +39,15 @@
     });
   }
   function bankTab(tab) { return st().bank.tab === tab ? Promise.resolve() : press(act('bank-tab', 'tab', tab), 260); }
+  /** Put a contest's result on the phone and its checks in the middle pane, without
+   *  sending anything (used when a step's work was already done, e.g. by hand). */
+  function showContest(c, phone) {
+    if (!c) return;
+    RC.state.update(function (x) {
+      x.engine = { view: 'runtime', decisionId: null, cid: c.cid, anim: null, expanded: null };
+      if (phone) { x.customer.rootId = c.rootId; x.customer.cid = c.cid; x.customer.draft = null; x.customer.screen = 'result'; x.customer.compare = false; }
+    });
+  }
 
   function findContest(s, kind, replay) {
     for (var i = 0; i < s.contests.length; i++) {
@@ -150,6 +161,7 @@
       watch: 'Middle: five checks, the number line, the verdict. Top bar: model calls at contest stays at 0.',
       needs: hasMain,
       isDone: function (s) { return !!emiContest(s); },
+      show: function (s) { showContest(emiContest(s), true); },
       run: function () {
         needMain();
         var s = st();
@@ -165,6 +177,10 @@
       watch: 'Middle: the proven range starts at 0.142 and has no upper bound, so it crosses both cutoffs. Right: the case is in the queue.',
       needs: hasMain,
       isDone: function (s) { return !!cibilContest(s); },
+      show: function (s) {
+        showContest(cibilContest(s), true);
+        RC.state.update(function (x) { x.bank.tab = 'queue'; });
+      },
       run: function () {
         needMain(); phoneDecision();
         return focus('customer').then(function () { return press(act('contest-free')); })
@@ -184,6 +200,15 @@
       isDone: function (s) {
         var c = cibilContest(s);
         return !!(c && s.officer['c:' + c.cid] && s.officer['c:' + c.cid].record);
+      },
+      show: function (s) {
+        var c = cibilContest(s);
+        if (!c) return;
+        RC.state.update(function (x) {
+          if (x.bank.caseKey !== 'c:' + c.cid) { x.bank.recordAction = null; x.bank.recordNote = ''; }
+          x.bank.tab = 'case'; x.bank.caseKey = 'c:' + c.cid;
+          x.customer.rootId = c.rootId; x.customer.cid = c.cid; x.customer.draft = null; x.customer.screen = 'result';
+        });
       },
       run: function () {
         needMain();
@@ -220,6 +245,10 @@
       watch: 'Right: the policy desk; the chip in the top bar turns amber. Middle: the drift check stops the replay. The cap goes back to 0.50 when you move on.',
       needs: function (s) { return hasMain(s) && !!RC.sel.approvedContest(s.mainId); },
       isDone: function (s) { return !!findContest(s, 'esc_stale', true); },
+      show: function (s) {
+        showContest(findContest(s, 'esc_stale', true), false);
+        RC.state.update(function (x) { x.bank.tab = 'policy'; });
+      },
       run: function () {
         needMain();
         return focus('bank').then(function () { return bankTab('policy'); }).then(function () { return pause(500); })
@@ -237,6 +266,7 @@
       watch: 'Right: four checks pass, and the obligations table shows 5 of 5 mapped, with no model call.',
       needs: hasMain,
       isDone: function (s) { return !!(s.mainId && s.audit.verify[s.mainId]); },
+      show: function () { RC.state.update(function (x) { x.bank.tab = 'audit'; x.audit.decisionId = x.mainId; x.audit.open = 'verify'; }); },
       run: function () {
         needMain();
         return focus('bank').then(function () { return bankTab('audit'); })
@@ -345,7 +375,11 @@
     var work;
     var settle = function () { return step.id === 'drift' ? null : ensureShippedPolicy(); };
     if (safeDone(step, st())) {
-      work = RC.idle().then(settle).then(function () { RC.setFocus(step.focus); return RC.delay(200); });
+      // Already done (by hand, or before Back): show its outcome again, send nothing.
+      work = RC.idle().then(settle).then(function () {
+        if (step.show) { try { step.show(st()); } catch (e) { /* showing is a courtesy; never fail a step on it */ } }
+        RC.setFocus(step.focus); return RC.delay(200);
+      });
     } else {
       work = RC.idle().then(settle).then(function () { return step.run(); });
     }
@@ -356,7 +390,9 @@
         // "Press Next to try it again" only when trying again can work: not when the
         // server has lost the story (RC.fail has already said what to do), and not in
         // a replay (the recorded answer is used up; RC.fail has said so).
-        if (RC.api.mode !== 'replay' && !RC.failLog.lost) RC.toast('This step did not complete. Press Next to try it again, or do it by hand.', 'warn');
+        // Nor when the server did not answer: RC.fail has said to check start_demo.bat, and a
+        // restarted server no longer holds the story (the next Next says so).
+        if (RC.api.mode !== 'replay' && !RC.failLog.lost && !RC.failLog.network) RC.toast('This step did not complete. Press Next to try it again, or do it by hand.', 'warn');
         return false;
       }
       RC.state.update(function (x) {
@@ -394,7 +430,8 @@
       if (RC.api.rewind) RC.api.rewind();
       RC.state.reset((res && res.policy) || (RC.boot && RC.boot.policy) || null);
       RC.state.flush();
-      RC.toast('The story starts again from step 1. Issued artifacts were cleared and the shipped policy restored.', 'ok', 4000);
+      RC.toast(RC.modeText('The story starts again from step 1. Issued artifacts were cleared and the shipped policy restored.',
+        'The story starts again from step 1. The recorded run plays again from its start.'), 'ok', 4000);
       return true;
     }, function (err) {
       // The server did not answer (or refused): nothing was cleared, and the page says so.

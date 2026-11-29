@@ -2,7 +2,10 @@
 
 Whole-project viva: Phase 1 (January – June 2026) and Phase 2 (May – October 2026).
 Companion to [`FINAL_PRESENTATION_SCRIPT.md`](FINAL_PRESENTATION_SCRIPT.md) and [`../demo/DEMO_PLAN.md`](../demo/DEMO_PLAN.md).
-Slide numbers are those of `deck/slide_index.json`; every figure is in `deck/numbers.json` or is a live value of the demo.
+Slide numbers are those of `deck/slide_index.json`. Every figure of the vertical slice and the four-dataset battery is in
+`deck/numbers.json` or is a live value of the demo; figures quoted from the Phase-2 report, the submitted notebook or the
+git history (for example 58.9 and 85.8 ms, 0.73 ms, 34 and 42 tests, Appendix E, the file sizes in question 46) name
+their source in the answer.
 
 How to answer: the short answer first, in one sentence; then the reason; then point to a slide, a demo screen or a file.
 If the true answer is "no" or "not done", say that word first. The seven hardest questions are marked **[HARD]** and have
@@ -43,7 +46,7 @@ the Phase-2 harness, whose code is in the submitted Phase-2 notebook
 A decision-time mechanism for contestability: every automated credit decision co-emits a signed artifact, and a separate
 runtime re-decides a contest from that artifact without the model, deciding only where the answer is provable and
 escalating otherwise. The related work either governs the bank's own agents or states what contestability requires;
-neither gives the customer a mechanism at decision time. One qualification: where no complete artifact can be built, no
+neither gives the customer a mechanism at decision time. One qualification: where a complete artifact cannot be built, no
 automatic decision is released and a human decides (question 58).
 Point to: Slide 5 — Literature survey and the research gap; Slide 7 — The idea: the contestability artifact.
 
@@ -222,13 +225,12 @@ Point to: Slide 14.
 ## E. Regulation
 
 **22. Which RBI obligations must an artifact cover, and how is that "enforced in code"?**
-I read RBI's grievance-redressal rules as five obligations an artifact must cover; the labels 6.1 to 6.5 in my code and
-report are my own, not RBI paragraph numbers (see question 54). The assembler refuses to emit an artifact whose mapping
-is incomplete: it raises, and no partial artifact is released; no automatic decision goes out and a human decides. In the
-committed evaluation of the slice, 400 applications produced 361 artifacts, all 361 fully covered, and 39 were refused by
-this gate; so the 100% is a property the gate enforces. The demo shows such a case as "No automatic decision"; the
-submitted slice's raw endpoint answers it with a server error, a known defect. The auditor's check in the demo recomputes
-the coverage from the artifact alone.
+I read RBI's grievance-redressal rules as five obligations an artifact must cover (the report calls this "RBI Section
+6"); the labels 6.1 to 6.5 in my code are my own, not RBI paragraph numbers (see question 54). The assembler refuses to
+emit an artifact whose mapping is incomplete: it raises, and no partial artifact is released; no automatic decision goes
+out and a human decides. In the committed evaluation of the slice, 400 applications produced 361 artifacts, all 361
+fully covered, and 39 were refused by this gate; so the 100% is a property the gate enforces. The demo shows such a case
+as "No automatic decision"; the submitted slice's raw endpoint answers it with a server error, a known defect.
 Point to: Slide 38 — RBI grievance-redressal mapping; demo step 10 (5 of 5 mapped);
 `regcontest/assembler.py` `generate_artifact()` line 48; `regcontest/regulation.py` `assert_coverage()`.
 
@@ -316,11 +318,11 @@ Point to: Slide 20; Slide 19 — From the Phase-1 ESA to today.
 
 **33. Why was the user study not run?**
 It was not conducted within the project period, and there is no human data. Rather than run a small convenience study
-and present it as evidence, I fixed the protocol in advance; it is Appendix E of the
-Phase-2 report: within-subject, each rater sees 12 contestation cases in two conditions, a pilot of 5 to 8 raters and a
-planned sample of about 34, with perceived correctness as the primary outcome. An earlier, smaller draft (8 to 12
-assessors, 10 vignettes) is in the Phase-2 folder, and Appendix E replaces it. "Fixed in advance" means committed and
-printed before any data existed; it is not lodged with an external registry, and ethics clearance has not been sought.
+and present it as evidence, I fixed the protocol in advance; it is Appendix E of the Phase-2 report: within-subject,
+each rater sees 12 contestation cases in two conditions, a pilot of 5 to 8 raters and a planned sample of about 34, with
+perceived correctness as the primary outcome. An earlier, smaller draft (8 to 12 assessors, 10 vignettes) is in the
+Phase-2 folder, and Appendix E replaces it. The appendix calls itself a pre-registration: committed and printed before
+any data existed, in the report, not with an external registry. Ethics clearance has not been sought.
 The mechanical half of recourse quality was run: 431 artifact recourse items against 432 reason-code items.
 Point to: the Phase-2 report, Appendix E; Slide 18; Slide 19.
 
@@ -352,7 +354,7 @@ Point to: Slide 21 — Publication status and future work;
 `RegContest-Phase2-ESA-Submission/PES2PGE24DS217_VijayHegdeBK_fullpaper.pdf` (open in a viewer); source in
 `RegContest-Phase2-ESA-Submission/overleaf-journal-paper-v2/`.
 
-**You must fill this in:** whether the arXiv preprint named as a next step at the Phase-2 third review was posted (as of this file it is not recorded anywhere in the repository).
+**You must fill this in:** whether the arXiv preprint named as a next step at the Phase-2 third review was posted. That deck (`presentations/phase2_third_review/RegContest_Phase2_Third_Review.pptx`, slide 8) lists "arXiv preprint to establish the timestamp"; no posting is recorded anywhere in the repository.
 
 **37. What changed between Phase 1 and Phase 2, and were there panel remarks?**
 Phase 1 delivered the mechanism, the theorems and the vertical slice, with an honest gap: most contests escalated.
@@ -455,23 +457,24 @@ the fall in escalations, not the size of the region. Today I quote the counts.
 Point to: Slide 16; `regcontest-vertical-slice/eval_results.json`, key `E4_escalation_completeness`.
 
 **50. Your report says zero-knowledge is "designed, not built". Today you run a zero-knowledge proof. Which is true?**
-Both are true, of different code. The report, the paper and the submitted deck describe the four-dataset harness, whose
-claims do not include zero-knowledge. In August 2026 I added a sigma-protocol proof of one predicate, certificate
-dominance, to the reference implementation: `regcontest/zkp.py`, recorded in `RegContest-Phase2/PHASE2_V2.md`, with tests
-in `tests/test_v2.py`. That is what the Auditor tab runs. Three things are not done: general zero-knowledge predicates,
-its use in the four-dataset evaluation, and a mechanised proof of it.
+Both are true, of different code. The report and the paper describe the four-dataset harness, whose claims do not
+include zero-knowledge, and the submitted deck lists zero-knowledge predicates as future work. In August 2026 I added a
+sigma-protocol proof of one predicate, certificate dominance, to the reference implementation: `regcontest/zkp.py`,
+recorded in `RegContest-Phase2/PHASE2_V2.md`, with tests in `tests/test_v2.py`. That is what the Auditor tab runs. Three
+things are not done: general zero-knowledge predicates, its use in the four-dataset evaluation, and a mechanised proof
+of it.
 Point to: Slide 12; Auditor tab, "Zero-knowledge proof (optional)"; `regcontest-vertical-slice/regcontest/zkp.py`;
 `RegContest-Phase2/PHASE2_V2.md`.
 
 **51. [HARD] Your report calls signed score certificates a model-extraction oracle. Why does the demo show scores and cutoffs?**
 Yes, it does, and the report is right about it. The reference implementation that the demo runs publishes raw
-point-and-score certificates and the two cutoffs; you can see 0.142 and 0.525 on screen. The report identifies exactly
-that as an extraction channel. Its answer, the cutoff-free band certificate with the leakage theorems 4.3 and 4.4, is in
-the four-dataset harness, in the submitted notebook (`placement.py`), not in the demo. What was measured: a surrogate
-trained on leaked certificates reaches 42 to 55% fidelity on the three public datasets, against 75 to 84% for the same
-number of direct queries. Band and raw certificates are close on that measure, so I do not claim that bands lower it. A
-binary-search adversary still localises about ten bits in ten queries, the maximum for yes-or-no answers, so the
-practical defence is a budget on contestations.
+point-and-score certificates and the two cutoffs, 0.40 and 0.50; you can see scores such as 0.142 and 0.525 on screen.
+The report identifies exactly that as an extraction channel. Its answer, the cutoff-free band certificate with the
+leakage theorems 4.3 and 4.4, is in the four-dataset harness, in the submitted notebook (`placement.py`), not in the
+demo. What was measured: a surrogate trained on leaked certificates reaches 42 to 55% fidelity on the three public
+datasets, against 75 to 84% for the same number of direct queries. Band and raw certificates are close on that measure,
+so I do not claim that bands lower it. A binary-search adversary still localises about ten bits in ten queries, the
+maximum for yes-or-no answers, so the practical defence is a budget on contestations.
 Point to: Slide 6; Slide 11; the Phase-2 report, section 4.4 (the band artifact) and section 6.4 (the measurements); the
 submitted Phase-2 notebook, section 1.3, `placement.py`.
 
@@ -499,10 +502,11 @@ No, on both counts: the 2022 Guidelines have been repealed, and the labels 6.1 t
 numbers. As I read it, paragraph 6 of the 2022 Guidelines on Digital Lending has two sub-paragraphs: a nodal grievance
 redressal officer, with contact details displayed and the responsibility staying with the lender; and escalation to the
 RBI's complaint system if a complaint is not resolved in 30 days. Those Guidelines were consolidated into the Digital
-Lending Directions of May 2025, where grievance redressal is paragraph 11. Written reasons for a rejection come from the Fair Practices Code. Five-year retention and
-"actionable reasons" are my wider reading of good practice, not text of paragraph 6. What I claim is narrower: each of
-the five obligations I chose maps to an artifact field, and the code refuses to emit without it. I do not claim
-regulatory compliance. The report's wording, "RBI section 6, clauses 6.1 to 6.5", should have said this, and I say it now.
+Lending Directions of May 2025, where grievance redressal is paragraph 11. Written reasons for a rejection come from the
+Fair Practices Code. Five-year retention and "actionable reasons" are my wider reading of good practice, not text of
+paragraph 6. What I claim is narrower: each of the five obligations I chose maps to an artifact field, and the code
+refuses to emit without it. I do not claim regulatory compliance. The report says the artifact is bound
+"clause-by-clause to RBI Section 6"; it should have said this, and I say it now.
 If asked about retention: in the slice the retention obligation (label 6.4) is set as satisfied in the code; nothing
 stores records for five years, and the demo keeps artifacts in memory.
 Point to: Slide 38 — RBI grievance-redressal mapping; Slide 23 — References, reference [9].
@@ -529,7 +533,7 @@ assessment scale was built. The improvement is a mechanism that acts at decision
 measured results on four datasets.
 Point to: Slide 5; Slide 18.
 
-**You must fill this in:** confirm this matches what you told the panel in Phase 1; the Phase-1 ESA deck said "reproduced as baselines".
+**You must fill this in:** confirm this matches what you told the panel in Phase 1; the Phase-1 ESA deck (slide 7) said "Phase-1 reproduces the baselines" and, for CAS, "Reproduced as a baseline".
 
 **57. Is the report signed and submitted, and was it checked for similarity?**
 Say the true status of each of the three, and say "not yet" where that is the answer. The guideline asks for a project
@@ -549,7 +553,8 @@ artifact. It happens because a customer can change only income, existing EMIs an
 bureau score no single such change is enough. The demo shows "No automatic decision" on the phone and puts the case in
 the officer's Work queue under "Needs a human". This is the price of the 100% coverage, which is counted over the
 artifacts that were emitted.
-Point to: demo, "Someone else" with a weak applicant (for example Priya's figures with CIBIL 600);
+Point to: demo, "Someone else" with a weak applicant (for example Priya's figures with CIBIL 600; in the offline replay
+only the "Someone else" figures of `demo/DEMO_PLAN.md` replay);
 `regcontest/assembler.py` line 48; Slide 20 — Limitations.
 
 **59. Are the factors on the notice SHAP values of the XGBoost model?**
