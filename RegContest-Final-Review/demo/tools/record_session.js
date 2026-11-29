@@ -7,8 +7,9 @@
  *
  * Opens /?record=1&fast=1 (the page resets the server when it starts fresh), runs the
  * guided story with RC.story.next() twelve times, then drives the extra explorations
- * through the UI with real clicks (the three other applicants, the zero-knowledge
- * proof, the credit-card-limit use case), and writes RC.api.exportRecording() to disk.
+ * through the UI with real clicks (the three other applicants, one applicant for whom
+ * no artifact can be issued, the zero-knowledge proof, the credit-card-limit use case),
+ * and writes RC.api.exportRecording() to disk.
  * The file holds the server's responses exactly as returned; nothing is edited.
  *
  * Regeneration tooling only: needs Node and Playwright; the demo itself does not.
@@ -65,6 +66,7 @@ const outFile = path.resolve(process.argv[3] || path.join(__dirname, '..', 'reco
   rec.meta.recorded_by = 'tools/record_session.js';
   rec.meta.story_steps = steps;
   rec.meta.also_recorded = ['apply as Arjun Mehta', 'apply as Farah Qureshi', 'apply as Vikram Rao',
+    'apply as "Someone else", name left empty, income 40,000 / EMIs 5,000 / requested EMI 5,000 / CIBIL 560 / 10 months: no artifact is issued',
     'zero-knowledge proof (auditor tab)', 'second use case: credit-card limit'];
   rec.meta.exchange_count = rec.exchanges.length;
   rec.meta.complete = failed === 0;

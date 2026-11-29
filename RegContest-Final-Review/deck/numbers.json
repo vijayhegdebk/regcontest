@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "generated_at": "2026-11-25T04:10:48+00:00",
+  "generated_at": "2026-11-29T08:27:28+00:00",
   "commit": "0407173",
   "generator": "RegContest-Final-Review/deck/snapshot_numbers.py",
   "evidence_bases": {
     "vertical_slice": "regcontest-vertical-slice/ and data/ -- M.Tech reference implementation; synthetic applicants; single process. This is what the live demo runs.",
-    "four_dataset_battery": "ieee/experiments/*.json -- UCI German Credit, FICO HELOC, UCI Taiwan Default and a synthetic condition; monotone-constrained XGBoost; 10 seeds. Values COPIED, source recorded.",
+    "four_dataset_battery": "ieee/experiments/*.json -- UCI German Credit, FICO HELOC, UCI Taiwan Default and a synthetic condition; monotone-constrained XGBoost; 10 seeds. Values COPIED, source recorded. The timing, load-test and card-limit entries (marked \"population\": \"synthetic applications\") were measured on synthetic applications in the same Phase-2 code base, not on the public datasets.",
     "repo_fact": "facts about the repository itself (tests, files, bibliography)."
   },
   "four_dataset_entries": "read from ieee/ in this run",
@@ -30,6 +30,10 @@
     "data/fidelity_results.json": {
       "sha256": "51cef5c9b2682c77b686a718d8d9b410cfd19e8c7ae118eb783f8bd5c9c6622d",
       "bytes": 3314
+    },
+    "regcontest-vertical-slice/scripts/train_xgb.py": {
+      "sha256": "37730817bfbd3b22cc2b5bf4f68f507259bdfc88971b5fd4e3b0131c200c35ef",
+      "bytes": 3467
     },
     "RegContest-Phase2/PHASE2_V2.md": {
       "sha256": "0e157b3c88519f59dbfbabf033a03a26d93003b9833daeca69f676a53ec81970",
@@ -107,7 +111,23 @@
       "evidence_base": "vertical_slice",
       "source_file": "regcontest-vertical-slice/eval_results.json",
       "json_path": "decision_distribution.refused",
-      "note": "synthetic applicants, single process, committed run of scripts/eval.py; refused = input rejected before a decision"
+      "note": "synthetic applicants, single process, committed run of scripts/eval.py; refused = the model's outcome was a rejection but no counterfactual was found, so the emission gate declined to issue an artifact"
+    },
+    "slice.decisions.applications": {
+      "value": 400,
+      "unit": "applications",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/eval_results.json",
+      "json_path": "derived: decision_distribution: approved + rejected + manual_review + refused",
+      "note": "applications drawn by the slice evaluation (scripts/eval.py, seed 11); synthetic applicants, single process, committed run of scripts/eval.py"
+    },
+    "slice.decisions.refused_share_of_rejections_pct": {
+      "value": 15.2,
+      "unit": "%",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/eval_results.json",
+      "json_path": "derived: refused / (rejected + refused) x 100, rounded to 1 decimal",
+      "note": "share of would-be rejections for which no artifact could be issued; synthetic applicants, single process, committed run of scripts/eval.py"
     },
     "slice.e1.n": {
       "value": 361,
@@ -251,7 +271,7 @@
       "evidence_base": "vertical_slice",
       "source_file": "regcontest-vertical-slice/eval_results.json",
       "json_path": "E2_redecision_vs_rerun.full_rerun_p50_ms",
-      "note": "full pipeline re-run, median (this slice's model is fast); synthetic applicants, single process, committed run of scripts/eval.py"
+      "note": "full pipeline re-run WITH the model, median; about the same as a re-decision, so speed is not the argument; synthetic applicants, single process, committed run of scripts/eval.py"
     },
     "slice.e2.model_invoked": {
       "value": false,
@@ -371,7 +391,7 @@
       "evidence_base": "vertical_slice",
       "source_file": "regcontest-vertical-slice/eval_results.json",
       "json_path": "E5_rbi6_coverage.artifacts",
-      "note": "synthetic applicants, single process, committed run of scripts/eval.py"
+      "note": "artifacts EMITTED by the evaluation run (applications minus refused); synthetic applicants, single process, committed run of scripts/eval.py"
     },
     "slice.e5.fully_covered": {
       "value": 361,
@@ -379,7 +399,7 @@
       "evidence_base": "vertical_slice",
       "source_file": "regcontest-vertical-slice/eval_results.json",
       "json_path": "E5_rbi6_coverage.fully_covered",
-      "note": "artifacts whose RBI section-6 mapping is complete; synthetic applicants, single process, committed run of scripts/eval.py"
+      "note": "emitted artifacts with all five grievance-redressal obligations mapped; counted over EMITTED artifacts only, so 100% holds by construction; the five obligations are the project's own reading and labels (the code and the report call the mapping 'RBI section 6'); synthetic applicants, single process, committed run of scripts/eval.py"
     },
     "slice.e6.rejected_artifacts": {
       "value": 216,
@@ -475,7 +495,7 @@
       "evidence_base": "vertical_slice",
       "source_file": "data/model_comparison_real.json",
       "json_path": "n",
-      "note": "real Kaggle loan-approval data used for fidelity and model comparison"
+      "note": "rows used for fidelity and model comparison; public Kaggle loan-approval set mapped to the slice's five features; existing EMI and tenure are synthesised, requested EMI derived at an assumed 12% rate"
     },
     "data.real.n_test": {
       "value": 1068,
@@ -483,7 +503,7 @@
       "evidence_base": "vertical_slice",
       "source_file": "data/model_comparison_real.json",
       "json_path": "n_test",
-      "note": "held-out test rows; real Kaggle loan-approval data, same five features, 75/25 split"
+      "note": "held-out test rows; public Kaggle loan-approval set mapped to the slice's five features; existing EMI and tenure are synthesised, requested EMI derived at an assumed 12% rate; 75/25 split"
     },
     "model.real.lr.name": {
       "value": "Logistic Regression",
@@ -491,7 +511,7 @@
       "evidence_base": "vertical_slice",
       "source_file": "data/model_comparison_real.json",
       "json_path": "models[0].model",
-      "note": "real Kaggle loan-approval data, same five features, 75/25 split"
+      "note": "public Kaggle loan-approval set mapped to the slice's five features; existing EMI and tenure are synthesised, requested EMI derived at an assumed 12% rate; 75/25 split"
     },
     "model.real.lr.auc": {
       "value": 0.9732494333770726,
@@ -499,7 +519,7 @@
       "evidence_base": "vertical_slice",
       "source_file": "data/model_comparison_real.json",
       "json_path": "models[0].auc",
-      "note": "real Kaggle loan-approval data, same five features, 75/25 split"
+      "note": "public Kaggle loan-approval set mapped to the slice's five features; existing EMI and tenure are synthesised, requested EMI derived at an assumed 12% rate; 75/25 split"
     },
     "model.real.xgb_free.name": {
       "value": "XGBoost (unconstrained)",
@@ -507,7 +527,7 @@
       "evidence_base": "vertical_slice",
       "source_file": "data/model_comparison_real.json",
       "json_path": "models[1].model",
-      "note": "real Kaggle loan-approval data, same five features, 75/25 split"
+      "note": "public Kaggle loan-approval set mapped to the slice's five features; existing EMI and tenure are synthesised, requested EMI derived at an assumed 12% rate; 75/25 split"
     },
     "model.real.xgb_free.auc": {
       "value": 0.9931669748300131,
@@ -515,7 +535,7 @@
       "evidence_base": "vertical_slice",
       "source_file": "data/model_comparison_real.json",
       "json_path": "models[1].auc",
-      "note": "real Kaggle loan-approval data, same five features, 75/25 split"
+      "note": "public Kaggle loan-approval set mapped to the slice's five features; existing EMI and tenure are synthesised, requested EMI derived at an assumed 12% rate; 75/25 split"
     },
     "model.real.xgb_mono.name": {
       "value": "XGBoost (monotone) <- chosen",
@@ -523,7 +543,7 @@
       "evidence_base": "vertical_slice",
       "source_file": "data/model_comparison_real.json",
       "json_path": "models[2].model",
-      "note": "real Kaggle loan-approval data, same five features, 75/25 split"
+      "note": "public Kaggle loan-approval set mapped to the slice's five features; existing EMI and tenure are synthesised, requested EMI derived at an assumed 12% rate; 75/25 split"
     },
     "model.real.xgb_mono.auc": {
       "value": 0.9573877191936061,
@@ -531,7 +551,7 @@
       "evidence_base": "vertical_slice",
       "source_file": "data/model_comparison_real.json",
       "json_path": "models[2].auc",
-      "note": "real Kaggle loan-approval data, same five features, 75/25 split"
+      "note": "public Kaggle loan-approval set mapped to the slice's five features; existing EMI and tenure are synthesised, requested EMI derived at an assumed 12% rate; 75/25 split"
     },
     "model.real.xgb_mono.ks": {
       "value": 0.9197483001312179,
@@ -539,7 +559,7 @@
       "evidence_base": "vertical_slice",
       "source_file": "data/model_comparison_real.json",
       "json_path": "models[2].ks",
-      "note": "real Kaggle loan-approval data, same five features, 75/25 split"
+      "note": "public Kaggle loan-approval set mapped to the slice's five features; existing EMI and tenure are synthesised, requested EMI derived at an assumed 12% rate; 75/25 split"
     },
     "model.real.auc_cost_points": {
       "value": 3.6,
@@ -547,7 +567,7 @@
       "evidence_base": "vertical_slice",
       "source_file": "data/model_comparison_real.json",
       "json_path": "derived: (models[1].auc - models[2].auc) x 100, rounded to 1 decimal",
-      "note": "cost of the monotone constraint on real data; real Kaggle loan-approval data, same five features, 75/25 split"
+      "note": "cost of the monotone constraint: the GAP between models is the result, not the level; public Kaggle loan-approval set mapped to the slice's five features; existing EMI and tenure are synthesised, requested EMI derived at an assumed 12% rate; 75/25 split"
     },
     "data.synth.n": {
       "value": 8000,
@@ -555,7 +575,7 @@
       "evidence_base": "vertical_slice",
       "source_file": "data/model_comparison_synth.json",
       "json_path": "n",
-      "note": "disclosed synthetic applications the slice is trained and evaluated on"
+      "note": "rows of data/samples/applications_v2.csv used by the synthetic MODEL COMPARISON (the data/ generator); NOT the training draw of the shipped slice model (see slice.train.*)"
     },
     "model.synth.lr.auc": {
       "value": 0.9419968137769937,
@@ -587,7 +607,31 @@
       "evidence_base": "vertical_slice",
       "source_file": "data/fidelity_results.json",
       "json_path": "real_n",
-      "note": "real reference rows used by the fidelity battery"
+      "note": "reference rows used by the fidelity battery; public Kaggle loan-approval set mapped to the slice's five features; existing EMI and tenure are synthesised, requested EMI derived at an assumed 12% rate"
+    },
+    "slice.train.n": {
+      "value": 8000,
+      "unit": "applications",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/scripts/train_xgb.py",
+      "json_path": "line 'apps = generate(n=..., seed=7)'",
+      "note": "synthetic applications drawn to train and test the shipped slice model (seed 7); the label is a disclosed monotone rule (build_label)"
+    },
+    "slice.train.n_test": {
+      "value": 1600,
+      "unit": "applications",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/scripts/train_xgb.py",
+      "json_path": "line 'n_test = ...'",
+      "note": "held-out rows of the training draw (the last n_test rows)"
+    },
+    "slice.train.n_train": {
+      "value": 6400,
+      "unit": "applications",
+      "evidence_base": "vertical_slice",
+      "source_file": "regcontest-vertical-slice/scripts/train_xgb.py",
+      "json_path": "derived: slice.train.n - slice.train.n_test",
+      "note": "rows the shipped slice model was fitted on"
     },
     "slice.zk.prove_s": {
       "value": [
@@ -707,6 +751,62 @@
       "json_path": "datasets.german.aggregate.E4_mixed.non_mu_share_pct.mean",
       "note": "share of mixed contestations touching a non-monotone feature (NOT an escalation rate)"
     },
+    "battery.german.selfint.bandbox_pct": {
+      "value": 47.944,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.german.aggregate.E4_band_artifact.selfint.escalation_pct.mean",
+      "note": "escalation with the band + box artifact; mean over 10 seeds; monotone-constrained XGBoost; simulated contestations; SELF-INTERESTED battery (the report calls it the realistic case)"
+    },
+    "battery.german.random.witness_pct": {
+      "value": 96.778,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.german.aggregate.E4_random.witness.escalation_pct.mean",
+      "note": "escalation in Phase-1 witness mode; mean over 10 seeds; monotone-constrained XGBoost; simulated contestations; RANDOM battery (the easiest case)"
+    },
+    "battery.german.random.cert_pct": {
+      "value": 39.333,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.german.aggregate.E4_random.certificates.escalation_pct.mean",
+      "note": "escalation with score (dominance) certificates; mean over 10 seeds; monotone-constrained XGBoost; simulated contestations; RANDOM battery (the easiest case)"
+    },
+    "battery.german.random.bandbox_pct": {
+      "value": 18.556,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.german.aggregate.E4_band_artifact.random.escalation_pct.mean",
+      "note": "escalation with the band + box artifact; mean over 10 seeds; monotone-constrained XGBoost; simulated contestations; RANDOM battery (the easiest case)"
+    },
+    "battery.german.extraction.fidelity_raw_pct": {
+      "value": 53.2,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.german.aggregate.extraction.fidelity_raw_certs_pct.mean",
+      "note": "surrogate fidelity from leaked RAW-score certificates; agreement of a surrogate model with the scorer; NOT an escalation rate; mean over 10 seeds; monotone-constrained XGBoost; simulated contestations"
+    },
+    "battery.german.extraction.fidelity_band_pct": {
+      "value": 55.433,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.german.aggregate.extraction.fidelity_band_certs_pct.mean",
+      "note": "surrogate fidelity from leaked BAND certificates (not lower than raw on these numbers); agreement of a surrogate model with the scorer; NOT an escalation rate; mean over 10 seeds; monotone-constrained XGBoost; simulated contestations"
+    },
+    "battery.german.extraction.fidelity_oracle_pct": {
+      "value": 75.267,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.german.aggregate.extraction.fidelity_oracle_queries_pct.mean",
+      "note": "surrogate fidelity from the same number of direct oracle queries; agreement of a surrogate model with the scorer; NOT an escalation rate; mean over 10 seeds; monotone-constrained XGBoost; simulated contestations"
+    },
     "battery.german.drift.guard_escalation_pct": {
       "value": 100.0,
       "unit": "%",
@@ -801,7 +901,63 @@
       "evidence_base": "four_dataset_battery",
       "source_file": "ieee/experiments/results.json",
       "json_path": "datasets.heloc.aggregate.E4_mixed.non_mu_share_pct.mean",
-      "note": "share of mixed contestations touching a non-monotone feature (NOT an escalation rate)"
+      "note": "share of mixed contestations touching a non-monotone feature (NOT an escalation rate); 56.25 in the file, and the Phase-2 report prints 56.2: quote 56.2"
+    },
+    "battery.heloc.selfint.bandbox_pct": {
+      "value": 26.111,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.heloc.aggregate.E4_band_artifact.selfint.escalation_pct.mean",
+      "note": "escalation with the band + box artifact; mean over 10 seeds; monotone-constrained XGBoost; simulated contestations; SELF-INTERESTED battery (the report calls it the realistic case)"
+    },
+    "battery.heloc.random.witness_pct": {
+      "value": 100.0,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.heloc.aggregate.E4_random.witness.escalation_pct.mean",
+      "note": "escalation in Phase-1 witness mode; mean over 10 seeds; monotone-constrained XGBoost; simulated contestations; RANDOM battery (the easiest case)"
+    },
+    "battery.heloc.random.cert_pct": {
+      "value": 43.444,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.heloc.aggregate.E4_random.certificates.escalation_pct.mean",
+      "note": "escalation with score (dominance) certificates; mean over 10 seeds; monotone-constrained XGBoost; simulated contestations; RANDOM battery (the easiest case)"
+    },
+    "battery.heloc.random.bandbox_pct": {
+      "value": 8.833,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.heloc.aggregate.E4_band_artifact.random.escalation_pct.mean",
+      "note": "escalation with the band + box artifact; mean over 10 seeds; monotone-constrained XGBoost; simulated contestations; RANDOM battery (the easiest case)"
+    },
+    "battery.heloc.extraction.fidelity_raw_pct": {
+      "value": 42.2,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.heloc.aggregate.extraction.fidelity_raw_certs_pct.mean",
+      "note": "surrogate fidelity from leaked RAW-score certificates; agreement of a surrogate model with the scorer; NOT an escalation rate; mean over 10 seeds; monotone-constrained XGBoost; simulated contestations"
+    },
+    "battery.heloc.extraction.fidelity_band_pct": {
+      "value": 50.433,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.heloc.aggregate.extraction.fidelity_band_certs_pct.mean",
+      "note": "surrogate fidelity from leaked BAND certificates (not lower than raw on these numbers); agreement of a surrogate model with the scorer; NOT an escalation rate; mean over 10 seeds; monotone-constrained XGBoost; simulated contestations"
+    },
+    "battery.heloc.extraction.fidelity_oracle_pct": {
+      "value": 84.117,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.heloc.aggregate.extraction.fidelity_oracle_queries_pct.mean",
+      "note": "surrogate fidelity from the same number of direct oracle queries; agreement of a surrogate model with the scorer; NOT an escalation rate; mean over 10 seeds; monotone-constrained XGBoost; simulated contestations"
     },
     "battery.heloc.drift.guard_escalation_pct": {
       "value": 100.0,
@@ -899,6 +1055,62 @@
       "json_path": "datasets.taiwan.aggregate.E4_mixed.non_mu_share_pct.mean",
       "note": "share of mixed contestations touching a non-monotone feature (NOT an escalation rate)"
     },
+    "battery.taiwan.selfint.bandbox_pct": {
+      "value": 24.889,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.taiwan.aggregate.E4_band_artifact.selfint.escalation_pct.mean",
+      "note": "escalation with the band + box artifact; mean over 10 seeds; monotone-constrained XGBoost; simulated contestations; SELF-INTERESTED battery (the report calls it the realistic case)"
+    },
+    "battery.taiwan.random.witness_pct": {
+      "value": 97.833,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.taiwan.aggregate.E4_random.witness.escalation_pct.mean",
+      "note": "escalation in Phase-1 witness mode; mean over 10 seeds; monotone-constrained XGBoost; simulated contestations; RANDOM battery (the easiest case)"
+    },
+    "battery.taiwan.random.cert_pct": {
+      "value": 40.556,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.taiwan.aggregate.E4_random.certificates.escalation_pct.mean",
+      "note": "escalation with score (dominance) certificates; mean over 10 seeds; monotone-constrained XGBoost; simulated contestations; RANDOM battery (the easiest case)"
+    },
+    "battery.taiwan.random.bandbox_pct": {
+      "value": 7.111,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.taiwan.aggregate.E4_band_artifact.random.escalation_pct.mean",
+      "note": "escalation with the band + box artifact; mean over 10 seeds; monotone-constrained XGBoost; simulated contestations; RANDOM battery (the easiest case)"
+    },
+    "battery.taiwan.extraction.fidelity_raw_pct": {
+      "value": 45.433,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.taiwan.aggregate.extraction.fidelity_raw_certs_pct.mean",
+      "note": "surrogate fidelity from leaked RAW-score certificates; agreement of a surrogate model with the scorer; NOT an escalation rate; mean over 10 seeds; monotone-constrained XGBoost; simulated contestations"
+    },
+    "battery.taiwan.extraction.fidelity_band_pct": {
+      "value": 50.683,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.taiwan.aggregate.extraction.fidelity_band_certs_pct.mean",
+      "note": "surrogate fidelity from leaked BAND certificates (not lower than raw on these numbers); agreement of a surrogate model with the scorer; NOT an escalation rate; mean over 10 seeds; monotone-constrained XGBoost; simulated contestations"
+    },
+    "battery.taiwan.extraction.fidelity_oracle_pct": {
+      "value": 80.05,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.taiwan.aggregate.extraction.fidelity_oracle_queries_pct.mean",
+      "note": "surrogate fidelity from the same number of direct oracle queries; agreement of a surrogate model with the scorer; NOT an escalation rate; mean over 10 seeds; monotone-constrained XGBoost; simulated contestations"
+    },
     "battery.taiwan.drift.guard_escalation_pct": {
       "value": 100.0,
       "unit": "%",
@@ -995,6 +1207,62 @@
       "json_path": "datasets.synthetic.aggregate.E4_mixed.non_mu_share_pct.mean",
       "note": "share of mixed contestations touching a non-monotone feature (NOT an escalation rate)"
     },
+    "battery.synthetic.selfint.bandbox_pct": {
+      "value": 50.278,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.synthetic.aggregate.E4_band_artifact.selfint.escalation_pct.mean",
+      "note": "escalation with the band + box artifact; mean over 10 seeds; monotone-constrained XGBoost; simulated contestations; SELF-INTERESTED battery (the report calls it the realistic case)"
+    },
+    "battery.synthetic.random.witness_pct": {
+      "value": 88.944,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.synthetic.aggregate.E4_random.witness.escalation_pct.mean",
+      "note": "escalation in Phase-1 witness mode; mean over 10 seeds; monotone-constrained XGBoost; simulated contestations; RANDOM battery (the easiest case)"
+    },
+    "battery.synthetic.random.cert_pct": {
+      "value": 34.5,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.synthetic.aggregate.E4_random.certificates.escalation_pct.mean",
+      "note": "escalation with score (dominance) certificates; mean over 10 seeds; monotone-constrained XGBoost; simulated contestations; RANDOM battery (the easiest case)"
+    },
+    "battery.synthetic.random.bandbox_pct": {
+      "value": 16.833,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.synthetic.aggregate.E4_band_artifact.random.escalation_pct.mean",
+      "note": "escalation with the band + box artifact; mean over 10 seeds; monotone-constrained XGBoost; simulated contestations; RANDOM battery (the easiest case)"
+    },
+    "battery.synthetic.extraction.fidelity_raw_pct": {
+      "value": 68.55,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.synthetic.aggregate.extraction.fidelity_raw_certs_pct.mean",
+      "note": "surrogate fidelity from leaked RAW-score certificates; agreement of a surrogate model with the scorer; NOT an escalation rate; mean over 10 seeds; monotone-constrained XGBoost; simulated contestations"
+    },
+    "battery.synthetic.extraction.fidelity_band_pct": {
+      "value": 76.367,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.synthetic.aggregate.extraction.fidelity_band_certs_pct.mean",
+      "note": "surrogate fidelity from leaked BAND certificates (not lower than raw on these numbers); agreement of a surrogate model with the scorer; NOT an escalation rate; mean over 10 seeds; monotone-constrained XGBoost; simulated contestations"
+    },
+    "battery.synthetic.extraction.fidelity_oracle_pct": {
+      "value": 72.483,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "datasets.synthetic.aggregate.extraction.fidelity_oracle_queries_pct.mean",
+      "note": "surrogate fidelity from the same number of direct oracle queries; agreement of a surrogate model with the scorer; NOT an escalation rate; mean over 10 seeds; monotone-constrained XGBoost; simulated contestations"
+    },
     "battery.synthetic.drift.guard_escalation_pct": {
       "value": 100.0,
       "unit": "%",
@@ -1075,6 +1343,38 @@
       "json_path": "derived: max over german/heloc/taiwan of E4_band_artifact.mixed.escalation_pct.mean",
       "note": "mean over 10 seeds; monotone-constrained XGBoost; simulated contestations; MIXED-feature battery (not the random battery)"
     },
+    "battery.real.selfint.bandbox_min_pct": {
+      "value": 24.889,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "derived: min over german/heloc/taiwan of E4_band_artifact.selfint.escalation_pct.mean",
+      "note": "mean over 10 seeds; monotone-constrained XGBoost; simulated contestations; SELF-INTERESTED battery (the report calls it the realistic case)"
+    },
+    "battery.real.selfint.bandbox_max_pct": {
+      "value": 47.944,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "derived: max over german/heloc/taiwan of E4_band_artifact.selfint.escalation_pct.mean",
+      "note": "mean over 10 seeds; monotone-constrained XGBoost; simulated contestations; SELF-INTERESTED battery (the report calls it the realistic case)"
+    },
+    "battery.real.random.bandbox_min_pct": {
+      "value": 7.111,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "derived: min over german/heloc/taiwan of E4_band_artifact.random.escalation_pct.mean",
+      "note": "mean over 10 seeds; monotone-constrained XGBoost; simulated contestations; RANDOM battery (the easiest case)"
+    },
+    "battery.real.random.bandbox_max_pct": {
+      "value": 18.556,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "derived: max over german/heloc/taiwan of E4_band_artifact.random.escalation_pct.mean",
+      "note": "mean over 10 seeds; monotone-constrained XGBoost; simulated contestations; RANDOM battery (the easiest case)"
+    },
     "battery.real.auc_min": {
       "value": 0.736,
       "unit": "AUC",
@@ -1115,13 +1415,54 @@
       "json_path": "derived: min over the four datasets of ablation_drift.guard_escalation_pct.mean",
       "note": "stale artifacts escalated with the guard on (worst dataset)"
     },
+    "battery.counted_cells": {
+      "value": 1200,
+      "unit": "cells",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "grand_totals.counted_cells",
+      "note": "cells behind the tested evaluations: seed x dataset x battery x runtime mode x placement arm"
+    },
+    "battery.sweep_evaluations": {
+      "value": 216000,
+      "unit": "evaluations",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "derived: sum of n over the sensitivity cells x 3 placement arms; per-seed cells of every dataset (E4_random, E4_selfint, E4_mixed.certificates, E4_band_artifact, regimes, adversary, sensitivity x 3 arms, lightgbm.E4); their n sums to grand_totals.evaluations (checked by the script)",
+      "note": "the certificate-budget sensitivity sweep: the same 360 contests per seed re-answered under three placement arms at five budgets; part of the tested evaluations"
+    },
+    "battery.automatic_answers": {
+      "value": 168551,
+      "unit": "evaluations",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "derived: sum over all counted cells of n x (1 - escalation_pct / 100), rounded; per-seed cells of every dataset (E4_random, E4_selfint, E4_mixed.certificates, E4_band_artifact, regimes, adversary, sensitivity x 3 arms, lightgbm.E4); their n sums to grand_totals.evaluations (checked by the script)",
+      "note": "tested evaluations answered AUTOMATICALLY; the rest were escalations, which cannot be unsound. Derived by this script; the figure is not printed in the Phase-2 report"
+    },
+    "battery.sweep_share_pct": {
+      "value": 69.8,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "derived: battery.sweep_evaluations / battery.evaluations x 100, 1 decimal",
+      "note": "share of the tested evaluations that are the sensitivity sweep"
+    },
+    "battery.automatic_share_pct": {
+      "value": 54.4,
+      "unit": "%",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/results.json",
+      "json_path": "derived: battery.automatic_answers / battery.evaluations x 100, 1 decimal",
+      "note": "share of the tested evaluations that were automatic answers"
+    },
     "battery.timing.runs": {
       "value": 5,
       "unit": "runs",
       "evidence_base": "four_dataset_battery",
       "source_file": "ieee/experiments/timing.json",
       "json_path": "runs",
-      "note": "timing runs of the four-dataset harness"
+      "note": "timing runs of the four-dataset harness, on synthetic applications",
+      "population": "synthetic applications"
     },
     "battery.timing.overhead_p95_ms": {
       "value": 22.0,
@@ -1129,7 +1470,17 @@
       "evidence_base": "four_dataset_battery",
       "source_file": "ieee/experiments/timing.json",
       "json_path": "overhead_p95_ms.median",
-      "note": "artifact-generation overhead p95, MEDIAN over the timing runs; four-dataset harness (witness search moved off the decision path) -- a different code base from the slice"
+      "note": "artifact-generation overhead p95, MEDIAN over the timing runs; four-dataset harness, a different code base from the slice; witness search batched and pre-screened against the hard clauses, still on the decision path; measured on synthetic applications",
+      "population": "synthetic applications"
+    },
+    "battery.timing.cf_search_p50_ms": {
+      "value": 7.5,
+      "unit": "ms",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/timing.json",
+      "json_path": "cf_search_p50_ms.median",
+      "note": "counterfactual (witness) search, median, MEDIAN over the timing runs; batched and pre-screened, still on the decision path; four-dataset harness, measured on synthetic applications",
+      "population": "synthetic applications"
     },
     "load.setup": {
       "value": "uvicorn single host; thread-pool clients; 70/30 decide/contest mix",
@@ -1137,7 +1488,8 @@
       "evidence_base": "four_dataset_battery",
       "source_file": "ieee/experiments/load_test.json",
       "json_path": "setup",
-      "note": "how the load test was run"
+      "note": "how the load test was run; four-dataset harness (the Phase-2 code base), measured on synthetic applications, not on German / HELOC / Taiwan",
+      "population": "synthetic applications"
     },
     "load.c25.concurrency": {
       "value": 25,
@@ -1145,7 +1497,8 @@
       "evidence_base": "four_dataset_battery",
       "source_file": "ieee/experiments/load_test.json",
       "json_path": "levels[0].concurrency",
-      "note": "single host, uvicorn, thread-pool clients, 70/30 decide/contest mix; not a sustained run"
+      "note": "single host, uvicorn, thread-pool clients, 70/30 decide/contest mix; not a sustained run; four-dataset harness (the Phase-2 code base), measured on synthetic applications, not on German / HELOC / Taiwan",
+      "population": "synthetic applications"
     },
     "load.c25.duration_s": {
       "value": 40.1,
@@ -1153,7 +1506,8 @@
       "evidence_base": "four_dataset_battery",
       "source_file": "ieee/experiments/load_test.json",
       "json_path": "levels[0].duration_s",
-      "note": "single host, uvicorn, thread-pool clients, 70/30 decide/contest mix; not a sustained run"
+      "note": "single host, uvicorn, thread-pool clients, 70/30 decide/contest mix; not a sustained run; four-dataset harness (the Phase-2 code base), measured on synthetic applications, not on German / HELOC / Taiwan",
+      "population": "synthetic applications"
     },
     "load.c25.requests": {
       "value": 7060,
@@ -1161,7 +1515,8 @@
       "evidence_base": "four_dataset_battery",
       "source_file": "ieee/experiments/load_test.json",
       "json_path": "levels[0].requests",
-      "note": "single host, uvicorn, thread-pool clients, 70/30 decide/contest mix; not a sustained run"
+      "note": "single host, uvicorn, thread-pool clients, 70/30 decide/contest mix; not a sustained run; four-dataset harness (the Phase-2 code base), measured on synthetic applications, not on German / HELOC / Taiwan",
+      "population": "synthetic applications"
     },
     "load.c25.errors": {
       "value": 0,
@@ -1169,7 +1524,8 @@
       "evidence_base": "four_dataset_battery",
       "source_file": "ieee/experiments/load_test.json",
       "json_path": "levels[0].errors",
-      "note": "single host, uvicorn, thread-pool clients, 70/30 decide/contest mix; not a sustained run"
+      "note": "single host, uvicorn, thread-pool clients, 70/30 decide/contest mix; not a sustained run; four-dataset harness (the Phase-2 code base), measured on synthetic applications, not on German / HELOC / Taiwan",
+      "population": "synthetic applications"
     },
     "load.c25.throughput_rps": {
       "value": 175.9,
@@ -1177,7 +1533,8 @@
       "evidence_base": "four_dataset_battery",
       "source_file": "ieee/experiments/load_test.json",
       "json_path": "levels[0].throughput_rps",
-      "note": "single host, uvicorn, thread-pool clients, 70/30 decide/contest mix; not a sustained run"
+      "note": "single host, uvicorn, thread-pool clients, 70/30 decide/contest mix; not a sustained run; four-dataset harness (the Phase-2 code base), measured on synthetic applications, not on German / HELOC / Taiwan",
+      "population": "synthetic applications"
     },
     "load.c25.decide_p95_ms": {
       "value": 400.6,
@@ -1185,7 +1542,8 @@
       "evidence_base": "four_dataset_battery",
       "source_file": "ieee/experiments/load_test.json",
       "json_path": "levels[0].decide_p95_ms",
-      "note": "single host, uvicorn, thread-pool clients, 70/30 decide/contest mix; not a sustained run"
+      "note": "single host, uvicorn, thread-pool clients, 70/30 decide/contest mix; not a sustained run; four-dataset harness (the Phase-2 code base), measured on synthetic applications, not on German / HELOC / Taiwan",
+      "population": "synthetic applications"
     },
     "load.c25.contest_p50_ms": {
       "value": 9.3,
@@ -1193,7 +1551,8 @@
       "evidence_base": "four_dataset_battery",
       "source_file": "ieee/experiments/load_test.json",
       "json_path": "levels[0].contest_p50_ms",
-      "note": "single host, uvicorn, thread-pool clients, 70/30 decide/contest mix; not a sustained run"
+      "note": "single host, uvicorn, thread-pool clients, 70/30 decide/contest mix; not a sustained run; four-dataset harness (the Phase-2 code base), measured on synthetic applications, not on German / HELOC / Taiwan",
+      "population": "synthetic applications"
     },
     "load.c25.contest_p95_ms": {
       "value": 18.7,
@@ -1201,7 +1560,8 @@
       "evidence_base": "four_dataset_battery",
       "source_file": "ieee/experiments/load_test.json",
       "json_path": "levels[0].contest_p95_ms",
-      "note": "single host, uvicorn, thread-pool clients, 70/30 decide/contest mix; not a sustained run"
+      "note": "single host, uvicorn, thread-pool clients, 70/30 decide/contest mix; not a sustained run; four-dataset harness (the Phase-2 code base), measured on synthetic applications, not on German / HELOC / Taiwan",
+      "population": "synthetic applications"
     },
     "load.c500.concurrency": {
       "value": 500,
@@ -1209,7 +1569,8 @@
       "evidence_base": "four_dataset_battery",
       "source_file": "ieee/experiments/load_test.json",
       "json_path": "levels[1].concurrency",
-      "note": "single host, uvicorn, thread-pool clients, 70/30 decide/contest mix; not a sustained run"
+      "note": "single host, uvicorn, thread-pool clients, 70/30 decide/contest mix; not a sustained run; four-dataset harness (the Phase-2 code base), measured on synthetic applications, not on German / HELOC / Taiwan",
+      "population": "synthetic applications"
     },
     "load.c500.duration_s": {
       "value": 59.8,
@@ -1217,7 +1578,8 @@
       "evidence_base": "four_dataset_battery",
       "source_file": "ieee/experiments/load_test.json",
       "json_path": "levels[1].duration_s",
-      "note": "single host, uvicorn, thread-pool clients, 70/30 decide/contest mix; not a sustained run"
+      "note": "single host, uvicorn, thread-pool clients, 70/30 decide/contest mix; not a sustained run; four-dataset harness (the Phase-2 code base), measured on synthetic applications, not on German / HELOC / Taiwan",
+      "population": "synthetic applications"
     },
     "load.c500.requests": {
       "value": 7321,
@@ -1225,7 +1587,8 @@
       "evidence_base": "four_dataset_battery",
       "source_file": "ieee/experiments/load_test.json",
       "json_path": "levels[1].requests",
-      "note": "single host, uvicorn, thread-pool clients, 70/30 decide/contest mix; not a sustained run"
+      "note": "single host, uvicorn, thread-pool clients, 70/30 decide/contest mix; not a sustained run; four-dataset harness (the Phase-2 code base), measured on synthetic applications, not on German / HELOC / Taiwan",
+      "population": "synthetic applications"
     },
     "load.c500.errors": {
       "value": 120,
@@ -1233,7 +1596,8 @@
       "evidence_base": "four_dataset_battery",
       "source_file": "ieee/experiments/load_test.json",
       "json_path": "levels[1].errors",
-      "note": "single host, uvicorn, thread-pool clients, 70/30 decide/contest mix; not a sustained run"
+      "note": "single host, uvicorn, thread-pool clients, 70/30 decide/contest mix; not a sustained run; four-dataset harness (the Phase-2 code base), measured on synthetic applications, not on German / HELOC / Taiwan",
+      "population": "synthetic applications"
     },
     "load.c500.throughput_rps": {
       "value": 122.5,
@@ -1241,7 +1605,8 @@
       "evidence_base": "four_dataset_battery",
       "source_file": "ieee/experiments/load_test.json",
       "json_path": "levels[1].throughput_rps",
-      "note": "single host, uvicorn, thread-pool clients, 70/30 decide/contest mix; not a sustained run"
+      "note": "single host, uvicorn, thread-pool clients, 70/30 decide/contest mix; not a sustained run; four-dataset harness (the Phase-2 code base), measured on synthetic applications, not on German / HELOC / Taiwan",
+      "population": "synthetic applications"
     },
     "load.c500.decide_p95_ms": {
       "value": 3786.8,
@@ -1249,7 +1614,8 @@
       "evidence_base": "four_dataset_battery",
       "source_file": "ieee/experiments/load_test.json",
       "json_path": "levels[1].decide_p95_ms",
-      "note": "single host, uvicorn, thread-pool clients, 70/30 decide/contest mix; not a sustained run"
+      "note": "single host, uvicorn, thread-pool clients, 70/30 decide/contest mix; not a sustained run; four-dataset harness (the Phase-2 code base), measured on synthetic applications, not on German / HELOC / Taiwan",
+      "population": "synthetic applications"
     },
     "load.c500.contest_p50_ms": {
       "value": 1079.2,
@@ -1257,7 +1623,8 @@
       "evidence_base": "four_dataset_battery",
       "source_file": "ieee/experiments/load_test.json",
       "json_path": "levels[1].contest_p50_ms",
-      "note": "single host, uvicorn, thread-pool clients, 70/30 decide/contest mix; not a sustained run"
+      "note": "single host, uvicorn, thread-pool clients, 70/30 decide/contest mix; not a sustained run; four-dataset harness (the Phase-2 code base), measured on synthetic applications, not on German / HELOC / Taiwan",
+      "population": "synthetic applications"
     },
     "load.c500.contest_p95_ms": {
       "value": 1889.4,
@@ -1265,7 +1632,8 @@
       "evidence_base": "four_dataset_battery",
       "source_file": "ieee/experiments/load_test.json",
       "json_path": "levels[1].contest_p95_ms",
-      "note": "single host, uvicorn, thread-pool clients, 70/30 decide/contest mix; not a sustained run"
+      "note": "single host, uvicorn, thread-pool clients, 70/30 decide/contest mix; not a sustained run; four-dataset harness (the Phase-2 code base), measured on synthetic applications, not on German / HELOC / Taiwan",
+      "population": "synthetic applications"
     },
     "card.applications": {
       "value": 2000,
@@ -1273,7 +1641,8 @@
       "evidence_base": "four_dataset_battery",
       "source_file": "ieee/experiments/multiproduct.json",
       "json_path": "card_limit.n_applications",
-      "note": "portfolio-scale SIMULATION of a second product, not a deployment"
+      "note": "portfolio-scale SIMULATION of a second product, not a deployment; four-dataset harness (the Phase-2 code base), measured on synthetic applications, not on German / HELOC / Taiwan",
+      "population": "synthetic applications"
     },
     "card.artifacts": {
       "value": 1918,
@@ -1281,7 +1650,17 @@
       "evidence_base": "four_dataset_battery",
       "source_file": "ieee/experiments/multiproduct.json",
       "json_path": "card_limit.artifacts_emitted",
-      "note": "portfolio-scale SIMULATION of a second product, not a deployment"
+      "note": "portfolio-scale SIMULATION of a second product, not a deployment; four-dataset harness (the Phase-2 code base), measured on synthetic applications, not on German / HELOC / Taiwan",
+      "population": "synthetic applications"
+    },
+    "card.refused": {
+      "value": 82,
+      "unit": "applications",
+      "evidence_base": "four_dataset_battery",
+      "source_file": "ieee/experiments/multiproduct.json",
+      "json_path": "card_limit.decision_distribution.refused",
+      "note": "applications for which no artifact was issued (emission gate); portfolio-scale SIMULATION of a second product, not a deployment; four-dataset harness (the Phase-2 code base), measured on synthetic applications, not on German / HELOC / Taiwan",
+      "population": "synthetic applications"
     },
     "card.fully_covered": {
       "value": 1918,
@@ -1289,7 +1668,8 @@
       "evidence_base": "four_dataset_battery",
       "source_file": "ieee/experiments/multiproduct.json",
       "json_path": "card_limit.regulation_mapping_fully_covered",
-      "note": "artifacts whose regulation mapping is complete; portfolio-scale SIMULATION of a second product, not a deployment"
+      "note": "emitted artifacts whose obligation mapping is complete (100% by construction: counted over emitted artifacts); portfolio-scale SIMULATION of a second product, not a deployment; four-dataset harness (the Phase-2 code base), measured on synthetic applications, not on German / HELOC / Taiwan",
+      "population": "synthetic applications"
     },
     "card.random_contests": {
       "value": 450,
@@ -1297,7 +1677,8 @@
       "evidence_base": "four_dataset_battery",
       "source_file": "ieee/experiments/multiproduct.json",
       "json_path": "card_limit.random_contests",
-      "note": "portfolio-scale SIMULATION of a second product, not a deployment"
+      "note": "portfolio-scale SIMULATION of a second product, not a deployment; four-dataset harness (the Phase-2 code base), measured on synthetic applications, not on German / HELOC / Taiwan",
+      "population": "synthetic applications"
     },
     "card.random_auto": {
       "value": 343,
@@ -1305,7 +1686,8 @@
       "evidence_base": "four_dataset_battery",
       "source_file": "ieee/experiments/multiproduct.json",
       "json_path": "card_limit.random_auto",
-      "note": "portfolio-scale SIMULATION of a second product, not a deployment"
+      "note": "portfolio-scale SIMULATION of a second product, not a deployment; four-dataset harness (the Phase-2 code base), measured on synthetic applications, not on German / HELOC / Taiwan",
+      "population": "synthetic applications"
     },
     "card.random_unsound": {
       "value": 0,
@@ -1313,7 +1695,8 @@
       "evidence_base": "four_dataset_battery",
       "source_file": "ieee/experiments/multiproduct.json",
       "json_path": "card_limit.random_unsound",
-      "note": "observed; portfolio-scale SIMULATION of a second product, not a deployment"
+      "note": "observed; portfolio-scale SIMULATION of a second product, not a deployment; four-dataset harness (the Phase-2 code base), measured on synthetic applications, not on German / HELOC / Taiwan",
+      "population": "synthetic applications"
     },
     "heloc.total_rows": {
       "value": 10459,

@@ -71,7 +71,7 @@
       }).join('') + '</div>';
     }
     if (n.top_contributions && n.top_contributions.length) {
-      html += '<div class="tn-top">top contributions: ' + n.top_contributions.map(function (c) {
+      html += '<div class="tn-top">indicative factors: ' + n.top_contributions.map(function (c) {
         return esc(W.short(c.feature)) + ' (' + esc(c.direction) + ')';
       }).join(', ') + '</div>';
     }
@@ -86,23 +86,40 @@
     }).join('') + '</div>';
   }
 
+  /** "No artifact issued", as the officer sees it (a refused application, or a
+   *  re-assessment that ended refused). */
+  function noArtifactBox(res, refId) {
+    var mw = W.decision(res.model_decision);
+    return '<div class="re-result re-refused tone-warn" data-testid="officer-no-artifact"><div class="re-top"><span class="re-word">No artifact issued</span></div>' +
+      '<p class="re-why">' + esc(res.reason || '') + '</p>' +
+      '<div class="re-nums"><div><b>' + fmt.score(res.score) + '</b><span>model score (' + esc(mw.upper.toLowerCase()) + ' on its own)</span></div><div><b>' +
+      res.pipeline.model_calls.total + '</b><span>model call' + (res.pipeline.model_calls.total === 1 ? '' : 's') + '</span></div></div>' +
+      '<div class="re-new"><code>' + esc('Code: ' + (res.code || 'regcontest/assembler.py generate_artifact()')) + '</code>' +
+      (refId ? ' · reference <code>' + esc(refId) + '</code>' : '') + '</div></div>';
+  }
+
   function officerBlock(s, cs) {
     var key = cs.key, o = s.officer[key] || {}, rec = o.record, c = cs.contest;
     var html = '<div class="sec sec-officer"><div class="sec-h">' + RC.icon('officer') + '<span>Loan officer\'s actions</span></div>';
     if (c) {
       var re = o.reassessId ? sel.decision(o.reassessId) : null;
-      if (re) {
+      var reRefused = o.reassessRefusalId ? sel.refusal(o.reassessRefusalId) : null;
+      if (reRefused) {
+        html += '<div class="re-lead">Full pipeline on the contested figures:</div>' + noArtifactBox(reRefused.res, reRefused.id);
+      } else if (re) {
         var w = W.decision(re.res.decision);
         html += '<div class="re-result tone-' + w.tone + '"><div class="re-top"><span class="re-word">' + w.upper + '</span><span>full pipeline on the contested figures</span></div>' +
           '<div class="re-nums"><div><b>' + fmt.score(re.res.score) + '</b><span>model score</span></div><div><b>' + re.res.pipeline.model_calls.total +
           '</b><span>model call' + (re.res.pipeline.model_calls.total === 1 ? '' : 's') + '</span></div></div>' +
-          '<div class="re-new">New artifact <code>' + esc(re.id) + '</code> supersedes <code>' + esc(re.res.supersedes || c.decisionId) + '</code></div></div>';
+          '<div class="re-new">New artifact <code>' + esc(re.id) + '</code> issued for the contested figures. The earlier record <code>' +
+          esc(re.res.previous_decision_id || re.res.supersedes || c.decisionId) + '</code> is not revoked in this demo.</div></div>';
       } else {
         html += '<button class="btn btn-navy btn-block" data-act="officer-reassess" data-testid="officer-reassess"' + (rec ? ' disabled' : '') + '>' + RC.icon('cpu') +
           '<span>Run full re-assessment (this calls the model)</span></button>';
         if (o.reassessError) html += '<div class="inline-err">' + RC.icon('alert') + '<span>' + esc(o.reassessError) + '</span></div>';
       }
     }
+    if (cs.kind === 'refusal') html += '<div class="re-lead">There is no artifact to work from: the officer decides on the application figures.</div>';
     if (rec) {
       var ow = sel.officerWords(rec.action);
       html += '<div class="recorded tone-' + ow.tone + '">' + RC.icon('check') + '<div><b>Recorded: ' + esc(ow.label) + '</b><span>' + esc(rec.note || '') +
@@ -117,8 +134,35 @@
     return html + '</div>';
   }
 
+  function clauseSection(res) {
+    return '<div class="sec"><div class="sec-h">' + RC.icon('scales') + '<span>Bound policy clause</span></div>' + (res.clauses || []).map(function (cl) {
+      var ok = cl.outcome === 'satisfied';
+      return '<div class="clause tone-' + (ok ? 'ok' : 'bad') + '"><div class="clause-t"><code>' + esc(cl.predicate) + '</code><span class="chip chip-' + (ok ? 'ok' : 'bad') + '">' +
+        esc(cl.outcome) + '</span></div><div class="clause-m">actual ' + Number(cl.actual_value).toFixed(3) + ' against threshold ' + fmt.cut(cl.threshold) + ' · ' +
+        esc(cl.title) + '</div><div class="clause-r">' + esc(W.clauseSource(cl.clause_id)) + '</div></div>';
+    }).join('') + '</div>';
+  }
+
+  /** The case file of an application for which no artifact could be issued. */
+  function refusalCaseView(s, cs) {
+    var r = cs.refusal, res = r.res, mw = W.decision(res.model_decision);
+    var html = '<div class="case" data-testid="case-refusal"><div class="case-head"><span class="avatar avatar-lg">' + esc(sel.initials(sel.name(r))) + '</span><div class="case-id"><b>' +
+      esc(sel.name(r)) + '</b><span>Personal loan · no artifact · <code>' + esc(r.id) + '</code></span></div><div class="case-dec"><span class="chip chip-warn">NO ARTIFACT</span>' +
+      '<span class="case-score">score ' + fmt.score(res.score) + '</span></div></div>';
+    html += '<div class="sec sec-contest tone-warn"><div class="sec-h">' + RC.icon('stop') + '<span>No artifact issued</span></div>' +
+      '<div class="ct-why">' + RC.icon('alert') + '<span>Why it is here: ' + esc(W.refusalWhy(res)) + '.</span></div>' +
+      '<p class="re-why">' + esc(res.reason || '') + '</p>' +
+      '<div class="ct-meta"><span class="ev">' + RC.icon('cpu') + 'the model\'s own outcome: ' + esc(mw.upper) + ', score ' + fmt.score(res.score) + '</span><span class="ev">' +
+      RC.icon('cpu') + 'model calls ' + res.pipeline.model_calls.total + '</span><span class="ev">' + RC.icon('doc') + esc('Code: ' + (res.code || '')) + '</span></div></div>';
+    html += officerBlock(s, cs);
+    html += '<div class="sec"><div class="sec-h">' + RC.icon('list') + '<span>Application figures</span></div>' + figures(res) + '</div>';
+    html += clauseSection(res);
+    return html + '<div class="q-foot">Nothing about this application is in the Auditor tab: there is no artifact to verify.</div></div>';
+  }
+
   function caseView(s) {
     var cs = sel.caseOf(s.bank.caseKey);
+    if (cs && cs.kind === 'refusal') return refusalCaseView(s, cs);
     if (!cs || !cs.root) {
       return '<div class="empty">' + RC.icon('folder') + '<div class="empty-t">No case is open</div><p>Open one from the work queue.</p>' +
         '<button class="btn btn-ghost" data-act="bank-tab" data-tab="queue">Go to the work queue</button></div>';
@@ -144,12 +188,7 @@
     else html += '<div class="auto-note">' + RC.icon('check') + '<span>Decided automatically. No officer action is needed.</span></div>';
 
     html += '<div class="sec"><div class="sec-h">' + RC.icon('list') + '<span>Application figures</span></div>' + figures(res) + '</div>';
-    html += '<div class="sec"><div class="sec-h">' + RC.icon('scales') + '<span>Bound policy clause</span></div>' + (res.clauses || []).map(function (cl) {
-      var ok = cl.outcome === 'satisfied';
-      return '<div class="clause tone-' + (ok ? 'ok' : 'bad') + '"><div class="clause-t"><code>' + esc(cl.predicate) + '</code><span class="chip chip-' + (ok ? 'ok' : 'bad') + '">' +
-        esc(cl.outcome) + '</span></div><div class="clause-m">actual ' + Number(cl.actual_value).toFixed(3) + ' against threshold ' + fmt.cut(cl.threshold) + ' · ' +
-        esc(cl.title) + '</div><div class="clause-r">' + esc(cl.regulation_human) + ' · <code>' + esc(cl.clause_id) + '</code></div></div>';
-    }).join('') + '</div>';
+    html += clauseSection(res);
     if (art.causal_derivation) {
       html += '<div class="sec"><div class="sec-h">' + RC.icon('tree') + '<span>Derivation tree: ' + esc(res.decision) + '</span></div><ul class="tree">' + treeNode(art.causal_derivation) + '</ul></div>';
     }
@@ -172,7 +211,7 @@
     var html = '<div class="pol"><div class="' + RC.cls('pol-card', !shipped && 'is-changed') + '"><div class="pol-row"><div class="pol-big"><b>' + fmt.cut(p.foir_cap) +
       '</b><span>FOIR cap</span></div><div class="pol-info"><div><span>Policy bundle</span><code>' + esc(p.policy_bundle_version) + '</code></div>' +
       '<div><span>Clause</span><code>' + esc(p.clause_id) + '</code></div><div><span>Score cutoffs</span><b>review ' + fmt.cut(p.review_cutoff) + ' · approve ' +
-      fmt.cut(p.approve_cutoff) + '</b></div></div></div><div class="pol-reg">' + esc(p.clause_title || '') + ' · ' + esc(p.regulation_human || '') + '</div>' +
+      fmt.cut(p.approve_cutoff) + '</b></div></div></div><div class="pol-reg">' + esc(p.clause_title || '') + ' · ' + esc(W.clauseSource(p.clause_id)) + '</div>' +
       (!shipped ? '<div class="pol-flag">' + RC.icon('alert') + 'Changed for this demo. Shipped cap: ' + fmt.cut(p.shipped_foir_cap) + '</div>' : '') + '</div>' +
       '<div class="pol-actions"><button class="btn btn-amber" data-act="policy-tighten" data-testid="policy-tighten"' + (shipped ? '' : ' disabled') +
       '>Tighten FOIR cap to 0.40</button><button class="btn btn-ghost" data-act="policy-restore" data-testid="policy-restore"' + (shipped ? ' disabled' : '') +
@@ -228,10 +267,28 @@
       applicant: cs.root.applicant || null
     };
     return RC.api.call('POST', '/demo/api/reassess', body).then(function (res) {
+      if (res && res.refused) {
+        // The full pipeline ended with no artifact: shown as that, not as an error,
+        // and "Ask for more evidence" is preselected for the officer.
+        var rid = res.refusal_id;
+        RC.state.update(function (x) {
+          x.seq += 1;
+          x.refusals[rid] = { id: rid, kind: 'refused', origin: 'reassess', seq: x.seq, applicant: res.applicant || cs.root.applicant, rootId: c.rootId, res: res };
+          x.refusalOrder.push(rid);
+          if (res.policy) x.policy = res.policy;
+          x.officer[key] = x.officer[key] || {};
+          x.officer[key].reassessRefusalId = rid; x.officer[key].reassessError = null;
+          x.bank.recordAction = 'more_evidence';
+          x.bank.recordNote = 'Full re-assessment on the contested figures: no artifact could be issued.';
+          x.engine = { view: 'pipeline', decisionId: rid, cid: null, anim: { kind: 'pipeline', decisionId: rid, step: 0 }, expanded: null };
+        });
+        return RC.engine.playPipeline(rid);
+      }
       var id = res.decision_id, w = W.decision(res.decision);
       RC.state.update(function (x) {
         x.seq += 1;
-        x.decisions[id] = { id: id, kind: 'reassess', seq: x.seq, applicant: res.applicant || cs.root.applicant, rootId: c.rootId, supersedes: res.supersedes || c.decisionId, res: res };
+        x.decisions[id] = { id: id, kind: 'reassess', seq: x.seq, applicant: res.applicant || cs.root.applicant, rootId: c.rootId,
+          previousId: res.previous_decision_id || res.supersedes || c.decisionId, res: res };
         x.order.push(id);
         if (res.policy) x.policy = res.policy;
         x.officer[key] = x.officer[key] || {};
@@ -242,14 +299,16 @@
       });
       return RC.engine.playPipeline(id);
     }, function (err) {
-      if (err && err.status >= 400 && err.status < 500) {
+      var lost = RC.isStoryLost(err);
+      if (lost || (err && err.status >= 400 && err.status < 500)) {
         RC.state.update(function (x) {
           x.officer[key] = x.officer[key] || {};
-          x.officer[key].reassessError = 'The automated pipeline cannot take this case: ' + (RC.api.detailText(err.detail) || err.message);
+          x.officer[key].reassessError = lost ? RC.MSG_STORY_LOST
+            : 'The automated pipeline cannot take this case: ' + (RC.api.detailText(err.detail) || err.message);
         });
-        return;
+        if (!lost) return;
       }
-      throw err;
+      throw err;                                   // RC.fail shows the toast
     });
   });
 
@@ -278,6 +337,6 @@
   RC.on('policy-replay', function () {
     var s = st(), c = sel.approvedContest(s.mainId);
     if (!c) return;
-    return RC.submitContest(c.body || { decision_id: c.decisionId, proposed_changes: c.changes.map(function (ch) { return { feature: ch.feature, to: ch.to }; }) }, c.rootId, 'replay');
+    return RC.submitContest(c.body || { decision_id: c.decisionId, proposed_changes: c.changes.map(function (ch) { return { feature: ch.feature, to: ch.to }; }) }, c.rootId, 'replay', c.cfId || null);
   });
 })();

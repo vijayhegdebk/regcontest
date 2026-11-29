@@ -39,6 +39,11 @@ REQUIRED = ["fastapi", "uvicorn", "pydantic"]
 OPTIONAL = {"xgboost": "the trained monotone XGBoost model (without it the analytic scorer is used)",
             "cryptography": "Ed25519 signatures (without it the HMAC fallback is used)"}
 
+# The two self-check lines that depend on the Python environment, and the package
+# whose absence makes each of them fail (see demo_server.self_check).
+ENVIRONMENT_REMEDY = {"credit model is the trained monotone XGBoost": "xgboost",
+                      "signatures are Ed25519": "cryptography"}
+
 
 def _line(text: str = "") -> None:
     # ASCII only: Windows consoles on a legacy code page cannot print everything.
@@ -173,9 +178,16 @@ def main() -> int:
             _line("  [%s] %s%s" % ("PASS" if r["ok"] else "FAIL", r["name"],
                                    ("  -- " + r["detail"]) if r["detail"] else ""))
         failed = [r for r in results if not r["ok"]]
+        remedies = [ENVIRONMENT_REMEDY[r["name"]] for r in failed if r["name"] in ENVIRONMENT_REMEDY]
+        if remedies:
+            _line("")
+            _line("To fix the environment, run exactly this, then run the check again:")
+            for package in remedies:
+                _line('  "%s" -m pip install %s' % (sys.executable, package))
         _line("")
         _line("ALL CHECKS PASSED - the demo is ready." if not failed
-              else "%d CHECK(S) FAILED - use the offline replay file instead." % len(failed))
+              else "%d CHECK(S) FAILED - fix the lines marked FAIL; if you cannot, present from "
+                   "the offline replay file." % len(failed))
         return 1 if failed else 0
 
     port = _pick_port(args.host, args.port)

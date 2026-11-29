@@ -17,7 +17,7 @@
   var CHECKS = [
     ['signature_valid', 'Signature', 'the bank\'s signature over the artifact'],
     ['derivation_complete', 'Derivation complete', 'every input is accounted for in the derivation tree'],
-    ['rbi6_coverage_full', 'RBI section 6 coverage', 'all five grievance-redressal obligations are discharged'],
+    ['rbi6_coverage_full', 'Obligation coverage', 'all five mapped obligations point to a populated artifact field'],
     ['merkle_root_valid', 'Merkle root', 'the root matches the artifact\'s fields']
   ];
   var DISCLOSABLE = ['decision', 'policy_bundle_version', 'model_version', 'issued_at', 'inputs'];
@@ -52,12 +52,24 @@
     // 1. verify
     var body = '<button class="btn btn-audit btn-block" data-act="audit-verify" data-testid="audit-verify">' + RC.icon('auditor') + '<span>Verify artifact</span></button>';
     if (v) {
-      body += '<div class="vres" data-testid="audit-result" data-valid="' + (v.valid ? 'true' : 'false') + '">' + checkList(v) + '<div class="vres-note">' + RC.icon('cpu') +
-        '<span>Model invoked: ' + (v.model_invoked ? 'yes' : 'no') + '. Verified from the artifact alone' + (v.signature_scheme ? ' (' + esc(v.signature_scheme) + ')' : '') + '.</span></div>' +
-        '<table class="rbi"><thead><tr><th>RBI DL section 6</th><th>Obligation</th><th>Discharged by</th><th></th></tr></thead><tbody>' + (v.rbi6 || []).map(function (r) {
-          return '<tr><td><code>' + esc(String(r.provision).replace('rbi.dl.', '')) + '</code></td><td>' + esc(r.obligation) + '</td><td><code>' + esc(r.artifact_field) +
-            '</code></td><td class="' + (r.satisfied ? 'is-ok' : 'is-bad') + '">' + RC.icon(r.satisfied ? 'check' : 'x') + '</td></tr>';
-        }).join('') + '</tbody></table></div>';
+      // "Model invoked" is the server's measurement: it counts the model's predict
+      // calls while it verifies (model_calls), it does not assume there are none.
+      var counted = (typeof v.model_calls === 'number') ? ' (' + RC.plural(v.model_calls, 'model call') + ' counted)' : '';
+      body += '<div class="vres" data-testid="audit-result" data-valid="' + (v.valid ? 'true' : 'false') + '" data-model-calls="' + esc(v.model_calls === undefined ? '' : v.model_calls) + '">' +
+        checkList(v) + '<div class="vres-note">' + RC.icon('cpu') +
+        '<span>Model invoked: ' + (v.model_invoked ? 'yes' : 'no') + counted + '. Verified from the artifact alone' + (v.signature_scheme ? ' (' + esc(v.signature_scheme) + ')' : '') + '.</span></div>' +
+        '<div class="rbi-cap" data-testid="obligations-mapped">Obligations: ' + (v.rbi6 || []).filter(function (r) { return r.satisfied; }).length + ' of ' + (v.rbi6 || []).length +
+        ' mapped to an artifact field</div>' +
+        '<table class="rbi"><thead><tr><th>Label</th><th>Obligation</th><th>Mapped to</th><th></th></tr></thead><tbody>' + (v.rbi6 || []).map(function (r) {
+          // Retention is not something an artifact field can show: the slice declares it.
+          var declared = /^audit_store/.test(String(r.artifact_field || ''));
+          var mark = declared
+            ? '<td class="is-declared" title="Retention is declared by the slice; this demo keeps artifacts in memory.">declared</td>'
+            : '<td class="' + (r.satisfied ? 'is-ok' : 'is-bad') + '">' + RC.icon(r.satisfied ? 'check' : 'x') + '</td>';
+          return '<tr data-mapped="' + (r.satisfied ? 'true' : 'false') + '"><td><code>' + esc(String(r.provision).replace('rbi.dl.', '')) + '</code></td><td>' + esc(r.obligation) + '</td><td><code>' + esc(r.artifact_field) +
+            '</code></td>' + mark + '</tr>';
+        }).join('') + '</tbody></table>' +
+        '<div class="rbi-note">Five obligations as this project reads RBI\'s grievance-redressal rules. The labels 6.1 to 6.5 are the project\'s own, not RBI paragraph numbers.</div></div>';
     }
     html += section(s, 'verify', 'shield', 'Verify the artifact', v ? okChip(v.valid, 'all checks pass', 'checks fail') : '', body);
 
@@ -109,7 +121,7 @@
 
     // 4. zero-knowledge (optional extra)
     var c = sel.approvedContest(d.id), z = a.zk && a.zk.decision_id === d.id ? a.zk : null;
-    body = '<p class="asec-p">Optional, and slow by design: it takes about a second. The server proves that the approved contest dominates a certificate without revealing the contested figures, then verifies the proof.</p>';
+    body = '<p class="asec-p">Optional, and slow by design: it takes a second or two. The server proves that the approved contest dominates a certificate without revealing the contested figures, then verifies the proof.</p>';
     if (!c) body += '<div class="pol-hint">Available once a contest on this artifact has been approved from the artifact.</div>';
     else body += '<button class="btn btn-audit btn-block" data-act="audit-zk" data-testid="audit-zk">' + RC.icon('lock') + '<span>Build and verify the zero-knowledge proof</span></button>';
     if (a.zkError) body += '<div class="inline-err">' + RC.icon('alert') + '<span>' + esc(a.zkError) + '</span></div>';
@@ -123,7 +135,7 @@
         '<div class="zk-line">' + RC.icon('eye') + '<span>Stayed hidden: ' + esc((z.hidden_contested_values || []).map(W.short).join(', ')) + '</span></div>' +
         (z.forged_copy ? '<div class="dres-row ' + (z.forged_copy.verified ? 'is-ok' : 'is-bad') + '">' + RC.icon(z.forged_copy.verified ? 'check' : 'x') +
           '<div><b>Forged copy ' + (z.forged_copy.verified ? 'verifies' : 'is rejected') + '</b><span>' + esc((z.forged_copy.reasons || []).join('; ')) + '</span></div></div>' : '') +
-        (ratio ? '<div class="zk-cost">Cost, measured live: ' + fmt.inr(Math.round(total)) + ' ms against ' + fmt.msFine(plain) + ' for the plain re-decision, about ' +
+        (ratio ? '<div class="zk-cost">' + RC.modeText('Cost, measured live:', 'Cost, as recorded:') + ' ' + fmt.inr(Math.round(total)) + ' ms against ' + fmt.msFine(plain) + ' for the plain re-decision, about ' +
           fmt.inr(ratio) + ' times as much. Reported, not hidden.</div>' : '') + '</div>';
     }
     html += section(s, 'zk', 'lock', 'Zero-knowledge proof (optional)', z ? okChip(z.verified, 'proof verifies', 'proof fails') : '', body);
@@ -147,6 +159,7 @@
     if (!d) return;
     return RC.api.call('POST', '/demo/api/verify', { artifact: d.res.artifact }).then(function (res) {
       RC.state.update(function (x) { x.audit.decisionId = d.id; x.audit.verify[d.id] = res; });
+      RC.gesture.reveal(RC.$('.rbi-note'));         // the table and the note under it, on a short screen
     });
   });
 
@@ -216,7 +229,7 @@
     var d = current(st()), c = d && sel.approvedContest(d.id);
     if (!c) return;
     var body = { decision_id: d.id, proposed_changes: c.changes.map(function (ch) { return { feature: ch.feature, to: ch.to }; }) };
-    RC.toast('Building and verifying the zero-knowledge proof on the server. This takes about a second.', 'info', 2500);
+    RC.toast('Building and verifying the zero-knowledge proof on the server. This takes a second or two.', 'info', 2500);
     return RC.api.call('POST', '/demo/api/zk', body).then(function (res) {
       RC.state.update(function (x) { x.audit.zk = res; x.audit.zkError = null; });
       RC.gesture.reveal(RC.tid('audit-zk-result'));

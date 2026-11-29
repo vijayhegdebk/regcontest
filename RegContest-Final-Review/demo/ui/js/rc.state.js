@@ -18,7 +18,7 @@
   'use strict';
   var RC = window.RC;
 
-  var VERSION = 3;
+  var VERSION = 4;                              // 4: refusals, and what created each contest (cfId)
   var state = null;
   var listeners = [];
   var saveTimer = null;
@@ -31,17 +31,21 @@
       policy: null,                             // latest policy view returned by the server
       ui: { focus: 'customer', railCollapsed: false, cue: RC.params.notes, scoreboard: false },
       story: { index: 0, ran: {}, startedAt: null, frontier: -1, seen: {} },
-      decisions: {},                            // id -> {id, kind, seq, applicant, rootId, supersedes, res}
+      decisions: {},                            // id -> {id, kind, seq, applicant, rootId, previousId, res}
       order: [],                                // decision ids in the order they were issued
+      refusals: {},                             // id -> {id, origin 'apply'|'reassess', seq, applicant, rootId, res}:
+                                                //   applications for which NO artifact could be issued
+      refusalOrder: [],
       mainId: null,                             // Priya's decision: the artifact the story is about
-      contests: [],                             // {cid, seq, decisionId, rootId, changes, evidence, origin, res}
-      officer: {},                              // case key -> {reassessId, reassessError, record}
+      contests: [],                             // {cid, seq, decisionId, rootId, changes, evidence, origin, cfId, res}
+                                                //   cfId: the artifact's counterfactual it was made from, or null
+      officer: {},                              // case key -> {reassessId, reassessRefusalId, reassessError, record}
       customer: {
-        screen: 'home',                         // home | form | deciding | decision | contest | contesting | result
+        screen: 'home',                         // home | form | deciding | decision | refused | contest | contesting | result
         personaId: null,
         form: { name: '', values: {} },
         errors: {}, serverError: null,
-        rootId: null,                           // the application the phone is showing
+        rootId: null,                           // the application the phone is showing (a decision id, or a refusal id)
         draft: null,                            // {rootId, values, other, cfId, errors, serverError}
         cid: null,                              // the contest whose result the phone is showing
         compare: false
@@ -79,7 +83,8 @@
   function settle(s) {
     s.engine.anim = null;
     var c = s.customer;
-    if (c.screen === 'deciding') c.screen = (c.rootId && s.decisions[c.rootId]) ? 'decision' : 'form';
+    if (c.screen === 'deciding') c.screen = (c.rootId && s.decisions[c.rootId]) ? 'decision' : ((c.rootId && s.refusals[c.rootId]) ? 'refused' : 'form');
+    if (c.screen === 'refused' && !(c.rootId && s.refusals[c.rootId])) c.screen = 'home';
     if (c.screen === 'contesting') c.screen = (c.cid && RC.sel.contestIn(s, c.cid)) ? 'result' : (c.draft ? 'contest' : 'decision');
     if ((c.screen === 'decision' || c.screen === 'result' || c.screen === 'contest') && !(c.rootId && s.decisions[c.rootId])) c.screen = 'home';
     if (c.screen === 'result' && !RC.sel.contestIn(s, c.cid)) c.screen = 'decision';
@@ -127,6 +132,13 @@
   var sel = RC.sel = {};
 
   sel.decision = function (id) { return id ? (state.decisions[id] || null) : null; };
+  /** An application for which the assembler refused to issue an artifact. */
+  sel.refusal = function (id) { return id ? (state.refusals[id] || null) : null; };
+  /** One pipeline run by id: a decision with its artifact, or a refusal. */
+  sel.run = function (id) { return sel.decision(id) || sel.refusal(id); };
+  sel.refusedApplications = function () {
+    return state.refusalOrder.map(sel.refusal).filter(function (r) { return r && r.origin === 'apply'; });
+  };
   sel.main = function () { return sel.decision(state.mainId); };
   sel.contestIn = function (s, cid) {
     for (var i = 0; i < s.contests.length; i++) if (s.contests[i].cid === cid) return s.contests[i];
@@ -161,29 +173,43 @@
    *  While a pipeline animation plays, the calls of the stages not yet lit are
    *  held back so the counter climbs in step with the picture. */
   sel.counters = function () {
-    var out = { decision: 0, contest: 0, officer: 0, decisions: 0, contests: 0, reassessments: 0 };
+    var out = { decision: 0, contest: 0, officer: 0, decisions: 0, contests: 0, reassessments: 0, refused: 0 };
     var anim = state.engine.anim;
+    function calls(id, res) {
+      var total = res.pipeline.model_calls.total;
+      if (anim && anim.kind === 'pipeline' && anim.decisionId === id) {
+        total = 0;
+        var stages = res.pipeline.stages;
+        for (var i = 0; i < stages.length && i < anim.step; i++) total += stages[i].model_calls || 0;
+      }
+      return total;
+    }
     state.order.forEach(function (id) {
       var d = state.decisions[id];
       if (!d) return;
-      var total = d.res.pipeline.model_calls.total;
-      if (anim && anim.kind === 'pipeline' && anim.decisionId === id) {
-        total = 0;
-        var stages = d.res.pipeline.stages;
-        for (var i = 0; i < stages.length && i < anim.step; i++) total += stages[i].model_calls || 0;
-      }
+      var total = calls(id, d.res);
       if (d.kind === 'reassess') { out.officer += total; out.reassessments += 1; }
       else { out.decision += total; out.decisions += 1; }
+    });
+    // A refused application has no artifact, but the model WAS called for it.
+    state.refusalOrder.forEach(function (id) {
+      var r = state.refusals[id];
+      if (!r) return;
+      var total = calls(id, r.res);
+      if (r.origin === 'reassess') { out.officer += total; out.reassessments += 1; }
+      else { out.decision += total; out.refused += 1; }
     });
     state.contests.forEach(function (c) { out.contest += (c.res.model_calls || 0); out.contests += 1; });
     return out;
   };
 
   /** Case key helpers: "d:<decision id>" for a review-band application,
-   *  "c:<contest id>" for a contest that needs a human. */
+   *  "c:<contest id>" for a contest that needs a human,
+   *  "r:<refusal id>" for an application with no artifact. */
   sel.caseOf = function (key) {
     if (!key) return null;
     var kind = key.charAt(0), id = key.slice(2);
+    if (kind === 'r') { var r = sel.refusal(id); return r ? { key: key, kind: 'refusal', refusal: r, decision: null, contest: null, root: null } : null; }
     if (kind === 'd') { var d = sel.decision(id); return d ? { key: key, kind: 'decision', decision: d, contest: null, root: sel.decision(d.rootId) || d } : null; }
     var c = sel.contest(id);
     if (!c) return null;
@@ -212,6 +238,16 @@
           modelCalls: res.pipeline.model_calls.total, when: 'at decision time'
         });
       }
+    });
+    sel.refusedApplications().forEach(function (r) {
+      var key = 'r:' + r.id;
+      var item = {
+        key: key, kind: 'refusal', seq: r.seq, decision: null, contest: null, refusal: r, who: sel.name(r),
+        asked: 'New application: no artifact could be issued',
+        why: RC.words.refusalWhy(r.res), whyShort: 'no artifact could be issued',
+        record: (state.officer[key] && state.officer[key].record) || null
+      };
+      (item.record ? resolved : open).push(item);
     });
     state.contests.forEach(function (c) {
       var kind = RC.words.contestKind(c.res), key = 'c:' + c.cid, d = sel.decision(c.rootId);
@@ -276,13 +312,18 @@
     return state.order.map(sel.decision).filter(Boolean).slice().reverse();
   };
 
-  /** The first contest on the main decision that the runtime approved (the one
-   *  the policy desk replays and the zero-knowledge proof is built for). */
+  /** A contest on this decision that the runtime approved: the one the policy desk
+   *  replays and the zero-knowledge proof is built for. The story's own contest (the
+   *  one made from the artifact's first counterfactual, the bike loan) is preferred
+   *  when it exists; otherwise the first approved one. */
   sel.approvedContest = function (decisionId) {
+    var first = null;
     for (var i = 0; i < state.contests.length; i++) {
       var c = state.contests[i];
-      if (c.decisionId === decisionId && c.res.result === 'approved' && c.origin !== 'replay') return c;
+      if (c.decisionId !== decisionId || c.res.result !== 'approved' || c.origin === 'replay') continue;
+      if (c.cfId === 'cf_existing_emi_monthly') return c;
+      if (!first) first = c;
     }
-    return null;
+    return first;
   };
 })();

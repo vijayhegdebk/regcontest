@@ -1,6 +1,10 @@
 /* RegContest final-review story demo -- the middle pane, "Under the hood".
  *
- *   A. Decision pipeline   after apply / officer re-assessment (pipeline.stages)
+ *   A. Decision pipeline   after apply / officer re-assessment (pipeline.stages).
+ *                          When the assembler refused to issue an artifact, the
+ *                          stages that ran are shown, the refusing gate is marked
+ *                          REFUSED, and a "No artifact issued" box takes the place
+ *                          of the artifact card.
  *   B. Re-decision runtime after a contest (the five checks, the number line)
  *
  * Every figure is read from the server's response. The only thing slowed down
@@ -56,32 +60,38 @@
       case 'intake': v = res.features; break;
       case 'policy': v = res.clauses; break;
       case 'scoring': v = { score: res.score, model_version: art.model_version, monotone_features: art.monotone_features }; break;
-      case 'adjudication': v = { decision: res.decision, decision_cutoffs: art.decision_cutoffs }; break;
+      case 'adjudication': v = { decision: res.decision || res.model_decision, decision_cutoffs: art.decision_cutoffs }; break;
       case 'derivation_tree': v = art.causal_derivation; break;
-      case 'completeness_gate': v = { derivation_complete: res.validation && res.validation.derivation_complete }; break;
-      case 'counterfactuals': v = art.minimal_counterfactuals; break;
+      case 'completeness_gate': v = res.refused ? { derivation_complete: res.gate !== 'completeness' } : { derivation_complete: res.validation && res.validation.derivation_complete }; break;
+      case 'counterfactuals': v = res.refused ? [] : art.minimal_counterfactuals; break;
       case 'appeal_path': v = art.appeal_path; break;
       case 'certificates': v = (art.score_certificates || []).slice(0, 3); break;
       case 'rbi6_mapping': v = art.regulation_mapping; break;
-      case 'rbi6_gate': v = { rbi6_coverage_full: res.validation && res.validation.rbi6_coverage_full }; break;
+      case 'rbi6_gate': v = res.refused ? { rbi6_coverage_full: false, unmapped: res.missing_obligations || res.missing } : { rbi6_coverage_full: res.validation && res.validation.rbi6_coverage_full }; break;
       case 'commitments': v = (art.certificate_commitments || []).slice(0, 1); break;
       case 'merkle_root': v = { merkle_root: art.merkle_root }; break;
       case 'sign': v = { signature: art.signature, merkle_root_signature: art.merkle_root_signature }; break;
       default: v = null;
     }
     if (v === null || v === undefined) return '';
-    var text = JSON.stringify(v, function (k, x) { return (typeof x === 'string' && x.length > 72) ? x.slice(0, 60) + '...' : x; }, 1);
+    // regulation_human is left out: the slice carries a placeholder regulator label
+    // there, which this page does not print (the clause is the bank's own policy).
+    var text = JSON.stringify(v, function (k, x) {
+      if (k === 'regulation_human') return undefined;
+      return (typeof x === 'string' && x.length > 72) ? x.slice(0, 60) + '...' : x;
+    }, 1);
     if (text.length > 900) text = text.slice(0, 900) + '\n... (shortened)';
     return text;
   }
 
   function stageCard(stage, i, anim, expanded) {
-    var lit = !anim || i < anim.step, now = !!anim && i === anim.step - 1, skipped = stage.status === 'skipped';
-    return '<button class="' + RC.cls('stage-card', 'owner-' + stage.owner, lit && 'is-lit', now && 'is-now', skipped && 'is-skipped', expanded === stage.id && 'is-open') +
-      '" data-act="expand-stage" data-id="' + esc(stage.id) + '" title="' + esc(stage.summary || '') + '">' +
+    var lit = !anim || i < anim.step, now = !!anim && i === anim.step - 1, skipped = stage.status === 'skipped', refused = stage.status === 'refused';
+    return '<button class="' + RC.cls('stage-card', 'owner-' + stage.owner, lit && 'is-lit', now && 'is-now', skipped && 'is-skipped', refused && 'is-refused', expanded === stage.id && 'is-open') +
+      '" data-act="expand-stage" data-id="' + esc(stage.id) + '" data-status="' + esc(stage.status || '') + '" title="' + esc(stage.summary || '') + '">' +
       '<span class="st-ico">' + RC.icon.stage(stage.id) + '</span><span class="st-main"><span class="st-l">' + esc(stage.label) + '</span>' +
       '<span class="st-s">' + esc(skipped ? 'skipped: ' + (stage.summary || '') : (stage.summary || '')) + '</span></span>' +
       '<span class="st-side">' + (skipped ? '<span class="st-ms">skipped</span>' : '<span class="st-ms">' + fmt.ms(stage.ms) + '</span>') +
+      (refused ? '<span class="refused-badge" data-testid="stage-refused">REFUSED</span>' : '') +
       (stage.model_calls > 0 ? '<span class="mc-badge">' + RC.icon('cpu') + 'model x' + stage.model_calls + '</span>' : '') + '</span></button>';
   }
 
@@ -109,16 +119,30 @@
       '<div class="art-meta"><code>' + esc(d.id) + '</code> · ' + fmt.kib(res.artifact_bytes) + ' · issued in the same request as the decision</div></div>';
   }
 
+  /** In place of the artifact card when the assembler refused: nothing was issued. */
+  function noArtifactCard(d) {
+    var res = d.res, mw = W.decision(res.model_decision);
+    var missing = (res.missing_obligations || []).map(function (m) { return esc(m.label) + ' ' + esc(m.obligation); }).join('; ');
+    return '<div class="no-artifact" data-testid="no-artifact"><div class="na-h">' + RC.icon('stop') + '<span>No artifact issued</span></div>' +
+      '<p>' + esc(res.reason || '') + '</p>' +
+      '<div class="na-facts"><span>The model\'s own outcome: <b>' + esc(mw.upper) + '</b>, score ' + fmt.score(res.score) + '</span>' +
+      (missing ? '<span>Left unmapped (the project\'s labels): ' + missing + '</span>' : '') +
+      '<span>Nothing was signed and nothing was stored.</span></div>' +
+      '<div class="na-code">' + RC.icon('doc') + '<code>Code: ' + esc(res.code || 'regcontest/assembler.py generate_artifact()') + '</code></div>' +
+      '<div class="art-meta"><code>' + esc(d.id) + '</code> · a reference of this demo, not an artifact</div></div>';
+  }
+
   function pipelineView(s, d) {
     var res = d.res, p = res.pipeline, anim = (s.engine.anim && s.engine.anim.kind === 'pipeline' && s.engine.anim.decisionId === d.id) ? s.engine.anim : null;
+    var refusedRun = !!res.refused, endCard = refusedRun ? noArtifactCard : artifactCard;
     var bank = '', rc = '';
     p.stages.forEach(function (stage, i) {
       var card = stageCard(stage, i, anim, s.engine.expanded);
       if (stage.owner === 'bank') bank += card; else rc += card;
     });
-    var re = d.kind === 'reassess';
+    var re = d.kind === 'reassess' || d.origin === 'reassess';
     var html = '<div class="eng eng-pipe"><div class="eng-top"><div class="eng-title">' +
-      (re ? 'Officer re-assessment: the full pipeline, model included' : 'One request: the decision and its artifact') + '</div>' +
+      (re ? 'Officer re-assessment: the full pipeline, model included' : (refusedRun ? 'One request: the artifact was refused' : 'One request: the decision and its artifact')) + '</div>' +
       '</div>' +
       '<div class="grp grp-bank"><div class="grp-h">' + RC.icon('bank') + '<span>The bank\'s own decision stack</span><span class="grp-ms">' + fmt.ms(p.decision_ms) + '</span></div><div class="stages">' + bank + '</div></div>' +
       '<div class="grp grp-rc"><div class="grp-h">' + RC.icon('shield') + '<span>What RegContest adds, in the same request</span><span class="grp-ms">' + fmt.ms(p.artifact_ms) + '</span></div><div class="stages">' + rc + '</div></div>';
@@ -126,7 +150,7 @@
       var now = p.stages[Math.min(p.stages.length, anim.step) - 1];
       html += '<div class="now-strip"><span class="slow-tag">animation slowed - real time ' + fmt.ms(p.total_ms) + '</span><span class="now-t">' +
         (now ? '<b>' + esc(now.label) + '</b> ' + esc(now.summary || '') : 'Request received') + '</span></div>';
-      if (anim.step > p.stages.length) html += artifactCard(d);
+      if (anim.step > p.stages.length) html += endCard(d);
       return html + '</div>';
     }
     if (s.engine.expanded) {
@@ -140,10 +164,11 @@
     }
     var mc = p.model_calls, breakdown = callBreakdown(mc);
     html += '<div class="totals"><div class="tot"><b>' + fmt.ms(p.decision_ms) + '</b><span>decision</span></div>' +
-      '<div class="tot"><b>' + fmt.ms(p.artifact_ms) + '</b><span>artifact</span></div>' +
+      '<div class="tot"><b>' + fmt.ms(p.artifact_ms) + '</b><span>' + (refusedRun ? 'artifact: refused' : 'artifact') + '</span></div>' +
       '<div class="tot tot-mc"><b>' + mc.total + '</b><span>model call' + (mc.total === 1 ? '' : 's') + '</span></div></div>' +
-      '<div class="measured">' + (breakdown ? '<b>Model calls: ' + esc(breakdown) + '.</b> ' : '') + 'Measured on ' + esc(p.measured_on || 'this machine, this request') + '.</div>';
-    return html + artifactCard(d) + '</div>';
+      '<div class="measured">' + (breakdown ? '<b>Model calls: ' + esc(breakdown) + '.</b> ' : '') +
+      esc(RC.modeText('Measured on ' + (p.measured_on || 'this machine, this request') + '.', 'Measured when this run was recorded (single process).')) + '</div>';
+    return html + endCard(d) + '</div>';
   }
 
   // -------------------------------------------------------------- runtime
@@ -174,7 +199,7 @@
       html += '<div class="verdict tone-' + k.tone + '"><div class="v-main"><div class="v-word" data-testid="engine-verdict" data-result="' + esc(res.result) + '">' + k.verdict + '</div>' +
         '<div class="v-sub">' + esc(k.sub) + '</div><div class="v-reason">' + esc(res.reason || '') + '</div></div>' +
         '<div class="v-nums"><div class="v-num v-num-mc"><b data-testid="engine-model-calls">' + (res.model_calls || 0) + '</b><span>model calls</span></div>' +
-        '<div class="v-num"><b>' + fmt.msFine(res.latency_ms) + '</b><span>measured live</span></div></div></div>';
+        '<div class="v-num"><b>' + fmt.msFine(res.latency_ms) + '</b><span>' + RC.modeText('measured live', 'as recorded') + '</span></div></div></div>';
     } else {
       html += '<div class="verdict verdict-wait"><div class="v-sub">Checking the signed artifact...</div></div>';
     }
@@ -191,7 +216,7 @@
 
   engine.render = function (s) {
     var e = s.engine;
-    if (e.view === 'pipeline' && sel.decision(e.decisionId)) return pipelineView(s, sel.decision(e.decisionId));
+    if (e.view === 'pipeline' && sel.run(e.decisionId)) return pipelineView(s, sel.run(e.decisionId));
     if (e.view === 'runtime' && sel.contest(e.cid)) return runtimeView(s, sel.contest(e.cid));
     return idleView();
   };
@@ -211,7 +236,7 @@
 
   /** Light the stages one after another (about 250 ms each; the real time is in the caption). */
   engine.playPipeline = function (id) {
-    var d = sel.decision(id);
+    var d = sel.run(id);
     if (!d || RC.opts.fast) { endAnim('pipeline', 'decisionId', id); return Promise.resolve(); }
     var stages = d.res.pipeline.stages, chain = RC.delay(450);
     stages.forEach(function (stage, i) {
@@ -223,8 +248,8 @@
     });
     return chain.then(function () {
       if (!animStep('pipeline', 'decisionId', id, stages.length + 1)) return null;
-      RC.gesture.reveal(RC.$('.artifact'));
-      return RC.delay(1300);
+      RC.gesture.reveal(RC.$('.artifact') || RC.$('.no-artifact'));
+      return RC.delay(d.res.refused ? 2200 : 1300);
     }).then(function () { endAnim('pipeline', 'decisionId', id); });
   };
 

@@ -28,6 +28,8 @@
   api.mode = 'live';            // 'live' | 'replay'
   api.recording = false;        // true with ?record=1 in live mode
   api.meta = null;              // recording meta in replay mode
+  api.down = false;             // live mode: the last call got no answer from the server
+  api.onStatus = null;          // called when api.down changes (the top bar shows it)
 
   var recorded = [];            // record mode: the exchanges so far
   var recordStartedAt = null;
@@ -35,7 +37,7 @@
 
   var replay = null;            // {exchanges, keys, consumed, storeKey}
 
-  var NOT_RECORDED_MESSAGE = 'That action is not part of the recorded run. Start the live demo to explore freely.';
+  var NOT_RECORDED_MESSAGE = 'That action is not part of the recorded run. To carry on, press R, then Enter, and run the story again with the Right-arrow only.';
   api.NOT_RECORDED_MESSAGE = NOT_RECORDED_MESSAGE;
 
   // ---------------------------------------------------------------- errors
@@ -69,6 +71,22 @@
   api.detailText = detailText;
 
   // ------------------------------------------------------------------ live
+  var probeTimer = null;
+  function setDown(down) {
+    if (api.down === down) return;
+    api.down = down;
+    if (probeTimer !== null) { window.clearInterval(probeTimer); probeTimer = null; }
+    // While the server does not answer, ask it now and then whether it is back, so the
+    // badge does not stay red after start_demo.bat has been started again. This probe
+    // is not part of the story and is never recorded.
+    if (down) {
+      probeTimer = window.setInterval(function () {
+        window.fetch('/demo/api/health', { cache: 'no-store' }).then(function (res) { if (res.ok) setDown(false); }, function () { /* still down */ });
+      }, 4000);
+    }
+    if (typeof api.onStatus === 'function') { try { api.onStatus(down); } catch (e) { /* a status listener must never break a call */ } }
+  }
+
   function liveCall(method, path, body) {
     var opts = { method: method, headers: { 'Accept': 'application/json' }, cache: 'no-store', credentials: 'same-origin' };
     if (body !== undefined && body !== null) {
@@ -76,6 +94,7 @@
       opts.body = JSON.stringify(body);
     }
     return window.fetch(path, opts).then(function (res) {
+      setDown(false);
       return res.text().then(function (text) {
         var data = null;
         if (text) { try { data = JSON.parse(text); } catch (e) { data = null; } }
@@ -84,6 +103,7 @@
         return data;
       });
     }, function () {
+      setDown(true);
       throw makeError('The demo server is not answering.', 0, null, 'NETWORK');
     });
   }

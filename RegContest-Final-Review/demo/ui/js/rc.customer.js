@@ -1,6 +1,8 @@
 /* RegContest final-review story demo -- the customer's phone (Meridian app).
  *
- * Screens: home, form, deciding, decision, contest, contesting, result.
+ * Screens: home, form, deciding, decision, refused, contest, contesting, result.
+ * "refused" is the application for which no artifact could be issued: the phone
+ * says "No automatic decision" and the case waits for a loan officer.
  * Everything shown comes from the server's responses; the only arithmetic done
  * here is the form's live FOIR meter, (existing EMIs + requested EMI) / income.
  */
@@ -100,10 +102,16 @@
     });
     html += '<button class="persona persona-blank" data-act="blank-form"><span class="avatar avatar-blank">' + RC.icon('plus') +
       '</span><span class="persona-m"><b>Someone else</b><small>Start with a blank form.</small></span></button>';
-    var apps = sel.applications();
+    var apps = sel.applications().concat(sel.refusedApplications());
     if (apps.length) {
       html += '<div class="sec-label">Applications in this session</div>';
-      apps.slice().reverse().forEach(function (d) {
+      apps.sort(function (a, b) { return b.seq - a.seq; }).forEach(function (d) {
+        if (d.res.refused) {
+          var rec = (s.officer['r:' + d.id] || {}).record, ow = rec ? sel.officerWords(rec.action) : null;
+          html += '<button class="app-row" data-act="view-refusal" data-id="' + esc(d.id) + '" data-testid="app-row-refused"><span>' + esc(sel.name(d)) +
+            '</span><span class="chip chip-' + (ow ? ow.tone : 'warn') + '">' + esc(ow ? ow.short : 'With an officer') + '</span></button>';
+          return;
+        }
         var w = W.decision(d.res.decision);
         html += '<button class="app-row" data-act="view-application" data-id="' + esc(d.id) + '"><span>' + esc(sel.name(d)) +
           '</span><span class="chip chip-' + w.tone + '">' + esc(w.label) + '</span></button>';
@@ -151,7 +159,7 @@
       html += '<div class="why-row tone-' + (ok ? 'ok' : 'bad') + '"><span class="why-ico">' + RC.icon(ok ? 'check' : 'x') + '</span><div><b>' +
         (isFoir ? 'Obligations to income must not exceed ' + pct(c.threshold) : esc(c.title)) + '</b><span>' +
         (isFoir ? 'Yours: ' + fmt.pct1(c.actual_value) + (ok ? ', within the limit.' : ', above the limit. This clause alone declines the application.')
-          : esc(c.predicate) + ': ' + esc(c.outcome)) + '</span><small>' + esc(c.regulation_human) + ' · clause ' + esc(c.clause_id) + '</small></div></div>';
+          : esc(c.predicate) + ': ' + esc(c.outcome)) + '</span><small>' + esc(W.clauseSource(c.clause_id)) + '</small></div></div>';
     });
     if (!byPolicy) {
       html += '<div class="why-score">The bank\'s credit model scored this application <b>' + fmt.score(res.score) + '</b>. Approval needs ' +
@@ -160,12 +168,16 @@
     var con = (res.contributions || []).slice(0, 3), max = 0;
     con.forEach(function (c) { max = Math.max(max, Math.abs(c.magnitude)); });
     if (con.length) {
-      html += '<div class="factors"><div class="factors-h">Main factors behind the score</div>' + con.map(function (c) {
+      // Indicative only: these come from the slice's analytic scorer, not from an
+      // attribution of the tree ensemble, and nothing in the re-decision uses them.
+      var verified = res.decision === 'rejected' && ((res.artifact && res.artifact.minimal_counterfactuals) || []).length > 0;
+      html += '<div class="factors"><div class="factors-h">Indicative factors</div>' + con.map(function (c) {
         var against = c.direction === '-';
         return '<div class="factor ' + (against ? 'is-against' : 'is-for') + '"><span class="f-name">' + esc(W.short(c.feature)) + ' <em>' +
           esc(W.value(c.feature, res.application[c.feature])) + '</em></span><span class="f-bar"><i style="width:' +
           Math.round(100 * Math.abs(c.magnitude) / (max || 1)) + '%"></i></span><span class="f-dir">' + (against ? 'against' : 'in favour') + '</span></div>';
-      }).join('') + '</div>';
+      }).join('') + '<div class="factors-note">For information only.' +
+        (verified ? ' The changes below are what was verified against the model.' : '') + '</div></div>';
     }
     return html + '</div>';
   }
@@ -174,14 +186,16 @@
     var con = (d.res.contributions || []).filter(function (c) { return c.direction === '-'; });
     if (con.length < 2) con = (d.res.contributions || []);
     var reasons = con.slice(0, 2).map(function (c, i) { return 'Reason ' + (i + 1) + ': ' + esc(W.reasonCode(c.feature)) + '.'; });
-    var html = '<button class="link-btn" data-act="toggle-compare">' + RC.icon(open ? 'chevU' : 'chevD') +
-      '<span>Compare: the notice you would get today</span></button>';
+    // The dock sticks to the bottom edge of the phone's visible area, whatever the
+    // scroll position. Open, the notice is a sheet directly above the bar.
+    var html = '<div class="' + RC.cls('compare-dock', open && 'is-open') + '" data-testid="compare-dock">';
     if (open) {
-      html += '<div class="notice-old"><div class="no-h">Notice of adverse action</div><p>We are unable to approve your application at this time.</p><p>' +
+      html += '<div class="notice-old" data-testid="notice-old"><div class="no-h">Notice of adverse action</div><p>We are unable to approve your application at this time.</p><p>' +
         reasons.join('<br>') + '</p><p>You may raise a grievance with the bank.</p>' +
         '<div class="no-foot">Illustrative of a reason-code notice; not from a real bank.</div></div>';
     }
-    return html;
+    return html + '<button class="compare-bar" data-act="toggle-compare" data-testid="compare-bar" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+      RC.icon(open ? 'chevD' : 'chevU') + '<span>Compare: the notice you would get today</span></button></div>';
   }
 
   function decisionScreen(s, d) {
@@ -199,15 +213,41 @@
         cfs.forEach(function (cf) {
           var opt = cfOption(art, cf);
           html += '<div class="cf"><div class="cf-t">' + esc(cfSentence(cf)) + '</div><div class="cf-m">' +
-            (opt ? '<span>' + RC.icon('clip') + esc(opt.description) + '</span>' : '') +
-            '<span>' + RC.icon('clock') + esc(validity(cf.temporal_validity)) + '</span></div>' +
-            '<button class="btn btn-amber btn-sm" data-act="contest-cf" data-cf="' + esc(cf.cf_id) + '">Contest with this</button></div>';
+            (opt ? '<span>' + RC.icon('clip') + esc(opt.description) + '</span>' : '') + '</div>' +
+            '<div class="cf-foot"><button class="btn btn-amber btn-sm" data-act="contest-cf" data-cf="' + esc(cf.cf_id) + '">Contest with this</button>' +
+            '<span class="cf-valid">' + RC.icon('clock') + esc(validity(cf.temporal_validity)) + '</span></div></div>';
         });
       }
       html += '<button class="btn btn-ghost btn-block" data-act="contest-free">Something else has changed</button></div>';
-      html += compareCard(d, s.customer.compare);
     }
-    return html + timelineHtml(d.id, null) + '</div>';
+    html += timelineHtml(d.id, null);
+    if (res.decision === 'rejected') html += compareCard(d, s.customer.compare);      // last: it docks at the bottom
+    return html + '</div>';
+  }
+
+  /** No artifact could be issued: the customer gets no automatic decision. */
+  function refusedScreen(s, r) {
+    var res = r.res, rec = (s.officer['r:' + r.id] || {}).record;
+    var who = esc(sel.name(r)) + ' · personal loan';
+    var text = res.gate === 'completeness'
+      ? 'The bank\'s system could not account for every figure of this application, so it is not allowed to send you an automatic decision. A loan officer will review your application within 48 hours.'
+      : 'The bank\'s system could not verify any change that would reverse a rejection, so it is not allowed to send you an automatic rejection. A loan officer will review your application within 48 hours.';
+    var block;
+    if (rec) {
+      var ow = sel.officerWords(rec.action);
+      block = statusBlock(ow.tone, TONE_ICON[ow.tone], ow.label, 'officer_' + rec.action, [who, rec.note ? esc(rec.note) : '']);
+    } else {
+      block = statusBlock('warn', 'clock', 'No automatic decision', 'refused', [who, esc(text)]);
+    }
+    var violated = (res.binding_clauses || []).length > 0, mw = W.decision(res.model_decision);
+    var own = violated
+      ? 'Your obligations are above the bank\'s limit. On its own that would be: ' + esc(mw.label.toLowerCase()) + '.'
+      : 'The bank\'s credit model scored this application <b>' + fmt.score(res.score) + '</b>. On its own that would be: ' + esc(mw.label.toLowerCase()) + '.';
+    return appBar('Your application', 'phone-home') + '<div class="scr scr-refused">' + block +
+      '<div class="card" data-testid="phone-refused-card"><div class="card-h">What happened</div>' +
+      '<div class="why-score why-score-first">' + own + '</div>' +
+      '<div class="why-score">No signed decision record was issued.' + (rec ? '' : ' Nothing is decided until the loan officer has reviewed it.') + '</div>' +
+      '<div class="factors-note">Reference <code>' + esc(r.id) + '</code></div></div></div>';
   }
 
   function contestScreen(s, d) {
@@ -268,15 +308,23 @@
     if (c.screen === 'deciding') return waitScreen('Deciding', 'The bank\'s decision stack is running. Watch the middle panel.');
     if (c.screen === 'contesting') return waitScreen('Re-deciding', 'Your signed decision record is being checked.');
     if (c.screen === 'decision' && d) return decisionScreen(s, d);
+    if (c.screen === 'refused' && sel.refusal(c.rootId)) return refusedScreen(s, sel.refusal(c.rootId));
     if (c.screen === 'contest' && d && c.draft) return contestScreen(s, d);
     if (c.screen === 'result' && d && sel.contest(c.cid)) return resultScreen(s, d, sel.contest(c.cid));
     return homeScreen(s);
   };
 
   // --------------------------------------------------------------- actions
-  RC.on('phone-home', function () { RC.state.update(function (x) { x.customer.screen = 'home'; x.customer.draft = null; }); });
+  RC.on('phone-home', function () { RC.state.update(function (x) { x.customer.screen = 'home'; x.customer.draft = null; x.customer.compare = false; }); });
   RC.on('view-application', function (ds) {
     RC.state.update(function (x) { x.customer.rootId = ds.id; x.customer.cid = null; x.customer.draft = null; x.customer.screen = 'decision'; });
+  });
+  RC.on('view-refusal', function (ds) {
+    if (!sel.refusal(ds.id)) return;
+    RC.state.update(function (x) {
+      x.customer.rootId = ds.id; x.customer.cid = null; x.customer.draft = null; x.customer.screen = 'refused';
+      x.engine = { view: 'pipeline', decisionId: ds.id, cid: null, anim: null, expanded: null };
+    });
   });
   RC.on('blank-form', function () {
     RC.state.update(function (x) {
@@ -317,10 +365,27 @@
     var applicant = { name: String(c.form.name || '').trim() || 'Walk-in applicant', persona_id: c.personaId || null };
     RC.state.update(function (x) { x.customer.errors = {}; x.customer.serverError = null; x.customer.screen = 'deciding'; });
     return RC.api.call('POST', '/demo/api/apply', { application: application, applicant: applicant }).then(function (res) {
+      if (res && res.refused) {
+        // No artifact was issued. The stages that ran are shown as usual; the phone
+        // then says "No automatic decision" and the case is in the officer's queue.
+        var rid = res.refusal_id;
+        RC.state.update(function (x) {
+          x.seq += 1;
+          x.refusals[rid] = { id: rid, kind: 'refused', origin: 'apply', seq: x.seq, applicant: res.applicant || applicant, rootId: rid, res: res };
+          x.refusalOrder.push(rid);
+          if (res.policy) x.policy = res.policy;
+          x.customer.rootId = rid; x.customer.cid = null;
+          x.engine = { view: 'pipeline', decisionId: rid, cid: null, anim: { kind: 'pipeline', decisionId: rid, step: 0 }, expanded: null };
+          x.ui.focus = 'engine';
+        });
+        return RC.engine.playPipeline(rid).then(function () {
+          RC.state.update(function (x) { x.customer.screen = 'refused'; });
+        });
+      }
       var id = res.decision_id;
       RC.state.update(function (x) {
         x.seq += 1;
-        x.decisions[id] = { id: id, kind: 'apply', seq: x.seq, applicant: res.applicant || applicant, rootId: id, supersedes: null, res: res };
+        x.decisions[id] = { id: id, kind: 'apply', seq: x.seq, applicant: res.applicant || applicant, rootId: id, previousId: null, res: res };
         x.order.push(id);
         if (!x.mainId && applicant.persona_id === 'priya') { x.mainId = id; x.audit.decisionId = id; }
         if (!x.audit.decisionId) x.audit.decisionId = id;
@@ -347,7 +412,7 @@
     if (!d) return;
     RC.state.update(function (x) {
       x.customer.draft = { rootId: d.id, cfId: ds.cf, values: {}, other: false, errors: {}, serverError: null };
-      x.customer.screen = 'contest';
+      x.customer.screen = 'contest'; x.customer.compare = false;
     });
   });
   RC.on('contest-free', function () {
@@ -355,7 +420,7 @@
     if (!d) return;
     RC.state.update(function (x) {
       x.customer.draft = { rootId: d.id, cfId: null, values: {}, other: false, errors: {}, serverError: null };
-      x.customer.screen = 'contest';
+      x.customer.screen = 'contest'; x.customer.compare = false;
     });
   });
   RC.on('back-to-decision', function () {
@@ -383,8 +448,10 @@
   });
 
   /** Send one contest and play the runtime's checks. Shared by the phone and
-   *  the policy desk's "replay" (origin 'replay'). Resolves to the contest. */
-  RC.submitContest = function (body, rootId, origin) {
+   *  the policy desk's "replay" (origin 'replay'). Resolves to the contest.
+   *  cfId is the artifact's counterfactual the contest was made from (or null):
+   *  the story recognises its own contests by it, not by guessing from values. */
+  RC.submitContest = function (body, rootId, origin, cfId) {
     if (origin === 'customer') RC.state.update(function (x) { x.customer.screen = 'contesting'; });
     return RC.api.call('POST', '/demo/api/contest', body).then(function (res) {
       var cid;
@@ -392,7 +459,7 @@
         x.seq += 1;
         cid = 'ct' + x.seq;
         x.contests.push({ cid: cid, seq: x.seq, decisionId: body.decision_id, rootId: rootId, changes: res.proposed_changes || body.proposed_changes,
-          evidence: body.evidence || null, origin: origin, body: body, res: res });
+          evidence: body.evidence || null, origin: origin, cfId: cfId || null, body: body, res: res });
         if (res.policy) x.policy = res.policy;
         x.engine = { view: 'runtime', decisionId: null, cid: cid, anim: { kind: 'checks', cid: cid, step: 0 }, expanded: null };
         x.ui.focus = 'engine';
@@ -404,14 +471,15 @@
       });
     }, function (err) {
       if (origin === 'customer') {
-        var soft = err && err.status >= 400 && err.status < 500;
+        var lost = RC.isStoryLost(err), soft = !lost && err && err.status >= 400 && err.status < 500;
         RC.state.update(function (x) {
           x.customer.screen = x.customer.draft ? 'contest' : 'decision';
+          if (lost && x.customer.draft) x.customer.draft.serverError = RC.MSG_STORY_LOST;
           if (soft && x.customer.draft) x.customer.draft.serverError = 'The bank could not take this contest: ' + (RC.api.detailText(err.detail) || err.message);
         });
         if (soft) return null;
       }
-      throw err;
+      throw err;                                   // RC.fail shows the toast (lost story, server down, ...)
     });
   };
 
@@ -442,6 +510,6 @@
     var body = { decision_id: d.id, proposed_changes: changes };
     var ev = evidenceFor(changes.map(function (c) { return c.feature; }), d);
     if (ev) body.evidence = { type: ev.type, label: ev.label };
-    return RC.submitContest(body, d.id, 'customer');
+    return RC.submitContest(body, d.id, 'customer', dr.cfId || null);
   });
 })();

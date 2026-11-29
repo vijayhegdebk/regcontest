@@ -10,7 +10,9 @@
  * Part B  uses the file the way a presenter would: the Right-arrow key (not RC.story.next()),
  *         at the normal animation speed for the first steps, a reload in the middle, the
  *         rest of the story, then Restart and the story again. Nothing may crash and the
- *         file may not make a single request.
+ *         file may not make a single request. A replay must not claim to be live: at
+ *         steps 6 and 12 and in the About box the visible text may not say "measured
+ *         live", "on this machine", "Live, this session" or "in front of you".
  *
  * Exit code 1 on failure. Needs Node and Playwright; the offline file itself needs nothing.
  */
@@ -50,6 +52,10 @@ report(a.status === 0, 'Part A (tests/e2e_story.js against the offline file)');
   const ids = ['meet', 'apply', 'notice', 'bankview', 'contest', 'redecide', 'escalate', 'officer', 'drift', 'audit', 'tamper', 'close'];
   const key = async (id) => { await page.keyboard.press('ArrowRight'); await drive.waitStep(page, id, 60000); };
   const text = async (name) => { const el = await page.$(drive.tid(name)); return el ? (await el.textContent()).trim() : null; };
+  // Statements that are true only of a live run. Checked against the VISIBLE text.
+  const LIVE_ONLY = ['measured live', 'on this machine', 'Live, this session', 'in front of you'];
+  const visible = () => page.evaluate(() => document.body.innerText);
+  const liveClaims = (t) => LIVE_ONLY.filter((w) => t.toLowerCase().includes(w.toLowerCase()));
 
   // Normal animation speed for the first six steps: this is what the presenter will see.
   report(await drive.open(page, fileUrl), 'offline file opens at normal speed (no ?fast=1)');
@@ -57,6 +63,9 @@ report(a.status === 0, 'Part A (tests/e2e_story.js against the offline file)');
   let s = await drive.state(page);
   report((await text('engine-verdict')) === 'APPROVED' && (await text('engine-model-calls')) === '0' && s.contests.length === 1,
     'Right arrow six times: rejected, contested, APPROVED with model calls 0', `verdict ${await text('engine-verdict')}`);
+  let seen = await visible();
+  report(liveClaims(seen).length === 0 && /as recorded/.test(seen) && /Timings were measured when this run was recorded\./.test(seen),
+    'step 6 in replay: the re-decision time is "as recorded"; nothing on screen claims to be live', liveClaims(seen).join(', '));
 
   await page.reload();
   const again = await page.evaluate(() => (window.RC && window.RC.ready) || false);
@@ -70,6 +79,17 @@ report(a.status === 0, 'Part A (tests/e2e_story.js against the offline file)');
   s = await drive.state(page);
   report(!!(await page.$(drive.tid('scoreboard'))) && s.contests.length === 3 && (await text('count-contest')) === '0',
     'Right arrow to the end after the reload: scoreboard, three contests, contest counter 0');
+  seen = await visible();
+  report(liveClaims(seen).length === 0 && /Recorded run/.test(seen) && /Counted and timed by the real system when this run was recorded\./.test(seen) &&
+    /measured when recorded, single process/.test(seen) && /Everything on the left came from the recorded run of the real system\./.test(seen) &&
+    /Scoreboard: the recorded run;/.test(seen),
+    'step 12 in replay: "Recorded run", the replay cue line; nothing on screen claims to be live', liveClaims(seen).join(', '));
+  await page.click('[data-act="menu-toggle"]');
+  await page.click('[data-act="menu-about"]');
+  const about = await page.evaluate(() => { const m = document.querySelector('.modal'); return m ? m.innerText : ''; });
+  report(liveClaims(about).length === 0 && /Timings were measured when this run was recorded, in a single process\./.test(about) && /replay of a recorded run/.test(about),
+    'About box in replay: timings "were measured when this run was recorded"', liveClaims(about).join(', '));
+  await page.keyboard.press('Escape');
 
   await page.keyboard.press('Escape');
   await page.keyboard.press('r');
@@ -84,6 +104,23 @@ report(a.status === 0, 'Part A (tests/e2e_story.js against the offline file)');
 
   const toasts = await page.$$eval('.toast-warn', (els) => els.map((e) => e.textContent.trim()));
   report(toasts.length === 0, 'no warning toast in the keyboard walk', toasts.join(' | '));
+
+  // Clicking ahead in the rail must not use up a recorded answer: nothing is pressed,
+  // the highlight goes back, and the whole story still plays afterwards.
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('r');
+  await page.click(drive.tid('restart-confirm'));
+  await drive.idle(page);
+  await page.click(drive.tid('story-step-drift'));
+  await page.keyboard.press('ArrowRight');
+  await drive.idle(page);
+  s = await drive.state(page);
+  const back = await page.$$eval('.toast-warn', (els) => els.map((e) => e.textContent.trim()));
+  report(s.story.index === 0 && s.order.length === 0 && back.join('|') === 'That step needs the earlier steps first. The highlight is back on step 1: press Next.',
+    'step 9 picked in the rail on a fresh replay: nothing is played, the highlight goes back to step 1', back.join(' | '));
+  for (const id of ids) await key(id);
+  s = await drive.state(page);
+  report(Object.keys(s.story.ran).length === 12 && s.contests.length === 3, 'and the recorded story still plays to the end afterwards');
   report(problems.length === 0, 'no console error and no request of any kind', problems.slice(0, 5).join(' | '));
 
   await browser.close();

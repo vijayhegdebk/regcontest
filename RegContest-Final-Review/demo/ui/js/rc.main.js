@@ -44,7 +44,9 @@
     var c = sel.counters(), p = s.policy || {}, replay = RC.api.mode === 'replay', meta = RC.api.meta || {};
     var badge = replay
       ? '<span class="badge badge-replay" data-testid="mode-badge">REPLAY - recorded from a real run on ' + esc(fmt.day(meta.recorded_at)) + ' (commit ' + esc(meta.commit || 'unknown') + ')</span>'
-      : '<span class="badge badge-live" data-testid="mode-badge"><i></i>LIVE' + (RC.api.recording ? ' - recording' : '') + '</span>';
+      : (RC.api.down
+        ? '<span class="badge badge-down" data-testid="mode-badge" title="' + esc(RC.MSG_SERVER_DOWN) + '"><i></i>SERVER NOT ANSWERING</span>'
+        : '<span class="badge badge-live" data-testid="mode-badge"><i></i>LIVE' + (RC.api.recording ? ' - recording' : '') + '</span>');
     var chip = '<span class="' + RC.cls('policy-chip', !p.is_shipped_policy && 'is-changed') + '" data-testid="policy-chip">' + RC.icon('scales') + 'FOIR cap ' +
       fmt.cut(p.foir_cap) + (p.is_shipped_policy ? '' : ' - changed for this demo') + '</span>';
     var pulse = Date.now() < ui.pulseUntil;
@@ -79,9 +81,10 @@
       last = x;
     });
     Object.keys(s.audit.verify).forEach(function (k) { if (s.audit.verify[k] && s.audit.verify[k].valid) verified += 1; });
-    var live = stat(c.decision, 'model calls at decision time', RC.plural(c.decisions, 'application') + ' decided') +
+    var live = stat(c.decision, 'model calls at decision time', RC.plural(c.decisions, 'application') + ' decided' +
+        (c.refused ? '; ' + c.refused + ' more with no artifact, sent to a loan officer' : '')) +
       stat(c.contest, 'model calls across all contests', RC.plural(c.contests, 'contest') + ' answered by the runtime', 'is-star') +
-      stat(last ? fmt.msFine(last.res.latency_ms) : 'none yet', 'last re-decision latency', 'measured on this machine, single process') +
+      stat(last ? fmt.msFine(last.res.latency_ms) : 'none yet', 'last re-decision latency', RC.modeText('measured on this machine, single process', 'measured when recorded, single process')) +
       stat(auto + ' / ' + esc2, 'contests decided automatically / escalated', c.reassessments ? RC.plural(c.reassessments, 'officer re-assessment') + ' called the model ' + c.officer + ' time' + (c.officer === 1 ? '' : 's') : 'escalations go to a loan officer') +
       stat(verified, 'artifact' + (verified === 1 ? '' : 's') + ' verified by the auditor', 'no model, no bank systems');
     var ev = s.evidence, evalHtml = '', gaps = '';
@@ -100,7 +103,8 @@
     }
     return '<div class="sb" data-testid="scoreboard"><div class="sb-head"><div><div class="sb-title">What you just saw</div><div class="sb-sub2">Three kinds of statement, kept apart.</div></div>' +
       '<button class="btn btn-ghost" data-act="close-scoreboard">' + RC.icon('x') + '<span>Close</span></button></div><div class="sb-cols">' +
-      '<div class="sb-col sb-live"><div class="sb-h">' + RC.icon('zap') + 'Live, this session</div><div class="sb-sub">Counted and timed by the system running in front of you.</div>' + live + '</div>' +
+      '<div class="sb-col sb-live"><div class="sb-h" data-testid="scoreboard-left-title">' + RC.icon('zap') + RC.modeText('Live, this session', 'Recorded run') + '</div><div class="sb-sub">' +
+      RC.modeText('Counted and timed by the system running in front of you.', 'Counted and timed by the real system when this run was recorded.') + '</div>' + live + '</div>' +
       '<div class="sb-col sb-eval"><div class="sb-h">' + RC.icon('bars') + 'Measured in the committed evaluation run</div><div class="sb-sub">Synthetic vertical slice; not this session.</div>' +
       (evalHtml || '<div class="sb-sub">The evaluation numbers could not be loaded.</div>') + '</div>' +
       '<div class="sb-col sb-not"><div class="sb-h">' + RC.icon('stop') + 'Not done, and not claimed</div><div class="sb-sub">Stated by the project itself.</div>' + gaps + '</div></div></div>';
@@ -114,7 +118,8 @@
     var b = RC.boot || {};
     if (ui.modal === 'keys') {
       return ['Keyboard shortcuts', '<table class="keys">' + KEYS.map(function (k) { return '<tr><td><kbd>' + k[0] + '</kbd></td><td>' + k[1] + '</td></tr>'; }).join('') +
-        '</table><p class="modal-note">Keys do nothing while you are typing in a field.</p>'];
+        '</table><p class="modal-note">Keys do nothing while you are typing in a field.</p>' +
+        '<p class="modal-note">If a key does nothing, the cursor is in a field or a list: click an empty part of the story rail first.</p>'];
     }
     if (ui.modal === 'restart') {
       return ['Restart the story?', '<p>This clears every artifact issued in this session on the demo server, restores the shipped policy and returns to step 1.</p>' +
@@ -125,7 +130,8 @@
       return ['About this demo', '<ul class="about">' +
         '<li>' + esc(b.disclaimer || 'Meridian Retail Bank is fictional; applicants are synthetic.') + '</li>' +
         '<li>Evidence attached to a contest is declared, not verified.</li>' +
-        '<li>Timings are measured live on this machine, in a single process.</li>' +
+        '<li>' + RC.modeText('Timings are measured live on this machine, in a single process.', 'Timings were measured when this run was recorded, in a single process.') + '</li>' +
+        '<li>The FOIR cap is the fictional bank\'s own credit policy. The five grievance-redressal obligations are this project\'s reading of RBI\'s rules; their labels 6.1 to 6.5 are the project\'s own.</li>' +
         '<li>The evaluation numbers on the scoreboard come from the committed run on the synthetic vertical slice.</li>' +
         '<li>Not done: the expert user study, any integration with a real bank, the sustained load run.</li>' +
         '<li>Officer records and the work queue are demo-layer bookkeeping kept in this page.</li></ul>' +
@@ -140,13 +146,13 @@
       var c = s.card;
       if (!c) return ['Another product: credit-card limit', '<p>Loading...</p>'];
       var w = W.decision(c.decision), ct = c.contest || {}, v = c.validation || {};
-      return ['Another product: ' + esc(c.product || 'credit-card limit'), '<p class="modal-note">' + esc(c.regulation || '') + ' · manifest <code>' + esc(c.manifest_version || '') + '</code></p>' +
+      return ['Another product: ' + esc(c.product || 'credit-card limit'), '<p class="modal-note">' + esc(W.clauseSource(c.clause_id)) + ' · manifest <code>' + esc(c.manifest_version || '') + '</code></p>' +
         '<div class="figs figs-modal">' + Object.keys(c.features || {}).map(function (k) { return '<div class="fig"><span>' + esc(W.pretty(k)) + '</span><b>' + esc(String(c.features[k])) + '</b></div>'; }).join('') + '</div>' +
         '<div class="card-flow"><div class="cfw"><span class="chip chip-' + w.tone + '">' + w.upper + '</span><span>decision, score ' + fmt.score(c.score) + '</span></div>' +
         '<div class="cfw"><span class="chip chip-plain">' + (c.counterfactuals || []).length + ' counterfactuals</span><span>' + esc(((c.counterfactuals || [])[0] || {}).description || '') + '</span></div>' +
         '<div class="cfw"><span class="chip chip-' + W.decision(ct.result).tone + '">contest ' + esc(W.decision(ct.result).upper) + '</span><span>' + fmt.msFine(ct.latency_ms) + ', model invoked: ' + (ct.model_invoked ? 'yes' : 'no') + '</span></div>' +
         '<div class="cfw"><span class="chip chip-' + (v.valid ? 'ok' : 'bad') + '">artifact ' + (v.valid ? 'valid' : 'not valid') + '</span><span>' + esc(ct.reason || '') + '</span></div></div>' +
-        '<p class="modal-note">' + esc(c.note || '') + '</p>'];
+        '<p class="modal-note">Different features, different monotone directions and a different hard clause: the same code path, selected by manifest. Nothing in the pipeline is specific to personal loans.</p>'];
     }
     return null;
   }
@@ -202,8 +208,11 @@
     var sc = el.closest('.scroller');
     if (!sc) return;
     var er = el.getBoundingClientRect(), sr = sc.getBoundingClientRect(), pad = 10, target = null;
+    // The Compare dock sticks to the bottom of the phone: what it covers is not visible.
+    var dock = sc.querySelector('.compare-dock'), bottom = sr.bottom;
+    if (dock && !dock.contains(el)) bottom -= dock.getBoundingClientRect().height;
     if (er.top < sr.top + pad) target = sc.scrollTop - (sr.top + pad - er.top);
-    else if (er.bottom > sr.bottom - pad) target = sc.scrollTop + Math.min(er.bottom - sr.bottom + pad, er.top - sr.top - pad);
+    else if (er.bottom > bottom - pad) target = sc.scrollTop + Math.min(er.bottom - bottom + pad, er.top - sr.top - pad);
     if (target === null) return;
     if (RC.opts.fast || !sc.scrollTo) sc.scrollTop = target;
     else sc.scrollTo({ top: target, behavior: 'smooth' });
@@ -222,7 +231,10 @@
     if (st().card) return;
     return RC.api.call('GET', '/v2/demo/second-use-case').then(function (res) {
       var slim = RC.json.clone(res);
-      delete slim.artifact;
+      // Kept: the id of the bound clause. Dropped: the artifact, and the slice's
+      // placeholder regulator label and note, which this page does not print.
+      slim.clause_id = ((((res.artifact || {}).bound_policy_clauses || [])[0]) || {}).clause_id || '';
+      delete slim.artifact; delete slim.regulation; delete slim.note;
       RC.state.update(function (x) { x.card = slim; });
     }, function (err) { ui.modal = null; render(); throw err; });
   });
@@ -293,6 +305,12 @@
       var name = ((RC.boot.personas || [])[0] || {}).name || 'The customer';
       document.getElementById('head-customer').innerHTML = paneHead('ph-customer', 'user', 'Customer', esc(name.split(' ')[0]) + '\'s phone · Meridian app', '1');
       document.getElementById('head-engine').innerHTML = paneHead('ph-engine', 'shield', 'Under the hood', 'the bank\'s stack and RegContest', '2');
+      var foot = document.getElementById('footer');
+      if (foot) {
+        foot.textContent = 'Demonstration only. Meridian Retail Bank is fictional; applicants are synthetic. ' +
+          RC.modeText('Timings are measured live on this machine.', 'Timings were measured when this run was recorded.');
+      }
+      RC.api.onStatus = function () { render(); };
       RC.state.subscribe(render);
       render();
       document.addEventListener('keydown', onKey);

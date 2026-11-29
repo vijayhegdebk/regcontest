@@ -280,6 +280,15 @@
       return 'esc_other';
     },
     kindOf: function (kind) { return KIND[kind] || KIND.esc_other; },
+    /** Why an application with no artifact is in the officer's queue. */
+    refusalWhy: function (res) {
+      return (res && res.gate === 'completeness')
+        ? 'the derivation tree does not account for every input, so no artifact and no automatic decision is allowed'
+        : 'no verified way to reverse the rejection exists, so no automatic rejection is allowed';
+    },
+    /** The bank's own policy clause, as the page names it. (The slice carries a
+     *  placeholder regulator label for it, which the page does not print.) */
+    clauseSource: function (clauseId) { return 'Bank credit policy · clause ' + String(clauseId || ''); },
     kind: function (res) { return RC.words.kindOf(RC.words.contestKind(res)); },
     decisionUpper: function (d) {
       if (d === 'approved') return 'APPROVED';
@@ -432,7 +441,26 @@
     return el;
   };
 
-  RC.MSG_NOT_RECORDED = 'That action is not part of the recorded run. Start the live demo to explore freely.';
+  RC.MSG_NOT_RECORDED = 'That action is not part of the recorded run. To carry on, press R, then Enter, and run the story again with the Right-arrow only.';
+  RC.MSG_SERVER_DOWN = 'The demo server is not answering. Check that start_demo.bat is still running, then try again.';
+  RC.MSG_STORY_LOST = 'The demo server no longer has this story: it was restarted, or the address was opened in a second tab. Press R, then Enter, to start again from step 1.';
+
+  /** The live server answered, but it no longer holds the decision the page is
+   *  working on (HTTP 404, "Unknown decision_id"). Retrying cannot help. */
+  RC.isStoryLost = function (err) {
+    return !!err && err.status === 404 && /decision_id/.test(String(err.detail || err.message));
+  };
+
+  /** What went wrong since the story engine last cleared this (see RC.story.next):
+   *  it decides which advice the presenter gets after a step that did not complete. */
+  RC.failLog = { lost: false, network: false, notRecorded: false };
+  RC.clearFailLog = function () { RC.failLog.lost = false; RC.failLog.network = false; RC.failLog.notRecorded = false; };
+
+  /** One of two wordings: the live one, or the one that is true for a REPLAY of a
+   *  recorded run (nothing is measured or computed while a recording plays). */
+  RC.modeText = function (liveText, replayText) {
+    return (RC.api && RC.api.mode === 'replay') ? replayText : liveText;
+  };
 
   /** Turn any failure into a calm message. Never throws. */
   RC.fail = function (err) {
@@ -441,17 +469,22 @@
       message = 'Something went wrong. Nothing was changed.';
     } else if (err.code === 'NOT_RECORDED') {
       message = RC.MSG_NOT_RECORDED;
+      RC.failLog.notRecorded = true;
     } else if (err.code === 'NETWORK') {
-      message = 'The demo server is not answering. Check that start_demo.bat is still running, then try again.';
-    } else if (err.status === 404 && /decision_id/.test(String(err.detail || err.message))) {
-      message = 'The server no longer knows this decision (it was probably restarted). Use Restart story in the menu.';
+      message = RC.MSG_SERVER_DOWN;
+      RC.failLog.network = true;
+    } else if (RC.isStoryLost(err)) {
+      message = RC.MSG_STORY_LOST;
+      RC.failLog.lost = true;
     } else if (err.status) {
       message = 'The server declined this request: ' + String(err.detail || err.message);
     } else {
       message = 'Unexpected problem in the page: ' + String(err.message || err);
       if (window.console && window.console.warn) window.console.warn('[RC]', err);
     }
-    RC.toast(message, 'warn');
+    // The same advice is not stacked twice (a step can fail in two places at once).
+    var shown = RC.$$('#toast-root .toast-msg').some(function (el) { return el.textContent === message; });
+    if (!shown) RC.toast(message, 'warn', (err && (err.code === 'NETWORK' || RC.isStoryLost(err))) ? 12000 : undefined);
     return message;
   };
 

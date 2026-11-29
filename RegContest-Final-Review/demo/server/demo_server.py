@@ -31,6 +31,7 @@ import subprocess
 import sys
 import threading
 import time
+import uuid
 from dataclasses import replace
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -83,7 +84,7 @@ TIGHTENED_BUNDLE_VERSION = "pol-rbi-dl-v2-demo-tightened"
 # --------------------------------------------------------------------------
 
 _LOCK = threading.RLock()
-_REC: Dict[str, Any] = {"active": False, "stages": [], "predict": 0}
+_REC: Dict[str, Any] = {"active": False, "stages": [], "predict": 0, "results": {}}
 
 
 def _install_instrumentation() -> None:
@@ -108,7 +109,12 @@ def _install_instrumentation() -> None:
             t0 = time.perf_counter()
             p0 = _REC["predict"]
             try:
-                return fn(*args, **kwargs)
+                result = fn(*args, **kwargs)
+                if _REC["active"]:
+                    # Kept only so that a run the assembler REFUSES can still be
+                    # described (it returns no artifact to read the values from).
+                    _REC["results"][stage_id] = result
+                return result
             finally:
                 if _REC["active"]:
                     _REC["stages"].append((stage_id,
@@ -130,6 +136,18 @@ def _install_instrumentation() -> None:
 
 
 _install_instrumentation()
+
+
+def _count_model_calls(fn):
+    """Run ``fn()`` and return ``(its result, how often it called MODEL.predict)``.
+
+    The same counter that run_pipeline and run_contest read: it is zeroed, the
+    function runs, and the counter is read back. Nothing is assumed.
+    """
+    with _LOCK:
+        _REC.update(active=False, stages=[], predict=0, results={})
+        result = fn()
+        return result, int(_REC["predict"])
 
 # --------------------------------------------------------------------------
 # Demo-only state: the policy the bank currently runs.
@@ -236,7 +254,7 @@ _STAGE_META: Dict[str, Dict[str, str]] = {
                "what": "Takes the five declared inputs and derives the ratios policy needs."},
     "policy": {"label": "Policy engine", "owner": "bank",
                "code": "regcontest/policy.py  evaluate()  [agent_policy]",
-               "what": "Hard regulatory clauses. A violated hard clause rejects on its own."},
+               "what": "Hard policy clauses. A violated hard clause rejects on its own."},
     "scoring": {"label": "Credit model", "owner": "bank",
                 "code": "regcontest/model.py  predict()  [agent_scoring]",
                 "what": "Monotone gradient-boosted ensemble scores the application."},
@@ -259,12 +277,15 @@ _STAGE_META: Dict[str, Dict[str, str]] = {
     "certificates": {"label": "Score certificates", "owner": "regcontest",
                      "code": "regcontest/certificates.py  generate()",
                      "what": "A small lattice of points whose scores are verified now, so no model is needed later."},
-    "rbi6_mapping": {"label": "RBI section-6 mapping", "owner": "regcontest",
+    # The ids rbi6_mapping / rbi6_gate are API field names and stay; the labels
+    # 6.1 to 6.5 inside the slice are the project's own, not RBI paragraph numbers.
+    "rbi6_mapping": {"label": "Obligation mapping", "owner": "regcontest",
                      "code": "regcontest/regulation.py  build_mapping()",
-                     "what": "Each grievance-redressal obligation is tied to the artifact field that discharges it."},
+                     "what": ("Each grievance-redressal obligation, as this project reads RBI's rules, "
+                              "is tied to the artifact field that answers it.")},
     "rbi6_gate": {"label": "Regulatory coverage gate", "owner": "regcontest",
                   "code": "regcontest/regulation.py  assert_coverage()",
-                  "what": "Refuses to emit an artifact that leaves an obligation uncovered."},
+                  "what": "Refuses to emit an artifact that leaves an obligation unmapped."},
     "commitments": {"label": "Certificate commitments", "owner": "regcontest",
                     "code": "regcontest/zkp.py  commit_certificate_point()",
                     "what": "Pedersen commitments to every certificate coordinate, for zero-knowledge proofs."},
@@ -315,30 +336,60 @@ def _adjudication_summary(ctx: Dict, manifest: Manifest) -> str:
     return "score %.3f < review cutoff %.2f -> REJECTED" % (score, manifest.review_cutoff)
 
 
+_REFUSAL_REASON = {
+    "coverage": ("No verified change that would reverse the rejection was found, so no automatic "
+                 "rejection is released; a loan officer must decide."),
+    "completeness": ("The derivation tree does not account for every input, so no artifact and no "
+                     "automatic decision is released; a loan officer must decide."),
+}
+
+
+def _label(provision: str) -> str:
+    """'rbi.dl.6.3' -> '6.3' (the project's own label, not an RBI paragraph number)."""
+    return str(provision).replace("rbi.dl.", "")
+
+
 def run_pipeline(application: Dict, subject_ref: str,
                  manifest: Optional[Manifest] = None) -> Dict:
     """Run one application through the REAL pipeline and report what happened.
 
     decision = flows.run_flow(...)            (the bank's stack, as typed agents)
     artifact = assembler.generate_artifact()  (what RegContest adds)
+
+    When one of the assembler's two gates refuses to emit an artifact, nothing is
+    stored and a REFUSAL RECORD is returned instead of a decision (``refused:
+    true``): the stages that ran, their measured times and model calls, and the
+    reason. The submitted slice raises an exception at that point; turning it into
+    an outcome a person can read is the demo layer's job, and it decides nothing.
     """
     m = manifest or current_manifest()
+    artifact = None
+    refused_by: Optional[str] = None
     with _LOCK:
-        _REC.update(active=True, stages=[], predict=0)
+        _REC.update(active=True, stages=[], predict=0, results={})
         try:
             t0 = time.perf_counter()
             ctx = flows.run_flow(dict(application), MODEL, m)
             t_flow = time.perf_counter()
-            artifact = assembler.generate_artifact(ctx, MODEL, subject_ref=subject_ref)
+            flow_calls = int(_REC["predict"])
+            try:
+                artifact = assembler.generate_artifact(ctx, MODEL, subject_ref=subject_ref)
+            except assembler.AssemblyRefused:
+                refused_by = "completeness"
+            except RegulationCoverageError:
+                refused_by = "coverage"
             t_end = time.perf_counter()
         finally:
             _REC["active"] = False
         recorded = list(_REC["stages"])
+        results = dict(_REC["results"])
         total_calls = int(_REC["predict"])
 
-    STORE[artifact.decision_id] = artifact
-    a = artifact.model_dump()
     x = ctx["x"]
+    a: Dict = {}
+    if artifact is not None:
+        STORE[artifact.decision_id] = artifact
+        a = artifact.model_dump()
 
     # ---- bank stack: straight from the flow's own agent trace --------------
     stages: List[Dict] = []
@@ -356,7 +407,7 @@ def run_pipeline(application: Dict, subject_ref: str,
         elif sid == "scoring":
             summary = "score %.3f from %s (monotone in all %d features)" % (
                 float(ctx["score"]), MODEL_KIND, len(m.features))
-            calls = 1
+            calls = flow_calls          # measured: the model calls made during flows.run_flow
         else:
             summary = _adjudication_summary(ctx, m)
             calls = 0
@@ -370,34 +421,57 @@ def run_pipeline(application: Dict, subject_ref: str,
         slot[1] += ms
         slot[2] += calls
 
-    cfs = a.get("minimal_counterfactuals") or []
-    certs = a.get("score_certificates") or []
-    appeal = a.get("appeal_path") or {}
-    mapping = a.get("regulation_mapping") or {}
-    adverse = a["decision"] == "rejected"
+    # Read from the artifact when there is one, otherwise from what the stages returned.
+    tree = a.get("causal_derivation") or results.get("derivation_tree") or {}
+    cfs = (a.get("minimal_counterfactuals") if a else results.get("counterfactuals")) or []
+    certs = (a.get("score_certificates") if a else results.get("certificates")) or []
+    appeal = (a.get("appeal_path") if a else results.get("appeal_path")) or {}
+    mapping = (a.get("regulation_mapping") if a else results.get("rbi6_mapping")) or {}
+    unmapped = [k for k, v in mapping.items() if not v.get("satisfied")]
+    model_decision = ctx["decision"]
+    adverse = model_decision == "rejected"
     not_adverse = "not generated: the decision is not a rejection, so there is nothing to flip"
+    refusing_stage = {"completeness": "completeness_gate", "coverage": "rbi6_gate"}.get(refused_by or "")
 
     for sid in _ASSEMBLY_ORDER:
         runs, ms, calls = agg.get(sid, [0, None, 0])
+        if refused_by and not runs:
+            continue                    # a refused run: the stages after the gate never ran
+        status = "done" if runs else "skipped"
         if sid == "derivation_tree":
-            summary = "%d input leaves under policy and model nodes" % _count_leaves(a["causal_derivation"])
+            summary = "%d input leaves under policy and model nodes" % _count_leaves(tree)
         elif sid == "completeness_gate":
-            summary = "every one of the %d inputs is accounted for -> artifact may be emitted" % len(a["inputs"])
+            if sid == refusing_stage:
+                summary = "the tree does not account for every input -> no artifact is emitted"
+            else:
+                summary = "every one of the %d inputs is accounted for -> artifact may be emitted" % len(m.features)
         elif sid == "counterfactuals":
-            summary = ("%d minimal changes found; each verified against the model (%d model calls)"
-                       % (len(cfs), calls)) if adverse else not_adverse
+            if not adverse:
+                summary = not_adverse
+            elif cfs:
+                summary = ("%d minimal changes found; each verified against the model (%d model calls)"
+                           % (len(cfs), calls))
+            else:
+                summary = ("no single change that reverses the rejection was found (%d model calls)"
+                           % calls)
         elif sid == "appeal_path":
             summary = ("%d evidence options; human escalation within %s hours"
                        % (len(appeal.get("options") or []), appeal.get("escalation_sla_hours"))
                        ) if adverse else not_adverse
         elif sid == "certificates":
-            summary = ("%d points with model-verified scores signed into the artifact (%d model calls)"
-                       % (len(certs), calls)) if adverse else not_adverse
+            # One point is the application itself, whose score is already known.
+            summary = ("%d points: the application's own score plus %d scored now (%d model calls)"
+                       % (len(certs), calls, calls)) if adverse else not_adverse
         elif sid == "rbi6_mapping":
             ok = sum(1 for v in mapping.values() if v.get("satisfied"))
-            summary = "%d of %d RBI Digital Lending section-6 obligations discharged" % (ok, len(mapping))
+            summary = ("%d of %d grievance-redressal obligations mapped to an artifact field"
+                       % (ok, len(mapping)))
         elif sid == "rbi6_gate":
-            summary = "no obligation left uncovered -> artifact may be emitted"
+            if sid == refusing_stage:
+                summary = ("obligations left unmapped (the project's labels %s) -> no artifact is emitted"
+                           % ", ".join(_label(k) for k in unmapped))
+            else:
+                summary = "no obligation left unmapped -> artifact may be emitted"
         elif sid == "commitments":
             summary = ("%d certificates x %d coordinates committed (Pedersen), for zero-knowledge proofs"
                        % (len(certs), len(m.features))) if certs else not_adverse
@@ -405,24 +479,19 @@ def run_pipeline(application: Dict, subject_ref: str,
             summary = "root %s... over %d artifact fields" % (a["merkle_root"][:12], len(artifact.signing_payload()))
         else:  # sign
             summary = "%s signature over the artifact, and over the Merkle root" % SIGNER.scheme
-        status = "done" if runs else "skipped"
+        if sid == refusing_stage:
+            status = "refused"
         stages.append(_stage(sid, ms if runs else None, int(calls), summary, status, int(runs)))
 
     by_stage = {s["id"]: s["model_calls"] for s in stages if s["model_calls"]}
-    return {
-        "decision_id": a["decision_id"],
-        "decision": a["decision"],
+    out = {
         "score": round(float(ctx["score"]), 6),
         "application": {k: float(application[k]) for k in m.features},
         "features": {k: float(v) for k, v in x.items()},
         "clauses": ctx["clauses"],
         "binding_clauses": [c for c in ctx["clauses"] if c["outcome"] == "violated"],
         "contributions": ctx["contribs"],
-        "artifact": a,
-        "artifact_bytes": len(artifact.model_dump_json()),
-        "validation": assembler.validate(artifact),
-        "trace_complete": flows.trace_is_complete(ctx["agent_trace"], m),
-        "model_invoked": True,
+        "model_invoked": total_calls > 0,
         "pipeline": {
             "stages": stages,
             "decision_ms": round((t_flow - t0) * 1000.0, 3),
@@ -431,8 +500,33 @@ def run_pipeline(application: Dict, subject_ref: str,
             "model_calls": {"total": total_calls, "by_stage": by_stage},
             "measured_on": "this machine, this request, single process",
         },
-        "policy": _policy_view(),
     }
+    if refused_by:
+        out.update({
+            "refused": True,
+            "refusal_id": "ref_" + uuid.uuid4().hex[:10],
+            "gate": refused_by,
+            "missing": [_label(k) for k in unmapped] if refused_by == "coverage" else [],
+            "missing_obligations": [{"label": _label(k), "obligation": mapping[k].get("obligation"),
+                                     "artifact_field": mapping[k].get("artifact_field")}
+                                    for k in unmapped] if refused_by == "coverage" else [],
+            "reason": _REFUSAL_REASON[refused_by],
+            "model_decision": model_decision,
+            "code": "regcontest/assembler.py generate_artifact(), %s gate"
+                    % ("first" if refused_by == "completeness" else "second"),
+            "policy": _policy_view(),
+        })
+        return out
+    out.update({
+        "decision_id": a["decision_id"],
+        "decision": a["decision"],
+        "artifact": a,
+        "artifact_bytes": len(artifact.model_dump_json()),
+        "validation": assembler.validate(artifact),
+        "trace_complete": flows.trace_is_complete(ctx["agent_trace"], m),
+        "policy": _policy_view(),
+    })
+    return out
 
 
 def explain_checks(a: Dict, changes: List[Dict], out: Dict, manifest: Manifest) -> List[Dict]:
@@ -538,7 +632,7 @@ def run_contest(decision_id: str, changes: List[Dict], evidence_note: Optional[D
     current = {"manifest": m, "model_kind": MODEL_KIND} if is_loan else None
 
     with _LOCK:
-        _REC.update(active=True, stages=[], predict=0)
+        _REC.update(active=True, stages=[], predict=0, results={})
         try:
             out = redecide(art, clean, current=current)
         finally:
@@ -630,16 +724,9 @@ def _subject_ref(applicant: Optional[Dict]) -> str:
 
 
 def _decide(application: Dict, applicant: Optional[Dict]) -> Dict:
-    try:
-        return run_pipeline(application, _subject_ref(applicant))
-    except assembler.AssemblyRefused as e:
-        raise HTTPException(status_code=422, detail=(
-            "artifact refused (%s): no partial artifact is released; the case goes to "
-            "manual review" % e))
-    except RegulationCoverageError as e:
-        raise HTTPException(status_code=422, detail=(
-            "artifact refused, regulatory coverage incomplete (%s); the case goes to "
-            "manual review" % e))
+    """A decision with its artifact, or a refusal record (``refused: true``, HTTP 200)
+    when the assembler declines to emit an artifact. See run_pipeline()."""
+    return run_pipeline(application, _subject_ref(applicant))
 
 
 _FORM_FIELDS = [
@@ -700,7 +787,10 @@ def bootstrap():
 
 @app.post("/demo/api/apply")
 def apply(body: ApplyBody):
-    """Customer submits an application -> decision + signed artifact (model IS called)."""
+    """Customer submits an application -> decision + signed artifact (model IS called).
+
+    When no artifact can be issued the answer is still HTTP 200, with ``refused:
+    true`` and no decision: nothing is stored and a loan officer has to decide."""
     out = _decide(_validated_application(body.application), body.applicant)
     out["applicant"] = body.applicant
     return out
@@ -715,7 +805,11 @@ def contest(body: ContestBody):
 @app.post("/demo/api/reassess")
 def reassess(body: ReassessBody):
     """Bank officer's path for an escalated contest: the full pipeline is run again on
-    the contested figures. The model IS called and a new artifact supersedes the old."""
+    the contested figures. The model IS called and a NEW artifact is issued for the
+    contested figures. Nothing links it to the earlier artifact, and the earlier one
+    is not revoked in this demo: it still verifies and would still answer a contest.
+    (``supersedes`` is kept in the response for compatibility; it is the same value
+    as ``previous_decision_id`` and records no revocation.)"""
     a = _as_dict(_stored(body.decision_id))
     application = dict(a["inputs"])
     for ch in body.proposed_changes:
@@ -726,7 +820,8 @@ def reassess(body: ReassessBody):
         application[ch["feature"]] = ch.get("to")
     out = _decide(_validated_application(application), body.applicant)
     out["applicant"] = body.applicant
-    out["supersedes"] = body.decision_id
+    out["previous_decision_id"] = body.decision_id
+    out["supersedes"] = body.decision_id        # older name of the same field
     out["previous_decision"] = a["decision"]
     return out
 
@@ -742,7 +837,7 @@ def verify(body: VerifyBody):
         artifact = Artifact(**supplied)
     except (ValidationError, TypeError) as e:
         raise HTTPException(status_code=422, detail="not a well-formed artifact: %s" % e)
-    result = assembler.validate(artifact)
+    result, model_calls = _count_model_calls(lambda: assembler.validate(artifact))
     mapping = artifact.regulation_mapping or {}
     return dict(result, **{
         "decision_id": artifact.decision_id,
@@ -753,7 +848,8 @@ def verify(body: VerifyBody):
                  for k, v in mapping.items()],
         "matches_stored_copy": (artifact.decision_id in STORE
                                 and _as_dict(STORE[artifact.decision_id]) == artifact.model_dump()),
-        "model_invoked": False,
+        "model_calls": model_calls,
+        "model_invoked": model_calls > 0,
         "code": "regcontest/assembler.py  validate()",
     })
 
@@ -774,15 +870,18 @@ def verify_disclosure(body: DisclosureBody):
     if original is not None and "value" in d:
         reference = original.signing_payload().get(str(d.get("field")))
         d["value"] = _restore_number_types(d["value"], reference)
+    def check():
+        return (SIGNER.verify({"decision_id": d["decision_id"], "merkle_root": d["merkle_root"]},
+                              d["merkle_root_signature"]),
+                merkle.verify_disclosure(d["merkle_root"], d["field"], d["value"], d["proof"]))
     try:
-        root_ok = SIGNER.verify({"decision_id": d["decision_id"], "merkle_root": d["merkle_root"]},
-                                d["merkle_root_signature"])
-        inclusion_ok = merkle.verify_disclosure(d["merkle_root"], d["field"], d["value"], d["proof"])
+        (root_ok, inclusion_ok), model_calls = _count_model_calls(check)
     except (KeyError, TypeError, ValueError) as e:
         raise HTTPException(status_code=422, detail="not a well-formed disclosure: %s" % e)
     return {"valid": bool(root_ok and inclusion_ok), "root_signature_valid": bool(root_ok),
             "inclusion_proof_valid": bool(inclusion_ok), "field": d["field"],
-            "proof_length": len(d["proof"]), "model_invoked": False,
+            "proof_length": len(d["proof"]), "model_calls": model_calls,
+            "model_invoked": model_calls > 0,
             "code": "regcontest/assembler.py  verify_disclosure()"}
 
 
@@ -820,17 +919,22 @@ def zero_knowledge(body: ZkBody):
     """
     _stored(body.decision_id)
     changes = [{"feature": str(ch.get("feature")), "to": ch.get("to")} for ch in body.proposed_changes]
-    t0 = time.perf_counter()
-    proved = service_v2.zk_prove(service_v2.ZkProveBody(decision_id=body.decision_id,
-                                                        proposed_changes=changes))
-    prove_ms = (time.perf_counter() - t0) * 1000.0
-    verdict = service_v2.zk_verify(service_v2.ZkVerifyBody(proof=proved["proof"]))
 
-    forged = copy.deepcopy(proved["proof"])
-    altered = _alter_one_number(forged)
-    forged_verdict = service_v2.zk_verify(service_v2.ZkVerifyBody(proof=forged)) if altered else None
+    def prove_and_verify():
+        t0 = time.perf_counter()
+        proved = service_v2.zk_prove(service_v2.ZkProveBody(decision_id=body.decision_id,
+                                                            proposed_changes=changes))
+        prove_ms = (time.perf_counter() - t0) * 1000.0
+        verdict = service_v2.zk_verify(service_v2.ZkVerifyBody(proof=proved["proof"]))
+        forged = copy.deepcopy(proved["proof"])
+        altered = _alter_one_number(forged)
+        forged_verdict = (service_v2.zk_verify(service_v2.ZkVerifyBody(proof=forged))
+                          if altered else None)
+        return proved, prove_ms, verdict, altered, forged_verdict
 
-    plain = run_contest(body.decision_id, changes)
+    (proved, prove_ms, verdict, altered, forged_verdict), zk_calls = _count_model_calls(prove_and_verify)
+    plain = run_contest(body.decision_id, changes)      # counts its own model calls
+    model_calls = zk_calls + int(plain["model_calls"])
     return {
         "decision_id": body.decision_id,
         "mode": proved["mode"],
@@ -850,7 +954,8 @@ def zero_knowledge(body: ZkBody):
             "altered": altered, "verified": bool(forged_verdict.get("ok")),
             "reasons": forged_verdict.get("reasons")},
         "plain_redecision": {"result": plain["result"], "latency_ms": plain["latency_ms"]},
-        "model_invoked": False,
+        "model_calls": model_calls,
+        "model_invoked": model_calls > 0,
         "note": ("Proved and verified on the server; the proof's 256-bit integers cannot pass "
                  "through a browser's JSON number type without loss."),
         "code": "regcontest/zkp.py  prove_dominance_committed() / verify_dominance_committed()",
@@ -937,6 +1042,11 @@ def self_check() -> List[Dict]:
 
     def check(name: str, ok: bool, detail: str = "") -> None:
         results.append({"name": name, "ok": bool(ok), "detail": detail})
+
+    # The environment first: the slides say "monotone XGBoost" and "Ed25519"; without the
+    # packages xgboost / cryptography the slice silently falls back to other code.
+    check("credit model is the trained monotone XGBoost", MODEL_KIND == "xgboost-monotone", MODEL_KIND)
+    check("signatures are Ed25519", SIGNER.scheme == "ed25519", SIGNER.scheme)
 
     saved_cap = _POLICY["foir_cap"]
     try:

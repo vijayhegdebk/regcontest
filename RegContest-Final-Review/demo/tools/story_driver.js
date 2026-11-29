@@ -53,11 +53,44 @@ const OTHER_APPLICANTS = [
   { id: 'vikram', name: 'Vikram Rao', expect: 'rejected' }
 ];
 
+/** A weak applicant for whom the assembler refuses to issue an artifact (the model
+ *  rejects, and no single change that reverses the rejection exists). Entered through
+ *  "Someone else", with the name left empty. */
+const REFUSED_APPLICANT = {
+  monthly_income: 40000, existing_emi_monthly: 5000, requested_emi: 5000, cibil_score: 560, employment_tenure_months: 10
+};
+
+/** Fill the blank application form ("Someone else") and submit it. */
+async function applyAsSomeoneElse(page, application, name) {
+  await phoneHome(page);
+  await page.click('[data-act="blank-form"]');
+  await idle(page);
+  if (name) await page.fill('[data-input="form-name"]', name);
+  for (const feature of Object.keys(application)) {
+    await page.fill(`[data-input="form-field"][data-feature="${feature}"]`, String(application[feature]));
+  }
+  await page.click(tid('phone-submit'));
+  await idle(page);
+}
+
+/** From Priya's decision screen: "Something else has changed", type the figures, submit.
+ *  `changes` is {feature: value}. The phone must be showing a decision or a contest result. */
+async function contestByHand(page, changes) {
+  if (await page.$('[data-act="back-to-decision"]')) { await page.click('[data-act="back-to-decision"] >> nth=0'); await idle(page); }
+  await page.click('[data-act="contest-free"]');
+  await idle(page);
+  for (const feature of Object.keys(changes)) {
+    await page.fill(`[data-input="draft-field"][data-feature="${feature}"]`, String(changes[feature]));
+  }
+  await page.click(tid('contest-submit'));
+  await idle(page);
+}
+
 /**
  * The explorations that follow the guided story, in a fixed order and through the UI:
- * the three other applicants, the zero-knowledge proof in the auditor tab, and the
- * credit-card-limit second use case. The story state is kept (no restart).
- * Returns [{name, ok, detail}].
+ * the three other applicants, one applicant for whom no artifact can be issued, the
+ * zero-knowledge proof in the auditor tab, and the credit-card-limit second use case.
+ * The story state is kept (no restart). Returns [{name, ok, detail}].
  */
 async function runExtras(page) {
   const out = [];
@@ -85,6 +118,32 @@ async function runExtras(page) {
   {
     let ok = false, detail = '';
     try {
+      const before = await state(page);
+      const callsBefore = Number((await page.textContent(tid('count-decision'))).trim());
+      await applyAsSomeoneElse(page, REFUSED_APPLICANT);
+      const title = ((await page.textContent(tid('phone-status'))) || '').trim();
+      const s = await state(page);
+      const r = Object.values(s.refusals).filter((x) => x.origin === 'apply').pop();
+      const phoneText = await page.textContent('#phone-screen');
+      const callsAfter = Number((await page.textContent(tid('count-decision'))).trim());
+      await page.click('[data-act="bank-tab"][data-tab="queue"]');
+      await idle(page);
+      const queued = r ? await page.$$eval(`${tid('queue-item')}[data-key="r:${r.id}"]`, (els) => els.map((e) => e.textContent).join(' ')) : '';
+      ok = (await phoneStatus(page)) === 'refused' && title === 'No automatic decision' && !!r && r.res.refused === true &&
+        Object.keys(s.decisions).length === Object.keys(before.decisions).length &&          // no artifact, no decision
+        !!(await page.$(tid('no-artifact'))) && !!(await page.$(tid('stage-refused'))) &&
+        /New application: no artifact could be issued/.test(queued) &&
+        callsAfter === callsBefore + r.res.pipeline.model_calls.total && r.res.pipeline.model_calls.total > 0 &&
+        !/[\[\]\xa7]/.test(phoneText) && !/rbi\./i.test(phoneText);
+      detail = r ? `no artifact (${r.res.gate} gate), model's own outcome ${r.res.model_decision}, score ${r.res.score}, model calls ${r.res.pipeline.model_calls.total}; in the queue under Needs a human`
+        : `phone shows "${title}"`;
+    } catch (err) { detail = String(err.message || err).split('\n')[0]; }
+    out.push({ name: 'applicant with no possible artifact -> "No automatic decision", Needs a human', ok, detail });
+  }
+
+  {
+    let ok = false, detail = '';
+    try {
       await page.click('[data-act="bank-tab"][data-tab="audit"]');
       await idle(page);
       if ((await page.inputValue('[data-input="audit-pick"]')) !== mainId) {
@@ -95,9 +154,11 @@ async function runExtras(page) {
       await page.click(tid('audit-zk'));
       await page.waitForSelector(tid('audit-zk-result'), { timeout: 60000 });
       await idle(page);
-      ok = (await page.getAttribute(tid('audit-zk-result'), 'data-verified')) === 'true';
       const z = (await state(page)).audit.zk || {};
-      detail = `verified ${z.verified}, prove ${z.prove_ms} ms, verify ${z.verify_ms} ms, ${z.size_bytes} bytes`;
+      const pane = await page.textContent('#bank-body');
+      ok = (await page.getAttribute(tid('audit-zk-result'), 'data-verified')) === 'true' && z.model_calls === 0 && z.model_invoked === false &&
+        /it takes a second or two/.test(pane) && /Cost, (measured live|as recorded):/.test(pane);
+      detail = `verified ${z.verified}, prove ${z.prove_ms} ms, verify ${z.verify_ms} ms, ${z.size_bytes} bytes, model calls counted ${z.model_calls}`;
     } catch (err) { detail = String(err.message || err).split('\n')[0]; }
     out.push({ name: 'zero-knowledge proof built and verified (auditor tab)', ok, detail });
   }
@@ -110,7 +171,7 @@ async function runExtras(page) {
       await page.waitForSelector('.modal .card-flow', { timeout: 30000 });
       await idle(page);
       const txt = await page.textContent('.modal');
-      ok = /Credit-card limit/i.test(txt);
+      ok = /Credit-card limit/i.test(txt) && /Bank credit policy/.test(txt) && !/Master Direction/i.test(txt);
       detail = (await page.textContent('.modal .card-flow')).replace(/\s+/g, ' ').trim().slice(0, 110);
       await page.keyboard.press('Escape');
       await idle(page);
@@ -120,4 +181,5 @@ async function runExtras(page) {
   return out;
 }
 
-module.exports = { tid, idle, open, waitStep, state, phoneStatus, phoneHome, runExtras, OTHER_APPLICANTS };
+module.exports = { tid, idle, open, waitStep, state, phoneStatus, phoneHome, applyAsSomeoneElse, contestByHand, runExtras,
+  OTHER_APPLICANTS, REFUSED_APPLICANT };
