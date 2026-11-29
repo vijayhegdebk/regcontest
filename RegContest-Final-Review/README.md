@@ -107,7 +107,7 @@ The script's time budget: slides 12:30, demo 6:30, code 1:30, close 0:30, questi
   `demo/ui/js/rc.story.js`. The deck's backup slides parse them from that file; the script and the demo plan quote the
   cue lines exactly. If a cue line changes, update `script/FINAL_PRESENTATION_SCRIPT.md` ("Live demonstration") and the
   table in `demo/DEMO_PLAN.md`.
-- **References between documents.** The script and the Q&A refer to slides as "Slide 9 — title" and to demo steps as
+- **References between documents.** The script and the Q&A refer to slides as "Slide 9 — Architecture: Phase 1 + Phase 2" and to demo steps as
   "Step 6 — redecide", using the titles in `deck/slide_index.json`. If slides are renumbered, search for "Slide " in
   `script/` and `demo/DEMO_PLAN.md`.
 - **Live values.** Figures that the demo shows live (30 model calls at decision, 0 at contest, 0.142, 0.525, 0.895) are
