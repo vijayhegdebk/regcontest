@@ -16,7 +16,9 @@ from __future__ import annotations
 
 import argparse
 import importlib
+import os
 import socket
+import subprocess
 import sys
 import threading
 import time
@@ -25,7 +27,13 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SERVER_DIR = HERE / "server"
-SLICE = HERE.parent.parent / "regcontest-vertical-slice"
+sys.path.insert(0, str(SERVER_DIR))
+
+import slice_locator  # noqa: E402  (standard library only)
+
+# Where the reference implementation is. Normally <repo>/regcontest-vertical-slice;
+# found by searching upward, so a folder unpacked one level too deep still works.
+SLICE, _TRIED = slice_locator.find_slice(HERE)
 
 REQUIRED = ["fastapi", "uvicorn", "pydantic"]
 OPTIONAL = {"xgboost": "the trained monotone XGBoost model (without it the analytic scorer is used)",
@@ -77,6 +85,41 @@ def _open_when_ready(host: str, port: int, url: str) -> None:
         pass
 
 
+def _same_environment(slice_dir: Path) -> bool:
+    try:
+        return Path(sys.prefix).resolve() == (slice_dir / ".venv").resolve()
+    except OSError:
+        return False
+
+
+def _run_in_slice_environment(slice_dir: Path):
+    """Run this launcher again with the reference implementation's own Python.
+
+    Returns the exit code, or None when nothing had to be done: there is no
+    ``.venv`` in the reference implementation, or this already is that Python.
+    """
+    if os.environ.get("RC_DEMO_NO_RELAUNCH") == "1" or _same_environment(slice_dir):
+        return None
+    python = slice_locator.venv_python(slice_dir)
+    if python is None:
+        return None
+    _line("Using the reference implementation's own Python environment:")
+    _line("  %s" % python)
+    _line("")
+    env = dict(os.environ, RC_DEMO_NO_RELAUNCH="1")
+    try:
+        child = subprocess.Popen([str(python), str(Path(__file__).resolve())] + sys.argv[1:], env=env)
+    except OSError as e:
+        _line("Could not start it (%s); continuing with this Python." % e)
+        _line("")
+        return None
+    while True:
+        try:
+            return child.wait()
+        except KeyboardInterrupt:
+            continue  # Ctrl+C reaches the child as well; wait for it to stop cleanly
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="RegContest final-review story demo")
     parser.add_argument("--host", default="127.0.0.1")
@@ -89,6 +132,16 @@ def main() -> int:
     _line("RegContest - final review story demo")
     _line("Python %s  (%s)" % (sys.version.split()[0], sys.executable))
 
+    if SLICE is None:
+        _line("")
+        _line(slice_locator.not_found_message(HERE, _TRIED))
+        return 2
+    _line("Reference implementation: %s" % SLICE)
+
+    code = _run_in_slice_environment(SLICE)
+    if code is not None:
+        return code
+
     missing = _missing(REQUIRED)
     if missing:
         _line("")
@@ -99,7 +152,6 @@ def main() -> int:
     for name in _missing(list(OPTIONAL)):
         _line("Note: '%s' is not installed -> %s." % (name, OPTIONAL[name]))
 
-    sys.path.insert(0, str(SERVER_DIR))
     try:
         import demo_server  # noqa: E402  (imports the unmodified slice)
     except SystemExit:

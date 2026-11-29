@@ -6,6 +6,8 @@ rem   start_demo.bat --check    run the whole story once and print PASS/FAIL
 setlocal
 cd /d "%~dp0"
 set "PY=%~dp0..\..\regcontest-vertical-slice\.venv\Scripts\python.exe"
+rem A zip unpacked one folder too deep: look one level further up as well.
+if not exist "%PY%" set "PY=%~dp0..\..\..\regcontest-vertical-slice\.venv\Scripts\python.exe"
 if not exist "%PY%" set "PY=python"
 "%PY%" "%~dp0run_demo.py" %*
 if errorlevel 1 pause

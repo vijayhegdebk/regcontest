@@ -37,15 +37,18 @@ from typing import Any, Dict, List, Optional
 
 HERE = Path(__file__).resolve().parent
 DEMO_DIR = HERE.parent
-REPO = DEMO_DIR.parent.parent
-SLICE = REPO / "regcontest-vertical-slice"
 UI_DIR = DEMO_DIR / "ui"
 
-if not (SLICE / "regcontest" / "service.py").exists():  # pragma: no cover
-    raise SystemExit(
-        "Cannot find the reference implementation at\n  %s\n"
-        "This demo must stay inside the RegContest repository "
-        "(RegContest-Final-Review/demo)." % SLICE)
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+
+import slice_locator  # noqa: E402  (standard library only)
+
+# Normally <repo>/regcontest-vertical-slice; searched for upward from this folder.
+SLICE, _TRIED = slice_locator.find_slice(DEMO_DIR)
+if SLICE is None:  # pragma: no cover
+    raise SystemExit(slice_locator.not_found_message(DEMO_DIR, _TRIED))
+REPO = SLICE.parent
 
 if str(SLICE) not in sys.path:
     sys.path.insert(0, str(SLICE))
