@@ -401,10 +401,21 @@ A generated explanation is fluent but carries no guarantee that it is faithful t
 contest soundly. A language model could be a presentation layer over the artifact; it cannot replace the artifact.
 Point to: Slide 8.
 
-**44. Why not a blockchain?**
-The need is integrity and third-party verifiability of one bank's records, not consensus among parties who distrust each
-other. A signature and a signed Merkle root give that. A write-once store is in the production design target.
-Point to: Slide 12; demo steps 10 and 11.
+**44. Why a Merkle tree, and not something else: a blockchain, a signature on each field, or newer schemes?**
+Because the job is narrow: prove one field of a signed decision record to a third party without handing over the rest.
+The whole artifact is already signed; the Merkle tree adds selective disclosure for one extra signature, over a 32-byte
+root. The artifact's 20 fields are the leaves, so proving the decision takes 5 hashes, checked with plain SHA-256: no
+trusted setup, no new library, no new infrastructure. A signature on each field would mean 20 signatures per decision
+and no single short value to store. A salted hash list, as in SD-JWT, is the closest alternative and would also work.
+BBS+ signatures or polynomial commitments give more, unlinkability or constant-size proofs, at the cost of pairing-based
+cryptography this problem does not need. A blockchain solves consensus between parties who distrust each other; one
+bank's records do not need that, and a write-once store is in the production design target.
+If pressed: the leaves are not salted, so a sibling hash in a proof lets a verifier confirm a guess of a low-entropy
+neighbouring field, such as the cutoffs next to the decision. A production version would salt each leaf, as SD-JWT does,
+and hash leaves and inner nodes differently, as Certificate Transparency (RFC 6962) does. A Merkle proof reveals the
+field's value; to prove a property without revealing it, the project uses the zero-knowledge proof (question 45).
+Point to: Slide 12 — Phase 2: trust and generality; demo step 11; `regcontest/merkle.py`; `regcontest/assembler.py`
+`disclose()`.
 
 **45. Why not ZK-SNARKs for the zero-knowledge proof?**
 The statement is simple, dominance on each feature, which is a set of range proofs. Pedersen commitments with
